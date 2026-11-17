@@ -2,6 +2,8 @@
 # Il gioco giocabile sta in jugar/ (richiesta dell'utente): sono i file del repository FlattFall/city-builder,
 # copiati DENTRO questo repository (Pages qui pubblica anche direttamente dal ramo main, quindi jugar/ deve
 # esserci nel ramo). Il job "gioco" li aggiorna ogni 3 ore (o a mano) e fa un commit se sono cambiati.
+# Prende il ramo `sito` di city-builder, NON main (richiesta dell'utente: le prove solo su flattfall.github.io).
+# Per pubblicare qui una versione: git push origin <commit>:sito nel repository city-builder, poi lanciare questo workflow.
 name: Sito
 
 on:
@@ -31,6 +33,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: FlattFall/city-builder
+          ref: sito      # SOLO il ramo "sito": le modifiche su main restano su flattfall.github.io finché l'utente non dice di metterle qui
           path: game
       - name: Copia il gioco in jugar/
         run: |
