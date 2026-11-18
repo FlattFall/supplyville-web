@@ -75,11 +75,44 @@ function fillDips(x, y) {
         if (ends[0] !== ends[1]) continue;
         const mids = tiles.slice(1, -1);
         if (!mids.every(([tx, ty]) => game.map[ty][tx].elev < ends[0])) continue;
+        // una strada del giocatore non alza mai la principale (si romperebbero le sue rampe); il generatore sì
+        if (!game.map[y][x].main && mids.some(([tx, ty]) => game.map[ty][tx].main)) continue;
         for (const [tx, ty] of mids) { game.map[ty][tx].elev = ends[0]; filled.push([tx, ty]); }
       }
     }
   }
   return filled;
+}
+
+// ---------- Curva ai piedi di una salita ----------
+// Una rampa sale solo dritta: se la strada gira proprio ai piedi di una salita (o subito dopo una
+// discesa), il tile della curva resterebbe piatto e la salita staccata (segnalazione dell'utente:
+// "collegare la strada a volte è complicato"). Allora il tile della curva sale di un livello (piccolo
+// terrapieno) e la rampa si sposta sul tile dritto prima della curva. Si fa solo se poi tutto è
+// collegato davvero, altrimenti si rimette com'era.
+function liftCurves(x, y) {
+  const lifted = [];
+  for (const [qx, qy] of [[x, y], [x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+    if (!inMap(qx, qy)) continue;
+    const q = game.map[qy][qx];
+    if (!q.path || q.main || q.bridge || q.building || q.rb || q.tunnel || q.elev <= 0 || q.elev >= MAX_ELEV) continue;
+    if (rampDir(qx, qy) !== -1) continue;
+    const ns = [];
+    for (let d = 0; d < 4; d++) {
+      const nx = qx + DIRS[d].dx, ny = qy + DIRS[d].dy;
+      if (inMap(nx, ny) && game.map[ny][nx].path && sameNet(qx, qy, nx, ny)) ns.push(d);
+    }
+    if (ns.length !== 2 || (ns[0] + 2) % 4 === ns[1]) continue;      // solo una curva (due bracci ad angolo)
+    const el = d => game.map[qy + DIRS[d].dy][qx + DIRS[d].dx].elev;
+    const up = ns.find(d => el(d) === q.elev + 1), flat = ns.find(d => el(d) === q.elev);
+    if (up == null || flat == null || roadLinked(qx, qy, up)) continue;
+    const head = (hx, hy) => typeof bridgesAtHead === 'function' && bridgesAtHead(hx, hy).length > 0;   // teste di ponti e tunnel: non si toccano
+    if (head(qx, qy) || ns.some(d => head(qx + DIRS[d].dx, qy + DIRS[d].dy))) continue;
+    q.elev++;
+    if (roadLinked(qx, qy, up) && roadLinked(qx, qy, flat)) { lifted.push([qx, qy]); if (q.elev > game.maxElev) game.maxElev = q.elev; }
+    else q.elev--;
+  }
+  return lifted;
 }
 
 // ---------- Direzioni, angoli e rampe ----------
@@ -99,10 +132,14 @@ function rampDir(x, y) {
   if (!t.path) return -1;
   if (t.rb) return t.rb.low ? t.rb.slope : -1; // nelle rotonde decide la rotonda
   const e = t.elev;
+  // La strada principale decide le sue rampe guardando solo se stessa: una strada collegata di lato
+  // (o un'altra strada accanto alla salita) non deve mai spianarla o romperla (segnalazione dell'utente:
+  // collegando una strada prima di una salita o dopo una discesa la principale si spezzava).
+  const same = t.main ? (nx, ny) => inMap(nx, ny) && game.map[ny][nx].main && sameNet(x, y, nx, ny) : (nx, ny) => sameNet(x, y, nx, ny);
   let dir = -1;
   for (let i = 0; i < 4; i++) {
     const nx = x + DIRS[i].dx, ny = y + DIRS[i].dy;
-    if (sameNet(x, y, nx, ny) && game.map[ny][nx].elev === e + 1) {
+    if (same(nx, ny) && game.map[ny][nx].elev === e + 1) {
       if (dir !== -1) return -1;
       dir = i;
     }
@@ -110,7 +147,7 @@ function rampDir(x, y) {
   if (dir === -1) return -1;
   for (const side of [(dir + 1) % 4, (dir + 3) % 4]) {
     const nx = x + DIRS[side].dx, ny = y + DIRS[side].dy;
-    if (sameNet(x, y, nx, ny) && game.map[ny][nx].elev === e) return -1;
+    if (same(nx, ny) && game.map[ny][nx].elev === e) return -1;
   }
   return dir;
 }
@@ -356,6 +393,7 @@ function newGame(seed, size) {
   game.map = generateTerrain(seed, game.size);
   game.money = START_MONEY;
   game.grid = null; game.elec = null; game.stats = null;
+  game.taxRate = null; game.happy = null; game.crime = null;   // tasse di partenza, felicità e furti (city.js)
   game.undoStack = []; game.undoStroke = null;   // niente da annullare in una mappa nuova
   game.speed = 1;   // velocità normale
   if (typeof refreshSpeed === 'function') refreshSpeed();
@@ -506,6 +544,7 @@ function checkTool(tool, x, y) {
       return { msg: tool === 'port' ? TR('Il retro del porto deve dare sull\'acqua (R per ruotarlo): davanti la strada, dietro il mare')
         : tool === 'sewage' ? TR('Lo scarico va costruito in riva al mare: il retro sull\'acqua (R per ruotarlo)')
         : TR('Il retro del depuratore deve dare sul mare (R per ruotarlo): davanti la strada, dietro il mare') };
+    if (b.unique && [...game.buildings.values()].some(o => o.kind === tool)) return { msg: TR('Ne puoi costruire uno solo per città') };
     if (b.oil && !oilUnder(tool, x, y)) return { msg: TR('Qui sotto non c\'è petrolio (scegli una zona scura)') };
     if (b.groundwater && !groundwaterAt(x, y)) return { msg: TR("Qui sotto non c'è acqua (scegli una zona azzurra)") };
 
@@ -597,6 +636,7 @@ function useTool(tool, x, y) {
     if (!replacing) {
       if (tool === 'rail') game.rails++; else game.roads++;
       fillDips(x, y);
+      liftCurves(x, y);
     }
     updateRoundabouts();
   } else if (tool === 'pipe') {
