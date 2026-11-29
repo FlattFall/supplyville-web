@@ -56,11 +56,13 @@ jobs:
 
   deploy:
     needs: gioco
-    if: always()
+    # Nei giri programmati pubblica solo se il gioco è cambiato: prima pubblicava 8 volte al giorno
+    # anche senza modifiche, e ogni tanto GitHub falliva (email "Some jobs were not successful").
+    if: always() && (github.event_name != 'schedule' || needs.gioco.outputs.changed == 'yes')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,5 +73,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      # deploy-pages a volte non trova subito l'artifact appena caricato
+      # ("No artifacts named github-pages were found"): si riprova una volta dopo 30 secondi.
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
