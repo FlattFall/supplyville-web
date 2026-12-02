@@ -15,7 +15,69 @@ const HAPPY = { base: 50, grace: 40, noArrive: 25, leave: 20, unhappy: 30, every
 const POLICE = { radius: 16, carSpeed: 1.9 };
 const CRIME = { every: 14, minPop: 24, perResident: 0.0035, max: 0.75, policeCut: 0.3, stealMin: 80, stealPer: 2, stealMax: 1500, memory: 90, radius: 7, icon: 14 };
 const HAPPY_LABELS = { water: 'Acqua', power: 'Corrente', jobs: 'Lavoro', shops: 'Negozi vicini', safety: 'Sicurezza', crime: 'Furti recenti',
-  taxes: 'Tasse', noise: 'Fabbriche vicine', hall: 'Municipio', bus: 'Bus' };
+  taxes: 'Tasse', noise: 'Fabbriche vicine', hall: 'Municipio', bus: 'Bus', commute: 'Traffico per andare al lavoro',
+  school: 'Scuola elementare', highSchool: 'Scuola superiore', university: 'Università', parks: 'Parchi', comfort: 'Casa con il giardino', lux: 'Parco vicino al condominio di lusso' };
+// PARCHI (richiesta dell'utente): le case entro `radius` tile da un parco sono più felici; conta il parco
+// migliore che hanno vicino (+`happy`). Niente lavoratori né strada (infra, green).
+const PARKS = {
+  garden:  { radius: 4,  happy: 4 },
+  park:    { radius: 8,  happy: 7 },
+  bigPark: { radius: 12, happy: 10 },
+};
+// SCUOLE (richiesta dell'utente): una casa "va" a una scuola se sta entro `radius` tile o se è vicina a una
+// fermata dello stesso bus (busLinked). Ogni scuola ha `seats` posti, contati in abitanti delle case servite
+// (meno maestri = meno posti); le case più vicine prendono il posto per prime. Chi ci va: +`happy` felicità.
+const SCHOOLS = {
+  school:     { seats: 80,  radius: 10, happy: 6 },
+  highSchool: { seats: 150, radius: 14, happy: 5 },
+  university: { seats: 400, radius: 24, happy: 7 },
+};
+
+// CASE CHE CRESCONO (richiesta dell'utente del 30/11): una casa piena dove la gente sta bene sale di livello
+// dopo HOUSE_GROW.time secondi (1 casetta, 2 villetta, 3 palazzina, 4 condominio); se resta scontenta scende.
+const HOUSE_LEVEL_CAP = [HOUSE_CAPACITY, 8, 16, 32];
+const HOUSE_GROW = { happy: 65, time: 60, down: 35, full: 0.75 };
+const CONDO_CAP = 48;   // vecchio condominio 2x2
+// abitanti per tipo (richiesta dell'utente: nelle case piccole del centro ci sta più gente che nelle ville)
+const HOME_CAP = { houseMid: 4, condoPop: 60, condoLux: 40, apartments: CONDO_CAP };
+const HOUSE_COMFORT = 6;   // la casa media con il giardino: ci si vive meglio
+const LUX = { buy: 2, park: 5, noPark: -10 };   // condominio di lusso: comprano il doppio, vogliono un parco vicino
+function houseLevelCap(h) { return HOME_CAP[h.kind] || HOUSE_LEVEL_CAP[Math.min(3, Math.max(0, (h.hlevel || 1) - 1))]; }
+// cosa manca alla casa per salire al livello L (vuoto = niente)
+function houseGrowNeeds(h, L) {
+  const why = h.happyWhy || {}, out = [];
+  if (L > 4) return out;
+  if ((h.happy || 0) < HOUSE_GROW.happy) out.push(TR('felicità almeno {n}', { n: HOUSE_GROW.happy }));
+  if ((h.powered || 0) < 0.5) out.push(TR('corrente'));
+  if (WATER.required && (h.watered || 0) < 0.5) out.push(TR('acqua'));
+  if (L >= 3 && !(why.shops > 0)) out.push(TR('negozi vicini'));
+  if (L >= 3 && !(h.edu && h.edu.school)) out.push(TR('scuola elementare'));
+  if (L >= 4 && !why.bus) out.push(TR('fermata del bus vicina'));
+  if (L >= 4 && typeof trafficAt === 'function' && accessTiles(h).some(([x, y]) => trafficAt(y * game.size + x) >= TRAFFIC.red)) out.push(TR('strada non intasata'));
+  if ((h.residents || 0) < houseLevelCap(h) * HOUSE_GROW.full) out.push(TR('casa piena'));
+  return out;
+}
+// Le case non crescono più da sole (richiesta dell'utente: decide il giocatore se costruire case piccole, medie
+// o condomini). HOUSE_AUTO_GROW = true rimette la crescita di prima.
+const HOUSE_AUTO_GROW = false;
+function houseLevelTick(h, dt) {
+  if (!HOUSE_AUTO_GROW) return;
+  const L = h.hlevel || 1;
+  if (L < 4 && !houseGrowNeeds(h, L + 1).length) h.growT = (h.growT || 0) + dt; else h.growT = 0;
+  if (h.happy < HOUSE_GROW.down && L > 1) h.shrinkT = (h.shrinkT || 0) + dt; else h.shrinkT = 0;
+  if (h.growT >= HOUSE_GROW.time) {
+    h.hlevel = L + 1; h.growT = 0;
+    if (!game.growTip && typeof toast === 'function') { game.growTip = true; toast(TR('🏠 Una casa è cresciuta: ora ospita fino a {n} persone. Le case felici diventano palazzine e condomini.', { n: houseLevelCap(h) })); }
+  } else if (h.shrinkT >= HOUSE_GROW.time) {
+    h.hlevel = L - 1; h.shrinkT = 0;
+    const extra = Math.max(0, (h.residents || 0) - houseLevelCap(h));
+    if (extra) {   // chi non ci sta più se ne va
+      h.residents -= extra; game.population -= extra;
+      const starts = accessTiles(h);
+      if (starts.length) leaveMap({ kind: 'car', color: CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)] }, starts);
+    }
+  }
+}
 
 function happyColor(v) { return v >= 65 ? '#a7f070' : v >= 40 ? '#ffd966' : '#ff7b6b'; }
 function cityState() {
@@ -52,23 +114,60 @@ function houseHappiness(h, ctx) {
   if (ctx.noisy.some(n => distToBuilding(n, h.ax, h.ay) <= HAPPY.noise)) why.noise = -10;
   if (ctx.hall) why.hall = 5;
   if (game.bus && game.bus.near && game.bus.near.has(h.id)) why.bus = 4;
+  // viaggi in auto (traffic.js): commute = tempo vero / tempo senza traffico
+  if (h.commute != null) why.commute = h.commute < 1.35 ? 3 : h.commute < 1.8 ? 0 : -Math.min(12, Math.round((h.commute - 1.8) * 8));
+  if (h.edu) for (const k in SCHOOLS) if (h.edu[k]) why[k] = SCHOOLS[k].happy;
+  let park = 0;
+  for (const p of ctx.parks) if (PARKS[p.kind].happy > park && distToBuilding(p, h.ax, h.ay) <= PARKS[p.kind].radius) park = PARKS[p.kind].happy;
+  if (park) why.parks = park;
+  if (h.kind === 'houseMid' || (h.kind === 'house' && h.hlevel === 2)) why.comfort = HOUSE_COMFORT;
+  if (h.kind === 'condoLux') why.lux = park ? LUX.park : LUX.noPark;   // i ricchi vogliono un parco vicino
   let v = HAPPY.base;
   for (const k in why) v += why[k];
   h.happyWhy = why;
   h.happy = Math.max(0, Math.min(100, v));
 }
 function happyBlocksArrival(h) { return game.population >= HAPPY.grace && h.happy != null && h.happy < HAPPY.noArrive; }
+// ---- scuole ----
+function schoolSeats(s) { return Math.floor(SCHOOLS[s.kind].seats * Math.min(1, (s.workers || 0) / JOBS[s.kind])); }
+function schoolReach(s, h) { return distToBuilding(s, h.ax, h.ay) <= SCHOOLS[s.kind].radius || (typeof busLinked === 'function' && busLinked(h, s)); }
+function updateSchools(all) {
+  const houses = all.filter(b => isHome(b));
+  for (const h of houses) h.edu = null;
+  for (const kind in SCHOOLS) {
+    const schools = all.filter(b => b.kind === kind);
+    for (const s of schools) { s.pupils = 0; s.homes = 0; s.free = schoolSeats(s); }
+    if (!schools.length) continue;
+    // le case più vicine prima, ognuna alla scuola più vicina che ha ancora posto
+    const near = h => Math.min(...schools.map(s => distToBuilding(s, h.ax, h.ay)));
+    const list = houses.filter(h => h.residents > 0).map(h => [near(h), h]).sort((a, b) => a[0] - b[0]);
+    for (const [, h] of list) {
+      let best = null, bd = Infinity;
+      for (const s of schools) {
+        if (s.free < h.residents || !schoolReach(s, h)) continue;
+        const d = distToBuilding(s, h.ax, h.ay);
+        if (d < bd) { bd = d; best = s; }
+      }
+      if (!best) continue;
+      best.free -= h.residents; best.pupils += h.residents; best.homes++;
+      (h.edu || (h.edu = {}))[kind] = best.id;
+    }
+  }
+}
 function updateHappiness() {
   const all = [...game.buildings.values()];
+  updateSchools(all);
   const ctx = {
     shops: all.filter(b => SHOPS[b.kind] && b.workers > 0),
     police: all.filter(b => b.kind === 'police' && b.workers > 0),
     noisy: all.filter(isNoisy),
     hall: all.some(b => b.kind === 'townHall' && b.workers > 0),
+    parks: all.filter(b => PARKS[b.kind]),
   };
   let sum = 0, n = 0;
-  for (const h of all) if (h.kind === 'house') {
+  for (const h of all) if (isHome(h)) {
     houseHappiness(h, ctx);
+    houseLevelTick(h, HAPPY.every);
     sum += h.happy * (h.residents || 0); n += h.residents || 0;
     // gente infelice: ogni tanto una famiglia se ne va (in auto, fuori dalla mappa)
     if (game.population >= HAPPY.grace && h.happy < HAPPY.leave && h.residents > 0 && Math.random() < HAPPY.leaveChance) {
@@ -86,7 +185,7 @@ function happyBuy() { return game.happy == null ? 1 : 0.6 + 0.8 * game.happy / 1
 // media dei pezzi della felicità su tutta la città (per il municipio)
 function cityHappyWhy() {
   const sum = {}; let n = 0;
-  for (const h of game.buildings.values()) if (h.kind === 'house' && h.happyWhy && h.residents) {
+  for (const h of game.buildings.values()) if (isHome(h) && h.happyWhy && h.residents) {
     for (const k in h.happyWhy) sum[k] = (sum[k] || 0) + h.happyWhy[k] * h.residents;
     n += h.residents;
   }
@@ -104,7 +203,7 @@ function crimeTick(dt) {
   if ((C.t -= dt) > 0) return;
   C.t = CRIME.every * (0.7 + Math.random() * 0.6);
   if (game.population < CRIME.minPop) return;
-  const targets = [...game.buildings.values()].filter(b => (b.kind === 'house' && b.residents > 0) || (SHOPS[b.kind] && b.workers > 0) || b.kind === 'bakery');
+  const targets = [...game.buildings.values()].filter(b => (isHome(b) && b.residents > 0) || (SHOPS[b.kind] && b.workers > 0) || b.kind === 'bakery');
   if (!targets.length) return;
   const t = targets[Math.floor(Math.random() * targets.length)];
   const cop = policeFor(t);
@@ -134,14 +233,14 @@ function commitTheft(t, cop) {
         if (back && st) spawnVehicle({ kind: 'police', from: cop.id, tiles: back, pts: routePoints(back, false), speed: POLICE.carSpeed * 0.7, color: '#f4f4f4', calm: true, arrive() {}, cancel() {} });
       },
       cancel() {} });
-    for (const h of game.buildings.values()) if (h.kind === 'house' && distToBuilding(h, t.ax, t.ay) <= CRIME.radius / 2) h.crimeT = Math.max(h.crimeT || 0, CRIME.memory / 3);
+    for (const h of game.buildings.values()) if (isHome(h) && distToBuilding(h, t.ax, t.ay) <= CRIME.radius / 2) h.crimeT = Math.max(h.crimeT || 0, CRIME.memory / 3);
     return;
   }
   // senza polizia: il ladro scappa con i soldi e il quartiere ha paura
   const amount = Math.min(CRIME.stealMax, CRIME.stealMin + Math.round(game.population * CRIME.stealPer));
   game.money -= amount; C.stolen += amount;
   if (typeof noteMoney === 'function') noteMoney('thefts', -amount);
-  for (const h of game.buildings.values()) if (h.kind === 'house' && distToBuilding(h, t.ax, t.ay) <= CRIME.radius) h.crimeT = CRIME.memory;
+  for (const h of game.buildings.values()) if (isHome(h) && distToBuilding(h, t.ax, t.ay) <= CRIME.radius) h.crimeT = CRIME.memory;
   toast(TR('Furto a {name}: rubati {m}. Una stazione di polizia vicina li fermerebbe.', { name: buildingLabel(t), m: money(amount) }));
   updateHud();
 }
@@ -190,7 +289,24 @@ function happyBar(box, valueFn, label) {
   box.appendChild(w);
 }
 // casa: felicità con i pezzi che la fanno salire e scendere
+const HOUSE_LEVEL_NAMES = ['Casetta', 'Villetta a due piani', 'Palazzina', 'Condominio'];
 function houseHappySection(box, h) {
+  const L = h.hlevel || 1;
+  const nm = HOME_CAP[h.kind] ? TR(BUILDINGS[h.kind].name) : TR(HOUSE_LEVEL_NAMES[L - 1]);
+  if (!HOUSE_AUTO_GROW) box.appendChild(el('div', 'plabel', TR('{name}: fino a {n} abitanti', { name: nm, n: houseLevelCap(h) })));
+  const nl = h.kind === 'house' ? ((h.hlevel || 1) === 1 ? HOME_LOOKS.house : 0) : HOME_LOOKS[h.kind] || 0;
+  if (nl > 1) {   // come i parchi: si può cambiare aspetto
+    const btn = el('button', 'pbuy', TR('Cambia aspetto ({n}/{m})', { n: (h.look | 0) % nl + 1, m: nl }));
+    btn.addEventListener('click', () => { h.look = ((h.look | 0) + 1) % nl; game.dirty = true; renderPanel(); requestDraw(); });
+    box.appendChild(btn);
+  }
+  else box.appendChild(el('div', 'plabel', TR('Livello {n}/4: {name}', { n: L, name: TR(HOUSE_LEVEL_NAMES[L - 1]) })));
+  if (HOUSE_AUTO_GROW) box.appendChild(liveText('div', 'pnote', () => {
+    if ((h.hlevel || 1) >= 4) return TR('Livello massimo.');
+    const need = houseGrowNeeds(h, (h.hlevel || 1) + 1);
+    if (!need.length) return TR('Sta crescendo: {p}%', { p: Math.min(99, Math.round((h.growT || 0) / HOUSE_GROW.time * 100)) });
+    return TR('Per crescere serve: {list}', { list: need.join(', ') });
+  }));
   happyBar(box, () => h.happy, TR('Felicità'));
   if (h.happyWhy) happyFactorRows(box, h.happyWhy);
 }
@@ -214,10 +330,29 @@ function townHallSection(box, b) {
   box.appendChild(liveText('div', 'pnote', () => TR('Furti: {a} - ladri arrestati: {b} - soldi rubati: {m}', { a: C.thefts, b: C.caught, m: money(C.stolen) })));
 }
 function policeSection(box, b) {
-  const n = () => [...game.buildings.values()].filter(h => (h.kind === 'house' || SHOPS[h.kind]) && distToBuilding(b, h.ax, h.ay) <= POLICE.radius).length;
+  const n = () => [...game.buildings.values()].filter(h => (isHome(h) || SHOPS[h.kind]) && distToBuilding(b, h.ax, h.ay) <= POLICE.radius).length;
   box.appendChild(liveText('div', 'pnote', () => TR('Protegge {n} case e negozi entro {r} tile.', { n: n(), r: POLICE.radius })));
   const C = cityState();
   box.appendChild(liveText('div', 'pnote', () => TR('Ladri arrestati in città: {n}', { n: C.caught })));
+}
+// scuola: posti usati, case servite, raggio
+function schoolSection(box, b) {
+  const S = SCHOOLS[b.kind];
+  box.appendChild(barWithLabels(() => b.pupils || 0, S.seats, () => TR('Posti: {a} / {b}', { a: b.pupils || 0, b: schoolSeats(b) }), () => ''));
+  box.appendChild(liveText('div', 'pnote', () => TR('Ci vanno {n} case: quelle entro {r} tile e quelle vicine a una fermata dello stesso bus.', { n: b.homes || 0, r: S.radius })));
+  box.appendChild(el('div', 'pnote', TR('Le famiglie che ci vanno sono più felici (+{n}). Senza tutto il personale ci sono meno posti.', { n: S.happy })));
+  box.appendChild(liveText('div', 'pnote', () => (b.pupils || 0) >= schoolSeats(b) && schoolSeats(b) > 0 ? TR('Piena: costruiscine un\'altra per le case che restano fuori.') : ''));
+}
+// parco: quante case rende più felici
+function parkSection(box, b) {
+  const P = PARKS[b.kind];
+  const n = () => [...game.buildings.values()].filter(h => isHome(h) && distToBuilding(b, h.ax, h.ay) <= P.radius).length;
+  box.appendChild(liveText('div', 'pnote', () => TR('Rende più felici le {n} case entro {r} tile (+{h}).', { n: n(), r: P.radius, h: P.happy })));
+  box.appendChild(el('div', 'pnote', TR('Se una casa ha vicino più parchi, conta il migliore. Non servono lavoratori né strada.')));
+  // cinque aspetti diversi: si parte da uno a caso, il pulsante passa al prossimo (richiesta dell'utente)
+  const btn = el('button', 'pbuy', TR('Cambia aspetto ({n}/{m})', { n: parkVariant(b) + 1, m: PARK_VARIANTS }));
+  btn.addEventListener('click', () => { b.variant = (parkVariant(b) + 1) % PARK_VARIANTS; game.dirty = true; renderPanel(); requestDraw(); });
+  box.appendChild(btn);
 }
 // zona protetta dalla polizia (con la stazione in mano o selezionata): fArea in render.js
 
@@ -321,3 +456,852 @@ function drawSirenLights(c, v, mx, my, h, f, sd) {
     if (!v.calm && ((w < 0 && on === 0) || (w > 0 && on === 1))) { c.fillStyle = w < 0 ? 'rgba(255,80,80,0.35)' : 'rgba(80,130,255,0.35)'; c.beginPath(); c.arc(p[0], p[1], 3.2, 0, Math.PI * 2); c.fill(); }
   }
 }
+
+// ---- scuole: disegno (richiesta dell'utente) ----
+// linea dipinta a terra (campi da gioco), con le coordinate del riquadro senza rotazione
+function groundLine(c, ax, ay, base, r, pts, color, w = 0.7, close = false) {
+  if (!DETAIL) return;
+  const q = pts.map(([u, v]) => { const p = rotUV(u, v, r); return iso(ax, ay, p[0], p[1], base); });
+  c.strokeStyle = color; c.lineWidth = w;
+  c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (close) c.closePath(); c.stroke();
+}
+// albero sul prato di un edificio, ordinato come un pezzo (draw)
+function partTree(c, ax, ay, base, u, v, seed) {
+  // riquadro grande quanto la chioma (prima era piccolo: un gazebo o un palazzo vicino si ordinava male e
+  // copriva l'albero che gli stava davanti) e senza lo spostamento a caso che drawTree dà agli alberi del bosco
+  const T = 0.18;
+  return { box: [u - T, v - T, u + T, v + T], h: 16, draw(b) {
+    const p = iso(ax, ay, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, base);
+    const sx = seed, sy = seed * 3 + 1;
+    const ox = Math.round((hash(sx, sy, 5) - 0.5) * 10), oy = Math.round((hash(sx, sy, 9) - 0.5) * 4);
+    drawTree(c, p[0] - ox, p[1] - 8 - oy, sx, sy);
+  } };
+}
+const winRow = (face, list, z0, z1, w = 0.16, color = '#9fd3e8') => list.map(a => ({ face, a, b: a + w, z0, z1, color }));
+
+// Scuola elementare: edificio basso giallo con il tetto rosso, porta blu, finestre su tutti i lati,
+// cortile rosso con il gioco della campana e l'altalena
+function drawSchool(c, ax, ay, base, r) {
+  groundRect(c, ax, ay, base, [0.3, 1.12, 0.7, 2.0], r, '#c9c4b6');            // vialetto dall'entrata
+  groundRect(c, ax, ay, base, [0.85, 1.22, 1.9, 1.9], r, '#c96f4e');           // cortile
+  groundLine(c, ax, ay, base, r, [[0.95, 1.3], [1.8, 1.3], [1.8, 1.82], [0.95, 1.82]], '#f4e9d8', 0.6, true);
+  for (let i = 0; i < 4; i++) groundLine(c, ax, ay, base, r, [[1.0 + i * 0.1, 1.4], [1.1 + i * 0.1, 1.4], [1.1 + i * 0.1, 1.5], [1.0 + i * 0.1, 1.5]], '#ffffff', 0.5, true);   // campana
+  const wall = { l: '#f4d36b', r: '#d8b24a', t: '#c9a43e' };
+  const wood = { l: '#c9472f', r: '#a3382a', t: '#e0604a', plain: true };
+  const glass = '#9fd3e8';
+  drawParts2(c, ax, ay, base, r, [
+    { box: [0.12, 0.15, 1.88, 1.1], h: 13, col: wall, roof: { rh: 8, back: '#9c3b2e', roof: '#c4513d', gable: '#f4d36b' }, doors: [
+      { face: '+v', a: 0.38, b: 0.62, z1: 9, color: '#3f6fd9' },
+      ...winRow('+v', [0.78, 1.08, 1.38, 1.62], 4, 10, 0.18, glass), ...winRow('-v', [0.25, 0.55, 0.85, 1.15, 1.45], 4, 10, 0.18, glass),
+      ...winRow('+u', [0.3, 0.65], 4, 10, 0.18, glass), ...winRow('-u', [0.3, 0.65], 4, 10, 0.18, glass),
+    ] },
+    // pensilina colorata sopra la porta
+    { box: [0.32, 1.1, 0.68, 1.2], h: 1.2, z: 9.5, col: { l: '#e0453a', r: '#b8362d', t: '#f06a5e', plain: true } },
+    // altalena: due pali e la trave (un gruppo solo)
+    { group: [
+      { box: [1.22, 1.56, 1.245, 1.585], h: 7, col: wood },
+      { box: [1.575, 1.56, 1.6, 1.585], h: 7, col: wood },
+      { box: [1.22, 1.56, 1.6, 1.585], h: 0.8, z: 7, col: wood, after(bx, top) {
+        if (!DETAIL) return;
+        for (const f of [0.33, 0.67]) {   // le corde e il seggiolino
+          const u = bx[0] + (bx[2] - bx[0]) * f, v = bx[1] + (bx[3] - bx[1]) * f;
+          const a = iso(ax, ay, u, v, top - 1 / STEP), b = iso(ax, ay, u, v, base + 2.5 / STEP);
+          line(c, a, b, '#4a3a2a'); c.fillStyle = '#3a3a40'; c.fillRect(b[0] - 1, b[1] - 0.5, 2, 1);
+        }
+      } },
+    ] },
+    // casetta-scivolo verde e gialla nel cortile
+    { box: [1.62, 1.28, 1.82, 1.46], h: 5, col: { l: '#4caf50', r: '#3a8f3e', t: '#f2c230', plain: true } },
+  ]);
+}
+
+// Scuola superiore: palazzo grigio chiaro a due piani con la fascia verde acqua, tetto piano,
+// pensilina sull'entrata e il campo sportivo davanti
+function drawHighSchool(c, ax, ay, base, r) {
+  groundRect(c, ax, ay, base, [0.3, 1.0, 0.7, 2.0], r, '#c9c4b6');
+  groundRect(c, ax, ay, base, [0.85, 1.12, 1.92, 1.92], r, '#4f9a44');         // campo sportivo
+  groundLine(c, ax, ay, base, r, [[0.95, 1.2], [1.84, 1.2], [1.84, 1.84], [0.95, 1.84]], '#f2f2f2', 0.6, true);
+  groundLine(c, ax, ay, base, r, [[1.395, 1.2], [1.395, 1.84]], '#f2f2f2', 0.6);
+  if (DETAIL) {   // cerchio di centrocampo
+    const ring = []; for (let k = 0; k <= 16; k++) { const t = k / 16 * Math.PI * 2; ring.push([1.395 + Math.cos(t) * 0.12, 1.52 + Math.sin(t) * 0.12]); }
+    groundLine(c, ax, ay, base, r, ring, '#f2f2f2', 0.6);
+  }
+  const wall = { l: '#e4e7ea', r: '#bfc5cc', t: '#9aa3ad' };
+  const teal = '#3a8f9a', glass = '#9fd3e8';
+  const band = f => ({ face: f, a: f[1] === 'v' ? 0.12 : 0.12, b: f[1] === 'v' ? 1.88 : 1.0, z0: 10, z1: 12, color: teal });
+  const steel = { l: '#9aa0a8', r: '#7d838b', t: '#b4bac2', plain: true };
+  drawParts2(c, ax, ay, base, r, [
+    { box: [0.12, 0.12, 1.88, 1.0], h: 22, col: wall, doors: [
+      band('+v'), band('-v'), band('+u'), band('-u'),
+      { face: '+v', a: 0.36, b: 0.64, z1: 9, color: glass },
+      ...winRow('+v', [0.8, 1.1, 1.4, 1.65], 3, 8, 0.18, glass), ...winRow('+v', [0.2, 0.5, 0.8, 1.1, 1.4, 1.65], 13.5, 19, 0.18, glass),
+      ...winRow('-v', [0.2, 0.5, 0.8, 1.1, 1.4, 1.65], 3, 8, 0.18, glass), ...winRow('-v', [0.2, 0.5, 0.8, 1.1, 1.4, 1.65], 13.5, 19, 0.18, glass),
+      ...winRow('+u', [0.22, 0.6], 3, 8, 0.18, glass), ...winRow('+u', [0.22, 0.6], 13.5, 19, 0.18, glass),
+      ...winRow('-u', [0.22, 0.6], 3, 8, 0.18, glass), ...winRow('-u', [0.22, 0.6], 13.5, 19, 0.18, glass),
+    ] },
+    { box: [0.28, 1.0, 0.72, 1.2], h: 1.5, z: 9, col: { l: teal, r: '#2c6f78', t: '#4fb0bb', plain: true } },   // pensilina
+    { box: [1.3, 0.3, 1.66, 0.62], h: 5, z: 22, col: { l: '#cfd3d8', r: '#a9afb6', t: '#8a919c' } },           // vano scale sul tetto
+    // canestri ai due lati del campo
+    { box: [0.9, 1.5, 0.93, 1.54], h: 11, col: steel, after(bx, top) { if (DETAIL) { const p = iso(ax, ay, bx[2], (bx[1] + bx[3]) / 2, top); c.fillStyle = '#ffffff'; c.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 2.4); c.fillStyle = '#e0602a'; c.fillRect(p[0] - 1, p[1] + 0.9, 2, 0.6); } } },
+    { box: [1.86, 1.5, 1.89, 1.54], h: 11, col: steel, after(bx, top) { if (DETAIL) { const p = iso(ax, ay, bx[0], (bx[1] + bx[3]) / 2, top); c.fillStyle = '#ffffff'; c.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 2.4); c.fillStyle = '#e0602a'; c.fillRect(p[0] - 1, p[1] + 0.9, 2, 0.6); } } },
+  ]);
+}
+
+// Università 3x3 (richiesta dell'utente: più grande e più bella): campus a U. Dietro il palazzo principale
+// color pietra con il colonnato, il frontone e la grande cupola verde rame su un tamburo con le finestre;
+// ai lati due ali di mattoni rossi con il tetto di ardesia che vengono avanti; nella piazza la fontana;
+// davanti il viale con le siepi, il cancello di mattoni e gli alberi sul prato. Riquadro da 0 a 3
+// (withRotSize(3)), entrata al centro del lato davanti.
+function drawUniversity(c, ax, ay, base, r) { withRotSize(3, () => drawUniversity3(c, ax, ay, base, r)); }
+function drawUniversity3(c, ax, ay, base, r) {
+  const pave = '#ddd6c4';
+  groundRect(c, ax, ay, base, [0.05, 0.05, 2.95, 2.95], r, '#69b058');         // prato
+  groundRect(c, ax, ay, base, [0.72, 1.32, 2.28, 2.1], r, pave);              // piazza
+  groundRect(c, ax, ay, base, [1.3, 2.1, 1.7, 3.0], r, pave);                 // viale fino al cancello
+  groundRect(c, ax, ay, base, [0.2, 2.25, 0.62, 2.4], r, pave);               // vialetti verso le porte delle ali
+  groundRect(c, ax, ay, base, [2.38, 2.25, 2.8, 2.4], r, pave);
+  const stone = { l: '#f3ecdb', r: '#d8cfb8', t: '#e6dfcc' }, white = { l: '#fbf9f3', r: '#e0dbcf', t: '#ffffff', plain: true };
+  const brick = { l: '#b9573c', r: '#94432e', t: '#7e3a2a' };
+  const slate = { rh: 9, back: '#3c4650', roof: '#56626e', gable: '#b9573c', cross: true };
+  const glass = '#bcd6e6', wood = '#5a3d2b';
+  const hedge = { l: '#3f8a3a', r: '#2f6f2c', t: '#4fa046', plain: true };
+  const W = (face, list, z0, z1, w = 0.13) => winRow(face, list, z0, z1, w, glass);
+  // ala di mattoni (lunga verso il davanti), porta sul lato che guarda la piazza
+  const wing = (u0, u1, inner) => ({ box: [u0, 0.25, u1, 2.25], h: 20, col: brick, roof: slate, doors: [
+    ...W('+v', [u0 + 0.1, u0 + 0.34], 4, 9), ...W('+v', [u0 + 0.1, u0 + 0.34], 12, 17),
+    ...W('-v', [u0 + 0.1, u0 + 0.34], 4, 9), ...W('-v', [u0 + 0.1, u0 + 0.34], 12, 17),
+    ...W(inner, [0.4, 0.75, 1.1, 1.45], 4, 9), ...W(inner, [0.4, 0.75, 1.1, 1.45, 1.8], 12, 17),
+    { face: inner, a: 1.78, b: 1.98, z1: 9, color: wood },
+    ...W(inner === '+u' ? '-u' : '+u', [0.4, 0.75, 1.1, 1.45, 1.8], 4, 9), ...W(inner === '+u' ? '-u' : '+u', [0.4, 0.75, 1.1, 1.45, 1.8], 12, 17),
+  ] });
+  // tamburo con le finestrelle e la cupola verde rame con la lanterna
+  const dome = (bx, top) => {
+    const cu = (bx[0] + bx[2]) / 2, cv = (bx[1] + bx[3]) / 2, rad = (bx[2] - bx[0]) / 2;
+    const [x, y] = iso(ax, ay, cu, cv, top), rx = rad * TW * 0.7071, ry = rad * TH * 0.7071, hh = rx * 0.9;
+    if (DETAIL) {   // finestrelle sulla metà del tamburo che si vede
+      const yb = y + 7.5;
+      for (let k = 1; k < 6; k++) {
+        const a = k / 6 * Math.PI, wx = x + Math.cos(a) * rx * 0.92, wy = yb - 5.5 + Math.sin(a) * ry * 0.92;
+        c.fillStyle = '#7d97ab'; c.fillRect(wx - 0.9 * Math.sin(a), wy, 1.8 * Math.sin(a), 3.4);
+      }
+    }
+    const L = '#73c4a0', R = '#4c9677';
+    c.fillStyle = L; c.beginPath(); c.ellipse(x, y, rx, hh, 0, Math.PI, Math.PI * 1.5); c.lineTo(x, y + ry); c.ellipse(x, y, rx, ry, 0, Math.PI / 2, Math.PI); c.closePath(); c.fill();
+    c.fillStyle = R; c.beginPath(); c.ellipse(x, y, rx, hh, 0, Math.PI * 1.5, Math.PI * 2); c.ellipse(x, y, rx, ry, 0, 0, Math.PI / 2); c.lineTo(x, y - hh); c.closePath(); c.fill();
+    if (DETAIL) {   // costoloni della cupola, contorno, riflesso
+      c.strokeStyle = 'rgba(30,70,55,0.55)'; c.lineWidth = 0.45;
+      for (const f of [0.35, 0.7]) for (const sg of [-1, 1]) { c.beginPath(); c.ellipse(x, y, rx * f, hh, 0, sg < 0 ? Math.PI : Math.PI * 1.5, sg < 0 ? Math.PI * 1.5 : Math.PI * 2); c.stroke(); }
+      c.beginPath(); c.moveTo(x, y - hh); c.lineTo(x, y + ry); c.stroke();
+      c.strokeStyle = 'rgba(0,0,0,0.4)'; c.beginPath(); c.ellipse(x, y, rx, hh, 0, Math.PI, Math.PI * 2); c.ellipse(x, y, rx, ry, 0, 0, Math.PI); c.stroke();
+      aline(c, [x - rx * 0.62, y - hh * 0.45], [x - rx * 0.25, y - hh * 0.88], '#ffffff', 0.55);
+    }
+    // lanterna in cima con la punta dorata
+    c.fillStyle = '#f3ecdb'; c.fillRect(x - 1.6, y - hh - 3.4, 3.2, 3.6);
+    c.fillStyle = '#d8cfb8'; c.fillRect(x, y - hh - 3.4, 1.6, 3.6);
+    c.fillStyle = '#7d97ab'; c.fillRect(x - 0.6, y - hh - 2.8, 1.2, 1.8);
+    c.fillStyle = '#4c9677'; c.beginPath(); c.moveTo(x - 2.1, y - hh - 3.4); c.lineTo(x + 2.1, y - hh - 3.4); c.lineTo(x, y - hh - 6.2); c.closePath(); c.fill();
+    c.fillStyle = '#ffd966'; c.fillRect(x - 0.4, y - hh - 8, 0.8, 2);
+  };
+  const fountain = (bx, top) => {   // acqua che zampilla e ricade nella vasca
+    if (!DETAIL) return;
+    animSeen = true;
+    const [x, y] = iso(ax, ay, (bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2, top);
+    c.fillStyle = '#d8cfb8'; c.fillRect(x - 0.8, y - 4, 1.6, 4);
+    for (let k = 0; k < 6; k++) {
+      const t = (animT * 0.9 + k / 6) % 1, a = k / 6 * Math.PI * 2;
+      const px = x + Math.cos(a) * 4.5 * t, py = y - 4 - 5 * t + 9 * t * t + Math.sin(a) * 1.6 * t;
+      c.fillStyle = 'rgba(220,240,255,' + (0.9 - 0.5 * t).toFixed(2) + ')'; c.fillRect(px - 0.5, py - 0.5, 1, 1);
+    }
+  };
+  drawParts2(c, ax, ay, base, r, [
+    wing(0.12, 0.7, '+u'), wing(2.3, 2.88, '-u'),
+    // palazzo principale: due piani di finestre, cornicione chiaro, porta grande dietro le colonne
+    { box: [0.7, 0.2, 2.3, 1.3], h: 24, col: stone, doors: [
+      { face: '+v', a: 1.38, b: 1.62, z1: 12, color: wood },
+      ...W('+v', [0.8, 1.04, 1.83, 2.07], 4, 10), ...W('+v', [0.8, 1.04, 1.28, 1.59, 1.83, 2.07], 14, 20),
+      ...W('-v', [0.8, 1.04, 1.28, 1.59, 1.83, 2.07], 4, 10), ...W('-v', [0.8, 1.04, 1.28, 1.59, 1.83, 2.07], 14, 20),
+      ...W('+u', [0.35, 0.65, 0.95], 4, 10), ...W('+u', [0.35, 0.65, 0.95], 14, 20),
+      ...W('-u', [0.35, 0.65, 0.95], 4, 10), ...W('-u', [0.35, 0.65, 0.95], 14, 20),
+      { face: '+v', a: 0.7, b: 2.3, z0: 22, z1: 24, color: '#e6dfcc' }, { face: '-v', a: 0.7, b: 2.3, z0: 22, z1: 24, color: '#e6dfcc' },
+      { face: '+u', a: 0.2, b: 1.3, z0: 22, z1: 24, color: '#e6dfcc' }, { face: '-u', a: 0.2, b: 1.3, z0: 22, z1: 24, color: '#e6dfcc' },
+    ] },
+    // colonnato e frontone (gruppo: dal basso verso l'alto)
+    { group: [
+      { box: [0.98, 1.3, 2.02, 1.5], h: 1.5, col: { l: '#e6e0d2', r: '#cbc4b4', t: '#efeadf', plain: true } },   // gradini
+      ...[1.02, 1.2, 1.38, 1.55, 1.73, 1.91].map(u => ({ box: [u, 1.36, u + 0.07, 1.43], h: 15, z: 1.5, col: white })),
+      { box: [0.98, 1.3, 2.02, 1.47], h: 3, z: 16.5, col: stone, roof: { rh: 6, back: '#cfc6b0', roof: '#e6dfcc', gable: '#f3ecdb', cross: true } },
+    ] },
+    { box: [1.16, 0.4, 1.84, 1.08], h: 8, z: 24, cyl: true, col: { l: '#f3ecdb', r: '#d8cfb8', t: '#e6dfcc' }, after: dome },
+    // fontana nella piazza
+    { box: [1.28, 1.52, 1.72, 1.96], h: 2.5, cyl: true, col: { l: '#e6dfcc', r: '#c9c0aa', t: '#d8cfb8', hollow: '#5fb3e0' }, after: fountain },
+    // siepi lungo il viale
+    { box: [1.14, 2.2, 1.24, 2.82], h: 2.5, col: hedge }, { box: [1.76, 2.2, 1.86, 2.82], h: 2.5, col: hedge },
+    // cancello di mattoni con l'arco e i cappelli di pietra
+    { group: [
+      { box: [1.02, 2.86, 1.16, 3.0], h: 11, col: brick }, { box: [1.84, 2.86, 1.98, 3.0], h: 11, col: brick },
+      { box: [1.16, 2.9, 1.84, 2.96], h: 2, z: 9, col: { l: '#2f4f7a', r: '#24405f', t: '#3a5f8f', plain: true } },
+      { box: [1.0, 2.84, 1.18, 3.02], h: 1.2, z: 11, col: stone }, { box: [1.82, 2.84, 2.0, 3.02], h: 1.2, z: 11, col: stone },
+    ] },
+    partTree(c, ax, ay, base, 0.45, 2.7, 4), partTree(c, ax, ay, base, 0.85, 2.62, 7),
+    partTree(c, ax, ay, base, 2.15, 2.62, 11), partTree(c, ax, ay, base, 2.55, 2.7, 13),
+  ]);
+}
+
+// ---- parchi: disegno (richiesta dell'utente: tre zone verdi di grandezza diversa) ----
+// forme a terra con le coordinate del riquadro senza rotazione (seguono rotUV / ROT_SIZE)
+function groundPoly(c, ax, ay, base, r, pts, color, edge) {
+  const q = pts.map(([u, v]) => { const p = rotUV(u, v, r); return iso(ax, ay, p[0], p[1], base); });
+  poly(c, q, color);
+  if (edge && DETAIL) { c.strokeStyle = edge; c.lineWidth = 0.8; c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.stroke(); }
+}
+function ellipsePts(cu, cv, ru, rv, n = 24, wob = 0) {
+  const out = [];
+  for (let k = 0; k < n; k++) { const t = k / n * Math.PI * 2, w = 1 + wob * Math.sin(t * 3 + 1); out.push([cu + Math.cos(t) * ru * w, cv + Math.sin(t) * rv * w]); }
+  return out;
+}
+// vialetto di ghiaia: una striscia larga `w` tile lungo una spezzata
+function groundPath(c, ax, ay, base, r, pts, w, color) {
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [a, b] = [pts[i], pts[i + 1]], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+    const nx = -dy / L * w / 2, ny = dx / L * w / 2;
+    groundPoly(c, ax, ay, base, r, [[a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny]], color);
+    groundPoly(c, ax, ay, base, r, ellipsePts(b[0], b[1], w / 2, w / 2, 10), color);   // giunto tondo
+  }
+}
+// aiuola rotonda: terra e fiori di colori diversi (sempre uguali per quel parco)
+function flowerBed(c, ax, ay, base, r, cu, cv, rad, seed) {
+  groundPoly(c, ax, ay, base, r, ellipsePts(cu, cv, rad, rad, 16), '#7a5a3a', '#5e4430');
+  if (!DETAIL) return;
+  const cols = ['#ff5a5a', '#ffd84a', '#ff8fd0', '#ffffff', '#b07aff'];
+  for (let k = 0; k < 14; k++) {
+    const a = hash(seed, k, 31) * Math.PI * 2, d = Math.sqrt(hash(seed, k, 37)) * rad * 0.85;
+    const p = rotUV(cu + Math.cos(a) * d, cv + Math.sin(a) * d, r), q = iso(ax, ay, p[0], p[1], base);
+    c.fillStyle = '#3f8a3a'; c.fillRect(q[0] - 0.6, q[1] - 0.4, 1.2, 0.9);
+    c.fillStyle = cols[k % cols.length]; c.fillRect(q[0] - 0.5, q[1] - 1.3, 1, 1);
+  }
+}
+const PARK_GRASS = '#6fbd57', PARK_PATH = '#dccaa0', PARK_WATER = '#4fa8dc';
+const BENCH = { l: '#a0683c', r: '#7d5030', t: '#b97d4a', plain: true };
+// panchina lungo u o lungo v (seduta e schienale come un pezzo solo)
+// panchina: due gambe di ferro, seduta di doghe e schienale sul lato `back` (gruppo: dal basso verso l'alto)
+function bench(u, v, alongU) {
+  const L = 0.12, W = 0.04, legC = { l: '#4a4a52', r: '#3a3a40', t: '#5a5a62', plain: true };
+  const B = (a0, b0, a1, b1, h, z, col) => ({ box: alongU ? [u + a0, v + b0, u + a1, v + b1] : [u + b0, v + a0, u + b1, v + a1], h, z, col });
+  return { group: [
+    B(-L + 0.01, -W, -L + 0.03, W, 1.4, 0, legC), B(L - 0.03, -W, L - 0.01, W, 1.4, 0, legC),
+    B(-L, -W, L, W, 0.6, 1.4, BENCH),
+    B(-L, -W, L, -W + 0.015, 1.8, 2.0, BENCH),
+  ] };
+}
+// anatre che nuotano piano in tondo su uno specchio d'acqua
+function ducks(c, ax, ay, base, r, cu, cv, ru, rv, n) {
+  if (!DETAIL) return;
+  animSeen = true;
+  for (let k = 0; k < n; k++) {
+    const t = animT * 0.12 + k * 2.1, p = rotUV(cu + Math.cos(t) * ru * (0.4 + 0.25 * k), cv + Math.sin(t) * rv * (0.4 + 0.25 * k), r);
+    const [x, y] = iso(ax, ay, p[0], p[1], base);
+    c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.ellipse(x, y + 0.6, 2, 0.7, 0, 0, Math.PI * 2); c.fill();   // scia
+    c.fillStyle = k % 2 ? '#8a6a4a' : '#f4f4f0'; c.beginPath(); c.ellipse(x, y - 0.4, 1.4, 0.8, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = k % 2 ? '#2f6b3a' : '#f4f4f0'; c.beginPath(); c.arc(x + 1, y - 1.3, 0.6, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#f2a03a'; c.fillRect(x + 1.5, y - 1.4, 0.8, 0.4);
+  }
+}
+// specchio d'acqua con la riva, i riflessi e le ninfee
+function pond(c, ax, ay, base, r, cu, cv, ru, rv, seed) {
+  groundPoly(c, ax, ay, base, r, ellipsePts(cu, cv, ru + 0.06, rv + 0.06, 28, 0.06), '#c9b98e');   // riva di sabbia
+  groundPoly(c, ax, ay, base, r, ellipsePts(cu, cv, ru, rv, 28, 0.06), PARK_WATER, '#2f7fb0');
+  if (!DETAIL) return;
+  for (let k = 0; k < 4; k++) {   // ninfee
+    const p = rotUV(cu + (hash(seed, k, 3) - 0.5) * ru * 1.2, cv + (hash(seed, k, 5) - 0.5) * rv * 1.2, r), q = iso(ax, ay, p[0], p[1], base);
+    c.fillStyle = '#3f9a4a'; c.beginPath(); c.ellipse(q[0], q[1], 1.6, 0.8, 0, 0, Math.PI * 2); c.fill();
+    if (k % 2 === 0) { c.fillStyle = '#ff9ad0'; c.fillRect(q[0] - 0.4, q[1] - 0.9, 0.9, 0.9); }
+  }
+  const sh = (animT * 0.3) % 1;   // luccichio che scorre
+  for (let k = 0; k < 3; k++) {
+    const p = rotUV(cu - ru * 0.5 + ru * ((sh + k / 3) % 1), cv - rv * 0.3 + k * rv * 0.25, r), q = iso(ax, ay, p[0], p[1], base);
+    aline(c, [q[0] - 2, q[1]], [q[0] + 2, q[1]], '#dff2ff', 0.6);
+  }
+}
+
+
+// ---- pezzi dei parchi (coordinate del riquadro senza rotazione) ----
+const PARK_VARIANTS = 5;
+function parkVariant(b) { return ((b && b.variant) | 0) % PARK_VARIANTS; }
+const HEDGE = { l: '#3f8a3a', r: '#2f6f2c', t: '#57a84c', plain: true };
+const STONE_P = { l: '#e6e0d2', r: '#c9c2b2', t: '#f0ebe0', plain: true };
+const PLAY_RED = { l: '#e0453a', r: '#b8362d', t: '#f06a5e', plain: true };
+const PLAY_BLUE = { l: '#3f6fd9', r: '#2f55b0', t: '#5a86e8', plain: true };
+const PLAY_YEL = { l: '#f2c230', r: '#cfa21e', t: '#ffd84a', plain: true };
+// fila di fiori (aiuola rettangolare)
+function flowerStrip(c, ax, ay, base, r, u0, v0, u1, v1, seed) {
+  groundPoly(c, ax, ay, base, r, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], '#7a5a3a', '#5e4430');
+  if (!DETAIL) return;
+  const cols = ['#ff5a5a', '#ff8fd0', '#ffd84a', '#ffffff'];
+  const n = Math.max(4, Math.round((u1 - u0 + v1 - v0) * 18));
+  for (let k = 0; k < n; k++) {
+    const p = rotUV(u0 + (u1 - u0) * hash(seed, k, 41), v0 + (v1 - v0) * hash(seed, k, 43), r), q = iso(ax, ay, p[0], p[1], base);
+    c.fillStyle = '#3f8a3a'; c.fillRect(q[0] - 0.6, q[1] - 0.4, 1.2, 0.9);
+    c.fillStyle = cols[(seed + k) % cols.length]; c.fillRect(q[0] - 0.5, q[1] - 1.3, 1, 1);
+  }
+}
+// fontana rotonda (una o due vasche) con l'acqua che zampilla
+function fountainPart(c, ax, ay, base, u, v, rad, tiers) {
+  const spray = (bx, top) => {
+    if (!DETAIL) return;
+    animSeen = true;
+    const [x, y] = iso(ax, ay, (bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2, top);
+    const H = 4 + rad * 10;
+    c.fillStyle = '#d8cfb8'; c.fillRect(x - 0.8, y - 3, 1.6, 3);
+    for (let k = 0; k < 8; k++) {
+      const t = (animT * 0.9 + k / 8) % 1, a = k / 8 * Math.PI * 2;
+      const px = x + Math.cos(a) * rad * 14 * t, py = y - 3 - H * t + (H + 3) * t * t + Math.sin(a) * rad * 5 * t;
+      c.fillStyle = 'rgba(220,240,255,' + (0.9 - 0.5 * t).toFixed(2) + ')'; c.fillRect(px - 0.5, py - 0.5, 1, 1);
+    }
+  };
+  const basin = { l: '#e6dfcc', r: '#c9c0aa', t: '#d8cfb8', hollow: '#5fb3e0' };
+  if (tiers < 2) return { box: [u - rad, v - rad, u + rad, v + rad], h: 2.5, cyl: true, col: basin, after: spray };
+  return { group: [
+    { box: [u - rad, v - rad, u + rad, v + rad], h: 2.5, cyl: true, col: basin },
+    { box: [u - rad * 0.12, v - rad * 0.12, u + rad * 0.12, v + rad * 0.12], h: 4, z: 2.5, cyl: true, col: STONE_P },
+    { box: [u - rad * 0.45, v - rad * 0.45, u + rad * 0.45, v + rad * 0.45], h: 1.5, z: 6.5, cyl: true, col: basin, after: spray },
+  ] };
+}
+function hedge(u0, v0, u1, v1, h = 3) { return { box: [u0, v0, u1, v1], h, col: HEDGE }; }
+// tavolo da picnic con le due panche (lungo u)
+function picnic(u, v) {
+  const W = { l: '#b07a48', r: '#8a5a32', t: '#c99a62', plain: true };
+  return { group: [
+    { box: [u - 0.13, v - 0.15, u + 0.13, v - 0.09], h: 1.4, col: W },
+    { box: [u - 0.13, v + 0.09, u + 0.13, v + 0.15], h: 1.4, col: W },
+    { box: [u - 0.02, v - 0.03, u + 0.02, v + 0.03], h: 2.4, col: W },
+    { box: [u - 0.15, v - 0.07, u + 0.15, v + 0.07], h: 0.6, z: 2.4, col: W },
+  ] };
+}
+function sandbox(u0, v0, u1, v1) { return { box: [u0, v0, u1, v1], h: 1, col: { l: '#a07c4c', r: '#86643a', t: '#ecd89a', plain: true } }; }
+// altalena lungo u (due pali, trave, corde e seggiolini)
+function swingSet(c, ax, ay, base, u0, u1, v) {
+  const wood = PLAY_RED;
+  return { group: [
+    { box: [u0, v, u0 + 0.025, v + 0.025], h: 7, col: wood }, { box: [u1 - 0.025, v, u1, v + 0.025], h: 7, col: wood },
+    { box: [u0, v, u1, v + 0.025], h: 0.8, z: 7, col: wood, after(bx, top) {
+      if (!DETAIL) return;
+      for (const f of [0.33, 0.67]) {
+        const pu = bx[0] + (bx[2] - bx[0]) * f, pv = bx[1] + (bx[3] - bx[1]) * f;
+        const a = iso(ax, ay, pu, pv, top - 1 / STEP), b = iso(ax, ay, pu, pv, base + 2.5 / STEP);
+        line(c, a, b, '#4a3a2a'); c.fillStyle = '#3a3a40'; c.fillRect(b[0] - 1, b[1] - 0.5, 2, 1);
+      }
+    } },
+  ] };
+}
+// scivolo: torretta con la scaletta e lo scivolo giallo che scende verso +v
+function slide(c, ax, ay, base, r, u, v) {
+  return { box: [u - 0.07, v - 0.07, u + 0.07, v + 0.07], h: 7, col: PLAY_BLUE, after(bx, top) {
+    const P = (uu, vv, h) => { const q = rotUV(uu, vv, r); return iso(ax, ay, q[0], q[1], h); };
+    poly(c, [P(u - 0.04, v + 0.07, top), P(u + 0.04, v + 0.07, top), P(u + 0.04, v + 0.38, base + 0.3 / STEP), P(u - 0.04, v + 0.38, base + 0.3 / STEP)], '#f2c230');
+    if (DETAIL) { aline(c, P(u - 0.04, v + 0.07, top), P(u - 0.04, v + 0.38, base + 0.3 / STEP), '#000000', 0.4); aline(c, P(u + 0.04, v + 0.07, top), P(u + 0.04, v + 0.38, base + 0.3 / STEP), '#000000', 0.4); }
+    poly(c, [P(u - 0.07, v - 0.07, top), P(u + 0.07, v - 0.07, top), P(u, v, top + 4 / STEP)], '#e0453a');   // tettuccio
+    poly(c, [P(u + 0.07, v - 0.07, top), P(u + 0.07, v + 0.07, top), P(u, v, top + 4 / STEP)], '#b8362d');
+    poly(c, [P(u - 0.07, v + 0.07, top), P(u + 0.07, v + 0.07, top), P(u, v, top + 4 / STEP)], '#f06a5e');
+  } };
+}
+// giostra: piatto colorato girevole con il palo e il tettuccio a cono
+function carousel(c, ax, ay, base, u, v, rad) {
+  return { box: [u - rad, v - rad, u + rad, v + rad], h: 1.4, cyl: true, col: { l: '#f2c230', r: '#cfa21e', t: '#e0453a' }, after(bx, top) {
+    const [x, y] = iso(ax, ay, u, v, top), rx = rad * TW * 0.7071, ry = rad * TH * 0.7071;
+    if (DETAIL) { animSeen = true; for (let k = 0; k < 4; k++) { const a = animT * 0.8 + k * Math.PI / 2; c.fillStyle = k % 2 ? '#3f6fd9' : '#ffffff'; c.fillRect(x + Math.cos(a) * rx * 0.6 - 0.6, y + Math.sin(a) * ry * 0.6 - 1.6, 1.2, 1.6); } }
+    c.fillStyle = '#9aa0a8'; c.fillRect(x - 0.4, y - 7, 0.8, 7);
+    c.fillStyle = '#e0453a'; c.beginPath(); c.moveTo(x - rx * 0.7, y - 6); c.lineTo(x + rx * 0.7, y - 6); c.lineTo(x, y - 10); c.closePath(); c.fill();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(x - rx * 0.2, y - 6); c.lineTo(x + rx * 0.2, y - 6); c.lineTo(x, y - 10); c.closePath(); c.fill();
+  } };
+}
+// statua di bronzo su un piedistallo di pietra
+function statue(c, ax, ay, u, v) {
+  return { group: [
+    { box: [u - 0.08, v - 0.08, u + 0.08, v + 0.08], h: 4, col: STONE_P },
+    { box: [u - 0.03, v - 0.03, u + 0.03, v + 0.03], h: 5, z: 4, col: { l: '#8a6a3a', r: '#6a4f2a', t: '#a07c48', plain: true }, after(bx, top) {
+      const [x, y] = iso(ax, ay, (bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2, top);
+      c.fillStyle = '#8a6a3a'; c.beginPath(); c.arc(x, y - 1, 1.3, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#6a4f2a'; c.fillRect(x + 1, y + 0.5, 1.6, 0.8);   // braccio alzato
+    } },
+  ] };
+}
+// gazebo: pedana, 4 colonnine, soletta e tetto a piramide verde (gruppo: dal basso verso l'alto)
+function gazebo(c, ax, ay, u0, v0, s) {
+  const white = { l: '#f8f6f0', r: '#dcd8cc', t: '#ffffff', plain: true };
+  const pyramid = (bx, top) => {
+    const P = (u, v, h) => iso(ax, ay, u, v, h), cu = (bx[0] + bx[2]) / 2, cv = (bx[1] + bx[3]) / 2, A = P(cu, cv, top + 6 / STEP);
+    const k = [P(bx[0], bx[1], top), P(bx[2], bx[1], top), P(bx[2], bx[3], top), P(bx[0], bx[3], top)];
+    poly(c, [k[0], k[1], A], '#2f6b4a'); poly(c, [k[3], k[0], A], '#2f6b4a');
+    poly(c, [k[2], k[3], A], '#4f9a6a'); poly(c, [k[1], k[2], A], '#3a7f57');
+    if (DETAIL) { aline(c, k[3], A, '#000000', 0.3); aline(c, k[2], A, '#000000', 0.3); aline(c, k[1], A, '#000000', 0.3); }
+    c.fillStyle = '#ffd966'; c.fillRect(A[0] - 0.5, A[1] - 2, 1, 2);
+  };
+  const a = u0 + 0.04, b = u0 + s - 0.1, cc = v0 + 0.04, d = v0 + s - 0.1;
+  return { group: [
+    { box: [u0 + 0.04, v0 + 0.04, u0 + s - 0.04, v0 + s - 0.04], h: 1.5, col: STONE_P },
+    ...[[a, cc], [b, cc], [a, d], [b, d]].map(([u, v]) => ({ box: [u, v, u + 0.06, v + 0.06], h: 8, z: 1.5, col: white })),
+    { box: [u0, v0, u0 + s, v0 + s], h: 1.2, z: 9.5, col: white, after: pyramid },
+  ] };
+}
+// casetta (rimessa delle barche, chiosco) con il tetto a due falde
+function hut(u0, v0, u1, v1, h, wall, roof, doors) { return { box: [u0, v0, u1, v1], h, col: wall, roof: { rh: 4, back: roof[0], roof: roof[1], gable: wall.l }, doors }; }
+// barchetta a remi sullo stagno (a terra, si muove piano)
+function rowboat(c, ax, ay, base, r, cu, cv, ru, rv) {
+  if (!DETAIL) return;
+  animSeen = true;
+  const t = animT * 0.05, p = rotUV(cu + Math.cos(t) * ru, cv + Math.sin(t) * rv, r), [x, y] = iso(ax, ay, p[0], p[1], base);
+  c.fillStyle = '#8a5a32'; c.beginPath(); c.ellipse(x, y - 0.5, 3.4, 1.4, 0.4, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#c99a62'; c.beginPath(); c.ellipse(x, y - 0.9, 2.6, 0.9, 0.4, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#e0453a'; c.fillRect(x - 0.6, y - 2.6, 1.3, 1.6);
+}
+
+// ---- Giardino 1x1: cinque versioni ----
+function drawGarden(c, x, y, base, r, variant = 0) { withRotSize(1, () => drawGarden1(c, x, y, base, r, variant % PARK_VARIANTS)); }
+function drawGarden1(c, x, y, base, r, V) {
+  const sd = x * 7 + y * 13;
+  groundPoly(c, x, y, base, r, [[0.03, 0.03], [0.97, 0.03], [0.97, 0.97], [0.03, 0.97]], PARK_GRASS);
+  let parts;
+  if (V === 0) {        // albero in mezzo, quattro aiuole, panchina
+    groundPath(c, x, y, base, r, [[0.5, 1.0], [0.5, 0.5]], 0.16, PARK_PATH);
+    groundPoly(c, x, y, base, r, ellipsePts(0.5, 0.45, 0.2, 0.2, 18), PARK_PATH);
+    flowerBed(c, x, y, base, r, 0.2, 0.2, 0.12, sd); flowerBed(c, x, y, base, r, 0.8, 0.2, 0.12, sd + 1);
+    flowerBed(c, x, y, base, r, 0.18, 0.82, 0.1, sd + 2); flowerBed(c, x, y, base, r, 0.82, 0.82, 0.1, sd + 3);
+    parts = [partTree(c, x, y, base, 0.5, 0.45, sd), bench(0.8, 0.5, false)];
+  } else if (V === 1) { // fontanella in mezzo, siepi, due panchine
+    groundPoly(c, x, y, base, r, [[0.2, 0.2], [0.8, 0.2], [0.8, 0.8], [0.2, 0.8]], PARK_PATH);
+    groundPath(c, x, y, base, r, [[0.5, 1.0], [0.5, 0.8]], 0.2, PARK_PATH);
+    flowerBed(c, x, y, base, r, 0.12, 0.12, 0.09, sd); flowerBed(c, x, y, base, r, 0.88, 0.12, 0.09, sd + 1);
+    parts = [fountainPart(c, x, y, base, 0.5, 0.5, 0.16, 1), bench(0.5, 0.25, true), bench(0.25, 0.5, false),
+      hedge(0.05, 0.84, 0.36, 0.95), hedge(0.64, 0.84, 0.95, 0.95)];
+  } else if (V === 2) { // due alberi dietro, grande aiuola tonda, panchina davanti
+    groundPath(c, x, y, base, r, [[0.15, 1.0], [0.3, 0.85], [0.7, 0.85]], 0.14, PARK_PATH);
+    flowerBed(c, x, y, base, r, 0.5, 0.55, 0.16, sd);
+    parts = [partTree(c, x, y, base, 0.22, 0.22, sd), partTree(c, x, y, base, 0.78, 0.24, sd + 5), bench(0.62, 0.85, true)];
+  } else if (V === 3) { // roseto: file di fiori, un albero e la panchina
+    flowerStrip(c, x, y, base, r, 0.08, 0.12, 0.55, 0.24, sd);
+    flowerStrip(c, x, y, base, r, 0.08, 0.38, 0.55, 0.5, sd + 1);
+    flowerStrip(c, x, y, base, r, 0.08, 0.64, 0.55, 0.76, sd + 2);
+    groundPath(c, x, y, base, r, [[0.68, 1.0], [0.68, 0.05]], 0.12, PARK_PATH);
+    parts = [partTree(c, x, y, base, 0.8, 0.25, sd + 3), bench(0.84, 0.72, false)];
+  } else {              // giochi: sabbiera, altalena, albero, panchina
+    groundPoly(c, x, y, base, r, [[0.08, 0.55], [0.62, 0.55], [0.62, 0.92], [0.08, 0.92]], '#c9a96a');
+    parts = [sandbox(0.1, 0.1, 0.42, 0.42), swingSet(c, x, y, base, 0.15, 0.55, 0.72), partTree(c, x, y, base, 0.76, 0.28, sd), bench(0.82, 0.78, false)];
+  }
+  drawParts2(c, x, y, base, r, parts);
+}
+
+// ---- Parco 2x2: cinque versioni ----
+function drawPark(c, ax, ay, base, r, variant = 0) {
+  const V = variant % PARK_VARIANTS, sd = ax * 13 + ay * 7;
+  groundPoly(c, ax, ay, base, r, [[0.04, 0.04], [1.96, 0.04], [1.96, 1.96], [0.04, 1.96]], PARK_GRASS);
+  let parts;
+  if (V === 0) {        // stagno con le anatre, vialetti, aiuola
+    groundPath(c, ax, ay, base, r, [[0.5, 2.0], [0.62, 1.4], [0.95, 1.18], [1.55, 1.32], [2.0, 1.42]], 0.18, PARK_PATH);
+    groundPath(c, ax, ay, base, r, [[0.62, 1.4], [0.42, 0.85], [0.5, 0.0]], 0.16, PARK_PATH);
+    pond(c, ax, ay, base, r, 1.3, 0.62, 0.48, 0.38, sd);
+    flowerBed(c, ax, ay, base, r, 1.1, 1.72, 0.17, sd);
+    ducks(c, ax, ay, base, r, 1.3, 0.62, 0.48, 0.38, 2);
+    parts = [partTree(c, ax, ay, base, 0.22, 0.3, sd + 1), partTree(c, ax, ay, base, 0.2, 1.05, sd + 2),
+      partTree(c, ax, ay, base, 0.25, 1.75, sd + 3), partTree(c, ax, ay, base, 1.75, 1.78, sd + 4),
+      bench(1.25, 1.48, true), bench(0.62, 0.75, false)];
+  } else if (V === 1) { // giardino all'italiana: fontana a due vasche, viali a croce, aiuole, alberi agli angoli
+    groundPath(c, ax, ay, base, r, [[1.0, 0.0], [1.0, 2.0]], 0.24, PARK_PATH);
+    groundPath(c, ax, ay, base, r, [[0.0, 1.0], [2.0, 1.0]], 0.24, PARK_PATH);
+    groundPoly(c, ax, ay, base, r, ellipsePts(1.0, 1.0, 0.42, 0.42, 24), PARK_PATH);
+    for (const [u, v, k] of [[0.5, 0.5, 0], [1.5, 0.5, 1], [0.5, 1.5, 2], [1.5, 1.5, 3]]) flowerBed(c, ax, ay, base, r, u, v, 0.2, sd + k);
+    parts = [fountainPart(c, ax, ay, base, 1.0, 1.0, 0.26, 2),
+      partTree(c, ax, ay, base, 0.2, 0.2, sd + 1), partTree(c, ax, ay, base, 1.8, 0.2, sd + 2),
+      partTree(c, ax, ay, base, 0.2, 1.8, sd + 3), partTree(c, ax, ay, base, 1.8, 1.8, sd + 4),
+      bench(1.0, 0.56, true), bench(1.0, 1.44, true)];
+  } else if (V === 2) { // boschetto con i tavoli da picnic
+    groundPath(c, ax, ay, base, r, [[0.5, 2.0], [0.9, 1.5], [1.4, 1.32], [2.0, 1.25]], 0.16, PARK_PATH);
+    parts = [picnic(1.0, 0.95), picnic(0.55, 1.45),
+      partTree(c, ax, ay, base, 0.25, 0.3, sd + 1), partTree(c, ax, ay, base, 0.75, 0.24, sd + 2),
+      partTree(c, ax, ay, base, 1.3, 0.3, sd + 3), partTree(c, ax, ay, base, 1.78, 0.5, sd + 4),
+      partTree(c, ax, ay, base, 0.28, 0.95, sd + 5), partTree(c, ax, ay, base, 1.75, 1.72, sd + 6),
+      partTree(c, ax, ay, base, 1.25, 1.8, sd + 7)];
+  } else if (V === 3) { // laghetto con il pontile di legno e la barchetta
+    groundPath(c, ax, ay, base, r, [[0.0, 1.55], [1.0, 1.6], [2.0, 1.52]], 0.18, PARK_PATH);
+    pond(c, ax, ay, base, r, 0.82, 0.78, 0.62, 0.5, sd);
+    rowboat(c, ax, ay, base, r, 0.7, 0.7, 0.28, 0.18);
+    ducks(c, ax, ay, base, r, 0.9, 0.85, 0.4, 0.3, 2);
+    flowerBed(c, ax, ay, base, r, 1.25, 1.8, 0.14, sd);
+    parts = [{ box: [1.15, 0.72, 1.55, 0.86], h: 1, col: { l: '#a07040', r: '#7d5530', t: '#c08a55', plain: true } },   // pontile
+      partTree(c, ax, ay, base, 1.75, 0.25, sd + 1), partTree(c, ax, ay, base, 0.3, 1.78, sd + 2), partTree(c, ax, ay, base, 1.78, 1.8, sd + 3),
+      bench(1.72, 1.0, false), bench(0.8, 1.38, true)];
+  } else {              // parco giochi: sabbiera, altalena, scivolo, giostra
+    groundPoly(c, ax, ay, base, r, [[0.12, 0.12], [1.88, 0.12], [1.88, 1.4], [0.12, 1.4]], '#c9a96a');   // terra battuta
+    groundPath(c, ax, ay, base, r, [[0.6, 2.0], [0.6, 1.4]], 0.2, PARK_PATH);
+    parts = [sandbox(0.22, 0.22, 0.72, 0.62), swingSet(c, ax, ay, base, 1.1, 1.75, 0.35), slide(c, ax, ay, base, r, 0.45, 0.95),
+      carousel(c, ax, ay, base, 1.4, 1.0, 0.22),
+      partTree(c, ax, ay, base, 0.25, 1.75, sd + 1), partTree(c, ax, ay, base, 1.75, 1.75, sd + 2), bench(1.1, 1.72, true)];
+  }
+  drawParts2(c, ax, ay, base, r, parts);
+}
+
+// ---- Grande parco 3x3: cinque versioni ----
+function drawBigPark(c, ax, ay, base, r, variant = 0) { withRotSize(3, () => drawBigPark3(c, ax, ay, base, r, variant % PARK_VARIANTS)); }
+function drawBigPark3(c, ax, ay, base, r, V) {
+  const sd = ax * 11 + ay * 17;
+  groundPoly(c, ax, ay, base, r, [[0.04, 0.04], [2.96, 0.04], [2.96, 2.96], [0.04, 2.96]], PARK_GRASS);
+  const T = (u, v, k) => partTree(c, ax, ay, base, u, v, sd + k);
+  let parts;
+  if (V === 0) {        // lago con l'isolotto, gazebo, giochi
+    groundPath(c, ax, ay, base, r, [[1.5, 3.0], [1.5, 2.3], [2.05, 1.95], [2.35, 1.25], [2.05, 0.45], [1.25, 0.25], [0.5, 0.45]], 0.2, PARK_PATH);
+    groundPath(c, ax, ay, base, r, [[1.5, 2.3], [0.75, 2.2], [0.3, 1.6], [0.3, 0.9], [0.5, 0.45]], 0.2, PARK_PATH);
+    groundPath(c, ax, ay, base, r, [[2.05, 1.95], [2.3, 2.3]], 0.18, PARK_PATH);
+    pond(c, ax, ay, base, r, 1.2, 1.2, 0.7, 0.55, sd);
+    groundPoly(c, ax, ay, base, r, ellipsePts(1.0, 1.08, 0.17, 0.15, 16, 0.08), '#c9b98e');
+    groundPoly(c, ax, ay, base, r, ellipsePts(1.0, 1.08, 0.13, 0.11, 16, 0.08), '#5aa845');
+    flowerBed(c, ax, ay, base, r, 0.95, 2.6, 0.2, sd); flowerBed(c, ax, ay, base, r, 2.72, 1.98, 0.12, sd + 1);   // prima un'aiuola stava sotto il gazebo
+    groundPoly(c, ax, ay, base, r, [[2.25, 0.62], [2.85, 0.62], [2.85, 1.0], [2.25, 1.0]], '#c9a96a');
+    ducks(c, ax, ay, base, r, 1.35, 1.35, 0.5, 0.35, 3);
+    parts = [gazebo(c, ax, ay, 2.0, 2.0, 0.6), sandbox(2.3, 0.66, 2.55, 0.94), swingSet(c, ax, ay, base, 2.6, 2.86, 0.8),
+      T(1.0, 1.06, 9), T(0.25, 0.22, 1), T(0.22, 2.55, 2), T(0.58, 2.78, 3), T(2.75, 1.5, 4), T(2.75, 0.22, 5), T(1.9, 0.2, 6),
+      bench(1.72, 2.62, false), bench(2.42, 1.62, false), bench(0.55, 1.7, false), bench(1.25, 0.52, true)];
+  } else if (V === 1) { // giardino all'italiana: grande fontana, siepi geometriche, statue, cipressi
+    groundPath(c, ax, ay, base, r, [[1.5, 0.0], [1.5, 3.0]], 0.3, PARK_PATH);
+    groundPath(c, ax, ay, base, r, [[0.0, 1.5], [3.0, 1.5]], 0.3, PARK_PATH);
+    groundPoly(c, ax, ay, base, r, ellipsePts(1.5, 1.5, 0.62, 0.62, 28), PARK_PATH);
+    for (const [u, v, k] of [[0.85, 0.85, 0], [2.15, 0.85, 1], [0.85, 2.15, 2], [2.15, 2.15, 3]]) flowerBed(c, ax, ay, base, r, u, v, 0.24, sd + k);
+    parts = [fountainPart(c, ax, ay, base, 1.5, 1.5, 0.4, 2),
+      hedge(0.35, 0.35, 1.0, 0.5), hedge(0.35, 0.5, 0.5, 1.0), hedge(2.0, 0.35, 2.65, 0.5), hedge(2.5, 0.5, 2.65, 1.0),
+      hedge(0.35, 2.5, 1.0, 2.65), hedge(0.35, 2.0, 0.5, 2.5), hedge(2.0, 2.5, 2.65, 2.65), hedge(2.5, 2.0, 2.65, 2.5),
+      statue(c, ax, ay, 1.5, 0.3), statue(c, ax, ay, 2.7, 1.5),
+      T(0.15, 0.15, 1), T(2.85, 0.15, 2), T(0.15, 2.85, 3), T(2.85, 2.85, 4),
+      bench(1.5, 0.98, true), bench(1.5, 2.02, true), bench(0.98, 1.5, false), bench(2.02, 1.5, false)];
+  } else if (V === 2) { // parco nel bosco: tanti alberi, sentiero, laghetto, picnic
+    groundPath(c, ax, ay, base, r, [[1.5, 3.0], [1.3, 2.3], [0.8, 1.8], [0.9, 1.3], [1.6, 1.2], [2.2, 1.5], [3.0, 1.6]], 0.18, '#c9b48a');
+    pond(c, ax, ay, base, r, 2.2, 0.75, 0.45, 0.36, sd);
+    ducks(c, ax, ay, base, r, 2.2, 0.75, 0.3, 0.22, 2);
+    parts = [picnic(1.3, 0.85), picnic(1.95, 2.15),
+      T(0.3, 0.3, 1), T(0.85, 0.3, 2), T(1.5, 0.3, 3), T(0.3, 1.0, 4), T(0.35, 2.4, 5), T(0.35, 1.75, 6),
+      T(2.7, 2.6, 7), T(2.25, 2.75, 8), T(2.75, 2.05, 9), T(0.95, 2.75, 10), T(2.75, 0.22, 11), T(1.3, 1.9, 12),
+      bench(1.6, 1.45, true), bench(2.6, 1.32, true)];
+  } else if (V === 3) { // lago con il ponticello di legno e la rimessa delle barche
+    groundPath(c, ax, ay, base, r, [[0.0, 2.42], [3.0, 2.45]], 0.2, PARK_PATH);
+    groundPath(c, ax, ay, base, r, [[1.5, 2.45], [1.5, 1.95]], 0.18, PARK_PATH);
+    groundPath(c, ax, ay, base, r, [[1.5, 0.45], [1.5, 0.0]], 0.18, PARK_PATH);
+    pond(c, ax, ay, base, r, 1.55, 1.2, 1.05, 0.68, sd);
+    rowboat(c, ax, ay, base, r, 2.1, 1.25, 0.3, 0.22);
+    ducks(c, ax, ay, base, r, 0.95, 1.3, 0.3, 0.25, 3);
+    const wood = { l: '#a07040', r: '#7d5530', t: '#c08a55', plain: true };
+    parts = [
+      { group: [   // ponticello con le ringhiere
+        { box: [1.4, 0.45, 1.6, 1.95], h: 1.2, col: wood },
+        { box: [1.4, 0.45, 1.42, 1.95], h: 2.2, z: 1.2, col: wood }, { box: [1.58, 0.45, 1.6, 1.95], h: 2.2, z: 1.2, col: wood },
+      ] },
+      hut(0.12, 0.25, 0.55, 0.65, 7, { l: '#b8875a', r: '#94683f', t: '#a07040' }, ['#7a3a2a', '#9c4a36'],
+        [{ face: '+u', a: 0.32, b: 0.55, z1: 5, color: '#4a3a2a' }, { face: '+v', a: 0.22, b: 0.36, z0: 3, z1: 5.5, color: '#9fd3e8' }, { face: '-v', a: 0.22, b: 0.36, z0: 3, z1: 5.5, color: '#9fd3e8' }]),
+      { box: [0.55, 0.38, 0.85, 0.52], h: 1, col: wood },   // pontile della rimessa
+      T(2.75, 0.25, 1), T(2.78, 2.75, 2), T(0.25, 2.75, 3), T(2.1, 2.78, 4), T(0.3, 1.9, 5),
+      bench(0.9, 2.66, true), bench(2.3, 2.2, true)];
+  } else {              // parco sportivo: campo da calcio, tribuna, chiosco
+    groundPoly(c, ax, ay, base, r, [[0.18, 0.18], [2.0, 0.18], [2.0, 1.6], [0.18, 1.6]], '#4f9a44');
+    for (let k = 0; k < 6; k++) { const u0 = 0.18 + k * (1.82 / 6); if (k % 2) groundPoly(c, ax, ay, base, r, [[u0, 0.18], [u0 + 1.82 / 6, 0.18], [u0 + 1.82 / 6, 1.6], [u0, 1.6]], '#5aa84e'); }
+    groundLine(c, ax, ay, base, r, [[0.26, 0.26], [1.92, 0.26], [1.92, 1.52], [0.26, 1.52]], '#f2f2f2', 0.7, true);
+    groundLine(c, ax, ay, base, r, [[1.09, 0.26], [1.09, 1.52]], '#f2f2f2', 0.7);
+    groundLine(c, ax, ay, base, r, ellipsePts(1.09, 0.89, 0.2, 0.2, 18), '#f2f2f2', 0.7, true);
+    groundLine(c, ax, ay, base, r, [[0.26, 0.6], [0.5, 0.6], [0.5, 1.18], [0.26, 1.18]], '#f2f2f2', 0.6);
+    groundLine(c, ax, ay, base, r, [[1.92, 0.6], [1.68, 0.6], [1.68, 1.18], [1.92, 1.18]], '#f2f2f2', 0.6);
+    groundPath(c, ax, ay, base, r, [[2.25, 3.0], [2.25, 1.0], [2.5, 0.9]], 0.2, PARK_PATH);
+    const W = { l: '#f8f6f0', r: '#dcd8cc', t: '#ffffff', plain: true };
+    const goal = u => ({ group: [
+      { box: [u, 0.74, u + 0.03, 0.77], h: 4, col: W }, { box: [u, 1.01, u + 0.03, 1.04], h: 4, col: W },
+      { box: [u, 0.74, u + 0.03, 1.04], h: 0.6, z: 4, col: W },
+    ] });
+    parts = [goal(0.24), goal(1.91),
+      { box: [0.4, 1.8, 1.8, 1.95], h: 2, col: { l: '#9aa3ad', r: '#7d858f', t: '#3f6fd9', plain: true } },   // tribuna: gradino davanti
+      { box: [0.4, 1.68, 1.8, 1.8], h: 4, col: { l: '#9aa3ad', r: '#7d858f', t: '#e0453a', plain: true } },   // gradino dietro
+      hut(2.35, 0.3, 2.8, 0.7, 6, { l: '#f4d36b', r: '#d8b24a', t: '#c9a43e' }, ['#b8362d', '#e0453a'],
+        [{ face: '-u', a: 0.38, b: 0.62, z0: 2, z1: 5, color: '#9fd3e8' }, { face: '+u', a: 0.38, b: 0.62, z0: 2, z1: 5, color: '#9fd3e8' }, { face: '+v', a: 2.45, b: 2.7, z1: 4.5, color: '#4a3a2a' }, { face: '-v', a: 2.45, b: 2.7, z0: 2, z1: 5, color: '#9fd3e8' }]),
+      T(2.75, 1.5, 1), T(2.75, 2.75, 2), T(0.3, 2.6, 3), T(1.35, 2.7, 4), T(2.72, 0.95, 5),
+      bench(2.45, 2.2, false), bench(0.9, 2.25, true)];
+  }
+  drawParts2(c, ax, ay, base, r, parts);
+}
+
+// ---------- Case scelte dal giocatore (richiesta dell'utente del 30/11) ----------
+// Casa media = villetta all'americana con il giardino (si vive meglio: HOUSE_COMFORT in houseHappiness);
+// condominio = palazzo 2x2 di sei piani con il cortile davanti (kind 'apartments', isHome).
+const AMERICAN_STYLES = [
+  { l: '#f4efe2', r: '#d6cfbd', roof: '#4f5660', back: '#3d434b', trim: '#ffffff', door: '#8b2f2f' },
+  { l: '#cfe0ea', r: '#aec3d0', roof: '#5a4a42', back: '#463a34', trim: '#ffffff', door: '#2f5f8b' },
+  { l: '#f1e3b9', r: '#d4c494', roof: '#6b3f35', back: '#55322a', trim: '#ffffff', door: '#2f6b4a' },
+];
+function drawAmericanHouse(c, x, y, base, variant, r) { withRotSize(1, () => drawAmericanHouse1(c, x, y, base, variant || 0, (r || 0) & 3)); }
+function drawAmericanHouse1(c, x, y, base, variant, r) {
+  const s = AMERICAN_STYLES[variant % AMERICAN_STYLES.length], sd = x * 7 + y * 13;
+  const wall = { l: s.l, r: s.r, t: s.roof }, white = { l: '#fbfbf8', r: '#e2e2dc', t: '#ffffff', plain: true };
+  const glass = '#9fd3e8';
+  groundPoly(c, x, y, base, r, [[0.02, 0.02], [0.98, 0.02], [0.98, 0.98], [0.02, 0.98]], '#72c05c');   // prato
+  groundRect(c, x, y, base, [0.7, 0.56, 0.94, 1.0], r, '#cfcac0');                                     // vialetto del garage
+  groundPath(c, x, y, base, r, [[0.38, 1.0], [0.38, 0.76]], 0.1, '#d9d2c2');                            // vialetto alla porta
+  flowerBed(c, x, y, base, r, 0.08, 0.7, 0.06, sd);
+  const W = (face, list, z0, z1) => winRow(face, list, z0, z1, 0.1, glass);
+  drawParts2(c, x, y, base, r, [
+    { box: [0.1, 0.14, 0.64, 0.6], h: 20, col: wall, roof: { rh: 8, back: s.back, roof: s.roof, gable: s.l }, doors: [
+      { face: '+v', a: 0.33, b: 0.43, z1: 8, color: s.door },
+      ...W('+v', [0.16, 0.5], 2.5, 7.5), ...W('+v', [0.16, 0.33, 0.5], 12, 17),
+      ...W('-v', [0.18, 0.36, 0.5], 2.5, 7.5), ...W('-v', [0.18, 0.36, 0.5], 12, 17),
+      ...W('+u', [0.22, 0.4], 2.5, 7.5), ...W('+u', [0.22, 0.4], 12, 17),
+      ...W('-u', [0.22, 0.4], 2.5, 7.5), ...W('-u', [0.22, 0.4], 12, 17),
+    ] },
+    { box: [0.45, 0.22, 0.52, 0.29], h: 7, z: 24, col: { l: '#9c5b45', r: '#7d4637', t: '#5a3a30', plain: true } },   // comignolo
+    { group: [   // portico con le colonne bianche
+      { box: [0.1, 0.6, 0.64, 0.76], h: 1.2, col: white },
+      { box: [0.12, 0.72, 0.15, 0.75], h: 8, z: 1.2, col: white },
+      { box: [0.59, 0.72, 0.62, 0.75], h: 8, z: 1.2, col: white },
+      { box: [0.1, 0.6, 0.64, 0.77], h: 1.4, z: 9.2, col: { l: s.roof, r: s.back, t: s.roof, plain: true } },
+    ] },
+    { box: [0.68, 0.18, 0.95, 0.56], h: 11, col: wall, roof: { rh: 5, back: s.back, roof: s.roof, gable: s.l }, doors: [   // garage
+      { face: '+v', a: 0.71, b: 0.92, z1: 8, color: '#f2f2ee' },
+      ...W('-v', [0.76], 3, 7), ...W('+u', [0.3], 3, 7), ...W('-u', [0.3], 3, 7),
+    ] },
+    // staccionata bianca sul davanti, con i passaggi per il vialetto e il garage
+    { box: [0.03, 0.95, 0.31, 0.97], h: 2.4, col: white }, { box: [0.46, 0.95, 0.68, 0.97], h: 2.4, col: white },
+    { box: [0.03, 0.05, 0.05, 0.95], h: 2.4, col: white },
+    { box: [0.6, 0.88, 0.63, 0.91], h: 4, col: { l: '#3a5a8a', r: '#2c466c', t: '#4a6aa0', plain: true } },   // cassetta delle lettere
+    partTree(c, x, y, base, 0.18, 0.84, sd),
+  ]);
+}
+
+const CONDO_STYLES = [
+  { l: '#e9dcc4', r: '#cbbb9d', t: '#8d8579', band: '#b5634a', bal: '#f3efe6' },
+  { l: '#d8dde3', r: '#b5bdc6', t: '#7c8288', band: '#3f6fa0', bal: '#f0f3f6' },
+  { l: '#e2c7bb', r: '#c3a497', t: '#7f7a80', band: '#5c8a5a', bal: '#f6efe9' },
+];
+const CONDO_FLOORS = 6;
+function condoHeightPx() { return CONDO_FLOORS * APT_FLOOR + 4; }
+function drawCondo(c, ax, ay, base, r, variant) {
+  const s = CONDO_STYLES[(variant || 0) % CONDO_STYLES.length], H = condoHeightPx(), glass = '#9fd3e8';
+  groundRect(c, ax, ay, base, [0.04, 0.04, 1.96, 1.96], r, '#6fbd57');            // prato
+  groundRect(c, ax, ay, base, [0.2, 1.3, 1.8, 1.96], r, '#d3cdc1');               // cortile e parcheggio
+  groundRect(c, ax, ay, base, [0.88, 1.24, 1.12, 2.0], r, '#e4ded0');             // vialetto al portone
+  if (DETAIL) for (const u of [0.25, 0.47, 0.69, 1.31, 1.53, 1.75]) groundLine(c, ax, ay, base, r, [[u, 1.62], [u, 1.94]], '#ffffff', 0.6);   // posti auto
+  const doors = [];
+  const cols = [0.22, 0.42, 0.62, 1.26, 1.46, 1.66];
+  for (let f = 0; f < CONDO_FLOORS; f++) {
+    const z0 = 4 + f * APT_FLOOR + 1.5, z1 = z0 + 4.5;
+    for (const face of ['+v', '-v']) doors.push(...winRow(face, cols.filter(a => !(f === 0 && face === '+v' && a > 0.8 && a < 1.2)), z0, z1, 0.12, glass));
+    for (const face of ['+u', '-u']) doors.push(...winRow(face, [0.3, 0.6, 0.9], z0, z1, 0.12, glass));
+    if (f > 0) doors.push({ face: '+v', a: 0.18, b: 0.78, z0: z0 - 2, z1: z0 - 0.8, color: s.bal }, { face: '+v', a: 1.22, b: 1.82, z0: z0 - 2, z1: z0 - 0.8, color: s.bal });   // balconi
+  }
+  doors.push({ face: '+v', a: 0.12, b: 1.88, z0: 0, z1: 3, color: s.band }, { face: '+u', a: 0.12, b: 1.18, z0: 0, z1: 3, color: s.band },
+    { face: '-v', a: 0.12, b: 1.88, z0: 0, z1: 3, color: s.band }, { face: '-u', a: 0.12, b: 1.18, z0: 0, z1: 3, color: s.band });
+  doors.push({ face: '+v', a: 0.92, b: 1.08, z1: 8, color: '#5a3a22' });          // portone
+  drawParts2(c, ax, ay, base, r, [
+    { box: [0.12, 0.12, 1.88, 1.18], h: H, col: { l: s.l, r: s.r, t: s.t }, doors },
+    { box: [0.84, 1.18, 1.16, 1.34], h: 1.2, z: 8.5, col: { l: s.band, r: shadeC(s.band, -0.2), t: shadeC(s.band, 0.15), plain: true } },   // pensilina
+    { box: [0.3, 0.3, 0.62, 0.62], h: 6, z: H, col: { l: s.l, r: s.r, t: s.t } },                     // locale scale sul tetto
+    { box: [1.3, 0.4, 1.52, 0.62], h: 5, z: H, col: { l: '#b8b8c0', r: '#9a9aa2', t: '#d0d0d8', plain: true } },   // cassone dell'acqua
+    hedge(0.06, 1.24, 0.06 + 0.06, 1.96), hedge(1.88, 1.24, 1.94, 1.96),
+    partTree(c, ax, ay, base, 0.3, 1.4, ax * 7 + ay), partTree(c, ax, ay, base, 1.7, 1.4, ax * 5 + ay * 3),
+    bench(0.62, 1.4, true),
+  ]);
+}
+
+// ---------- Aspetti delle case (approvati dall'utente il 30/11, proposta 2) ----------
+// case del centro 1x1 (aspetti 1-4, lo 0 è la casetta di sempre), case medie 2x2, condomini 3x3 popolari e di lusso
+const HG = '#9fd3e8';
+const HW = (face, list, z0, z1, w = 0.1) => winRow(face, list, z0, z1, w, HG);
+const hflat = (l, r, t) => ({ l, r, t: t || l, plain: true });
+// finestre sul retro e sui fianchi (la facciata davanti '+v' ha le sue: prima si aggiungevano anche lì e sembravano doppie)
+const hFaces = (list, z0, z1, w, fv, fu) => [...HW('-v', fv || list, z0, z1, w), ...HW('+u', fu || list, z0, z1, w), ...HW('-u', fu || list, z0, z1, w)];
+const hLawn = (c, x, y, base, r, S, col) => groundPoly(c, x, y, base, r, [[0.02, 0.02], [S - 0.02, 0.02], [S - 0.02, S - 0.02], [0.02, S - 0.02]], col || '#72c05c');
+// toglie le finestre che finiscono sotto una porta (stessa faccia, si sovrappongono): prima porta e finestra erano una sopra l'altra
+const clearDoors = list => { const ds = list.filter(d => d.door); return list.filter(w => w.door || !ds.some(d => d.face === w.face && Math.min(d.b, w.b) - Math.max(d.a, w.a) > 0.005 && Math.min(d.z1, w.z1 ?? 99) - Math.max(d.z0 || 0, w.z0 || 0) > 0.5)); };
+const hWalk = (c, x, y, base, r) => { groundPoly(c, x, y, base, r, [[0.02, 0.02], [0.98, 0.02], [0.98, 0.98], [0.02, 0.98]], '#cfc8ba'); };
+
+// ---------- case del centro (1x1): la casa riempie il lotto, marciapiede davanti ----------
+function townHouse1(c, x, y, base, r) { withRotSize(1, () => {   // casa a schiera colorata con le persiane
+  hWalk(c, x, y, base, r);
+  const wall = { l: '#e9b35a', r: '#c9953f', t: '#b8503a' }, sh = '#3f7f4a';
+  const shut = (face, a, z0, z1) => [{ face, a: a - 0.04, b: a, z0, z1, color: sh }, { face, a: a + 0.12, b: a + 0.16, z0, z1, color: sh }];
+  drawParts2(c, x, y, base, r, [
+    { box: [0.06, 0.08, 0.94, 0.82], h: 21, col: wall, roof: { rh: 8, back: '#8f372d', roof: '#c4533f', gable: '#e9b35a' }, doors: [
+      { face: '+v', a: 0.44, b: 0.56, z1: 8, color: '#5a3a22' }, ...HW('+v', [0.16, 0.72], 2.5, 7.5, 0.12), ...HW('+v', [0.16, 0.44, 0.72], 12, 17, 0.12),
+      ...shut('+v', 0.16, 12, 17), ...shut('+v', 0.72, 12, 17), ...hFaces([0.25, 0.55], 12, 17, 0.12, [0.2, 0.5, 0.75]),
+      { face: '+v', a: 0.1, b: 0.9, z0: 9.5, z1: 10.2, color: '#f2e6cc' }] },
+    { box: [0.12, 0.82, 0.3, 0.9], h: 2.5, col: hflat('#8a5a32', '#6e4728', '#4fa046') },   // vaso con i fiori
+  ]);
+}); }
+function townHouse2(c, x, y, base, r) { withRotSize(1, () => {   // casa con la bottega al piano terra e la tenda a righe
+  hWalk(c, x, y, base, r);
+  const wall = { l: '#d9dfe6', r: '#b7c0ca', t: '#8d939b' };
+  drawParts2(c, x, y, base, r, [
+    { box: [0.06, 0.08, 0.94, 0.8], h: 27, col: wall, doors: [
+      { face: '+v', a: 0.1, b: 0.66, z0: 1, z1: 7.5, color: '#bfe3f2' }, { face: '+v', a: 0.72, b: 0.86, z1: 8, color: '#3a4a5a' },
+      ...HW('+v', [0.14, 0.42, 0.7], 11, 16, 0.14), ...HW('+v', [0.14, 0.42, 0.7], 19.5, 24.5, 0.14), ...hFaces([0.2, 0.5], 11, 16, 0.12), ...hFaces([0.2, 0.5], 19.5, 24.5, 0.12),
+      { face: '+v', a: 0.06, b: 0.94, z0: 25.5, z1: 27, color: '#f4f4f0' }] },
+    { group: [ { box: [0.08, 0.8, 0.7, 0.92], h: 0.8, z: 8, col: hflat('#d94a3a', '#b03a2c', '#f2f2ee') },   // tenda
+      { box: [0.08, 0.9, 0.7, 0.92], h: 1.8, z: 6.2, col: hflat('#d94a3a', '#b03a2c') } ] },
+    { box: [0.3, 0.3, 0.5, 0.5], h: 4, z: 27, col: hflat('#c9ced4', '#a9afb6', '#dadfe4') },
+  ]);
+}); }
+function townHouse3(c, x, y, base, r) { withRotSize(1, () => {   // casa stretta di mattoni a tre piani con i balconi di ferro
+  hWalk(c, x, y, base, r);
+  const brick = { l: '#b5583e', r: '#924530', t: '#7e3a2a' }, iron = '#2b2b30';
+  const doors = [{ face: '+v', a: 0.42, b: 0.58, z1: 8, color: '#2f3a5a' }, ...HW('+v', [0.16, 0.72], 2.5, 7.5, 0.12)];
+  for (const z of [11, 19.5]) { doors.push(...HW('+v', [0.18, 0.44, 0.7], z, z + 5.5, 0.12), ...hFaces([0.22, 0.5], z, z + 5, 0.12)); doors.push({ face: '+v', a: 0.12, b: 0.88, z0: z - 1.5, z1: z - 0.6, color: iron }); }
+  drawParts2(c, x, y, base, r, [
+    { box: [0.08, 0.06, 0.92, 0.82], h: 27, col: brick, roof: { rh: 8, back: '#2f3540', roof: '#454d5a', gable: '#b5583e', cross: true }, doors,
+      chimney: { box: [0.7, 0.16, 0.8, 0.26], over: 3, col: hflat('#9c5b45', '#7d4637', '#5a3a30') } },
+  ]);
+}); }
+function townHouse4(c, x, y, base, r) { withRotSize(1, () => {   // casa elegante con il tetto a mansarda e gli abbaini
+  hWalk(c, x, y, base, r);
+  const wall = { l: '#f1e8d6', r: '#d6caB1', t: '#3d4652' }, slate = { l: '#4a5562', r: '#3a4450', t: '#5a6674' };
+  drawParts2(c, x, y, base, r, [
+    { box: [0.06, 0.08, 0.94, 0.8], h: 18, col: wall, doors: [
+      { face: '+v', a: 0.42, b: 0.58, z1: 9, color: '#2f4a3a' }, ...HW('+v', [0.14, 0.72], 2.5, 8, 0.13), ...HW('+v', [0.14, 0.43, 0.72], 10.5, 16, 0.13), ...hFaces([0.2, 0.5], 10.5, 16, 0.12),
+      { face: '+v', a: 0.06, b: 0.94, z0: 9, z1: 9.8, color: '#ffffff' }] },
+    { box: [0.12, 0.14, 0.88, 0.74], h: 8, z: 18, col: slate, doors: [ ...HW('+v', [0.22, 0.6], 2, 6, 0.14), ...HW('+u', [0.3], 2, 6, 0.14), ...HW('-u', [0.3], 2, 6, 0.14), ...HW('-v', [0.3, 0.6], 2, 6, 0.14) ] },
+    { box: [0.2, 0.3, 0.28, 0.38], h: 6, z: 26, col: hflat('#c9b9a0', '#a8987f', '#8a7a62') }, { box: [0.7, 0.3, 0.78, 0.38], h: 6, z: 26, col: hflat('#c9b9a0', '#a8987f', '#8a7a62') },
+  ]);
+}); }
+
+// ---------- case medie 2x2: villa con il giardino ----------
+const hFence = (u0, v0, u1, v1) => ({ box: [u0, v0, u1, v1], h: 2.4, col: hflat('#fbfbf8', '#e2e2dc', '#ffffff') });
+function midHouse1(c, x, y, base, r) {   // villetta americana
+  hLawn(c, x, y, base, r, 2);
+  groundRect(c, x, y, base, [1.4, 1.1, 1.85, 2.0], r, '#cfcac0');
+  groundPath(c, x, y, base, r, [[0.75, 2.0], [0.75, 1.42]], 0.16, '#d9d2c2');
+  flowerBed(c, x, y, base, r, 0.3, 1.5, 0.1, x); flowerBed(c, x, y, base, r, 1.15, 1.5, 0.1, y);
+  const s = AMERICAN_STYLES[0], wall = { l: s.l, r: s.r, t: s.roof }, roof = { rh: 10, back: s.back, roof: s.roof, gable: s.l }, white = hflat('#fbfbf8', '#e2e2dc', '#ffffff');
+  drawParts2(c, x, y, base, r, [
+    { box: [0.2, 0.3, 1.3, 1.12], h: 21, col: wall, roof, chimney: { box: [1.0, 0.42, 1.08, 0.5], over: 3, col: hflat('#9c5b45', '#7d4637', '#5a3a30') }, doors: [ { face: '+v', a: 0.68, b: 0.82, z1: 9, color: s.door },
+      ...HW('+v', [0.3, 1.0], 2.5, 8, 0.16), ...HW('+v', [0.3, 0.68, 1.0], 12.5, 18, 0.16), ...hFaces([0.45, 0.8], 2.5, 8, 0.16, [0.4, 0.8, 1.1]), ...hFaces([0.45, 0.8], 12.5, 18, 0.16, [0.4, 0.8, 1.1])] },
+    { group: [ { box: [0.2, 1.12, 1.3, 1.38], h: 1.2, col: white }, { box: [0.24, 1.33, 0.28, 1.37], h: 8.5, z: 1.2, col: white }, { box: [1.22, 1.33, 1.26, 1.37], h: 8.5, z: 1.2, col: white },
+      { box: [0.2, 1.12, 1.3, 1.4], h: 1.4, z: 9.7, col: hflat(s.roof, s.back) } ] },
+    { box: [1.38, 0.42, 1.9, 1.1], h: 12, col: wall, roof: { rh: 6, back: s.back, roof: s.roof, gable: s.l }, doors: [ { face: '+v', a: 1.44, b: 1.84, z1: 9, color: '#f2f2ee' }, ...HW('+u', [0.6], 3, 8), ...HW('-v', [1.6], 3, 8)] },
+    hFence(0.05, 1.92, 0.65, 1.95), hFence(0.85, 1.92, 1.35, 1.95), hFence(0.05, 0.05, 0.08, 1.92), hFence(0.05, 0.05, 1.95, 0.08),
+    { box: [1.25, 1.82, 1.3, 1.87], h: 4.5, col: hflat('#3a5a8a', '#2c466c', '#4a6aa0') },
+    partTree(c, x, y, base, 0.3, 1.75, x + 2), partTree(c, x, y, base, 1.75, 0.25, y + 3),
+  ]);
+}
+function midHouse2(c, x, y, base, r) {   // villa moderna con la piscina
+  hLawn(c, x, y, base, r, 2);
+  groundRect(c, x, y, base, [0.15, 1.15, 1.35, 1.9], r, '#e8e4da');
+  groundRect(c, x, y, base, [0.22, 1.22, 1.28, 1.82], r, '#4fb4e6');
+  if (DETAIL) groundLine(c, x, y, base, r, [[0.28, 1.3], [1.22, 1.3]], '#bfe9ff', 0.6);
+  groundRect(c, x, y, base, [1.5, 1.1, 1.9, 2.0], r, '#bdb8ad');
+  const white = { l: '#fbfbf8', r: '#e0e0da', t: '#d8d8d2' }, dark = { l: '#4a4f57', r: '#3a3e45', t: '#5a6068' };
+  drawParts2(c, x, y, base, r, [
+    { box: [0.15, 0.2, 1.85, 1.1], h: 11, col: white, doors: [ { face: '+v', a: 0.25, b: 1.3, z0: 1, z1: 10, color: HG }, { face: '+v', a: 1.55, b: 1.8, z1: 9, color: '#5a5a5a' },
+      ...hFaces([0.3, 0.6], 2, 9, 0.2, [0.3, 0.9, 1.4])] },
+    { box: [0.6, 0.2, 1.85, 0.95], h: 10, z: 11, col: dark, doors: [ { face: '+v', a: 0.7, b: 1.75, z0: 1.5, z1: 8.5, color: HG }, ...hFaces([0.3, 0.6], 2, 8.5, 0.2, [0.8, 1.3])] },
+    { box: [0.4, 1.0, 0.6, 1.1], h: 0.8, z: 11, col: hflat('#4a4f57', '#3a3e45') },
+    { box: [0.3, 1.5, 0.42, 1.6], h: 2.5, col: hflat('#ffffff', '#dddddd') }, { box: [0.55, 1.5, 0.67, 1.6], h: 2.5, col: hflat('#ffffff', '#dddddd') },
+    partTree(c, x, y, base, 1.7, 1.35, x * 2), partTree(c, x, y, base, 0.2, 0.15, y * 2),
+    hedge(1.42, 1.92, 1.95, 1.97, 3), hedge(0.03, 1.95, 1.42, 1.98, 3),
+  ]);
+}
+function midHouse3(c, x, y, base, r) {   // villa mediterranea con il pergolato, gli ulivi e la piscina
+  hLawn(c, x, y, base, r, 2, '#9cc066');
+  groundRect(c, x, y, base, [0.15, 1.05, 1.3, 1.6], r, '#d9b98a');
+  groundRect(c, x, y, base, [1.35, 1.1, 1.9, 1.85], r, '#e8dcc0'); groundRect(c, x, y, base, [1.42, 1.18, 1.83, 1.78], r, '#4fb4e6');
+  groundPath(c, x, y, base, r, [[0.7, 2.0], [0.7, 1.6]], 0.14, '#e8dcc0');
+  const cream = { l: '#f3e3c3', r: '#d9c6a0', t: '#c45a3a' }, terra = { rh: 8, back: '#9a3f2a', roof: '#c45a3a', gable: '#f3e3c3' }, beam = hflat('#8a5a32', '#6e4728', '#9a6a40');
+  drawParts2(c, x, y, base, r, [
+    { box: [0.15, 0.2, 1.3, 1.05], h: 20, col: cream, roof: terra, doors: [ { face: '+v', a: 0.62, b: 0.8, z1: 9, color: '#3f6b4a' },
+      ...HW('+v', [0.25, 1.0], 2.5, 8, 0.16), ...HW('+v', [0.25, 0.62, 1.0], 12, 17.5, 0.16), ...hFaces([0.35, 0.7], 2.5, 8, 0.15, [0.3, 0.7, 1.0]), ...hFaces([0.35, 0.7], 12, 17.5, 0.15, [0.3, 0.7, 1.0])] },
+    { box: [1.35, 0.3, 1.85, 0.9], h: 11, col: cream, roof: { rh: 5, back: '#9a3f2a', roof: '#c45a3a', gable: '#f3e3c3' }, doors: [ ...HW('+v', [1.5], 3, 8, 0.2), ...HW('+u', [0.5], 3, 8, 0.15) ] },
+    { group: [ { box: [0.18, 1.52, 0.22, 1.56], h: 9, col: beam }, { box: [1.23, 1.52, 1.27, 1.56], h: 9, col: beam }, { box: [0.7, 1.52, 0.74, 1.56], h: 9, col: beam },
+      { box: [0.15, 1.05, 1.3, 1.58], h: 0.8, z: 9, col: hflat('#6fa04a', '#557d38', '#7fb85a') } ] },
+    partTree(c, x, y, base, 0.25, 1.82, x + 7), partTree(c, x, y, base, 1.75, 0.2, y + 9),
+    { box: [1.15, 1.75, 1.25, 1.85], h: 3, col: hflat('#c4693f', '#a3532f', '#4f9a44') },
+  ]);
+}
+function midHouse4(c, x, y, base, r) {   // cottage inglese di pietra con lo stagno e le siepi
+  hLawn(c, x, y, base, r, 2, '#6fbd57');
+  pond(c, x, y, base, r, 1.5, 1.45, 0.3, 0.24, x);
+  groundPath(c, x, y, base, r, [[0.7, 2.0], [0.7, 1.15]], 0.12, '#cfc6b4');
+  flowerStrip(c, x, y, base, r, 0.15, 1.2, 0.55, 1.32, x); flowerStrip(c, x, y, base, r, 0.15, 1.45, 0.55, 1.57, y);
+  const stone = { l: '#d8d0bf', r: '#b9b09c', t: '#a59c88' }, roof = { rh: 11, back: '#3e4a3a', roof: '#566a4c', gable: '#d8d0bf' };
+  drawParts2(c, x, y, base, r, [
+    { box: [0.15, 0.2, 1.25, 1.05], h: 18, col: stone, roof, chimney: { box: [1.05, 0.3, 1.14, 0.39], over: 3, col: hflat('#a89c88', '#8a7f6c', '#6a6050') }, doors: [ { face: '+v', a: 0.62, b: 0.78, z1: 9, color: '#7a2f2f' },
+      ...HW('+v', [0.25, 0.95], 2.5, 8, 0.15), ...HW('+v', [0.25, 0.95], 11, 16, 0.15), ...hFaces([0.4, 0.75], 2.5, 8, 0.15, [0.3, 0.9]), ...hFaces([0.4, 0.75], 11, 16, 0.15, [0.3, 0.9])] },
+    { box: [1.35, 0.3, 1.85, 0.85], h: 10, col: stone, roof: { rh: 6, back: '#3e4a3a', roof: '#566a4c', gable: '#d8d0bf' }, doors: [ ...HW('+v', [1.5], 3, 7, 0.18) ] },
+    hedge(0.03, 1.94, 0.6, 1.98, 4), hedge(0.82, 1.94, 1.97, 1.98, 4), hedge(0.03, 0.05, 0.07, 1.94, 4),
+    partTree(c, x, y, base, 0.2, 1.8, x + 3), bench(1.55, 1.85, true),
+  ]);
+}
+
+// ---------- condomini 3x3 (1 e 3 popolari, 2 e 4 di lusso) ----------
+function condo3(fn) { return (c, x, y, base, r) => withRotSize(3, () => fn(c, x, y, base, r)); }
+const condoPop1 = condo3((c, ax, ay, base, r) => {   // palazzo popolare: lungo, panni stesi, parcheggio e giochi
+  groundRect(c, ax, ay, base, [0.04, 0.04, 2.96, 2.96], r, '#7fb85a');
+  groundRect(c, ax, ay, base, [0.15, 1.65, 1.9, 2.9], r, '#c9c4b8');
+  if (DETAIL) for (let u = 0.3; u < 1.9; u += 0.32) groundLine(c, ax, ay, base, r, [[u, 2.5], [u, 2.88]], '#ffffff', 0.6);
+  groundRect(c, ax, ay, base, [2.05, 1.8, 2.85, 2.8], r, '#c9a96a');
+  const s = { l: '#e6d9bf', r: '#c7b897', t: '#8d8579' }, doors = [];
+  const cols = [0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4];
+  const laundry = ['#e94e4e', '#4e8ee9', '#f2d14a', '#ffffff'];
+  for (let f = 0; f < 6; f++) { const z = 5.5 + f * 9; doors.push(...HW('+v', cols, z, z + 4.5, 0.12), ...HW('-v', cols, z, z + 4.5, 0.12), ...HW('+u', [0.45, 0.9], z, z + 4.5, 0.12), ...HW('-u', [0.45, 0.9], z, z + 4.5, 0.12));
+    if (f) doors.push({ face: '+v', a: 0.25, b: 2.6, z0: z - 2.2, z1: z - 1, color: '#ddd3bd' }, { face: '+v', a: 0.4 + (f % 3) * 0.6, b: 0.6 + (f % 3) * 0.6, z0: z - 1, z1: z + 0.6, color: laundry[f % 4] }); }
+  doors.push({ face: '+v', a: 0.15, b: 2.85, z0: 0, z1: 3, color: '#9a6a50' }, { face: '+v', a: 1.38, b: 1.62, z1: 8, color: '#5a3a22', door: true });
+  drawParts2(c, ax, ay, base, r, [
+    { box: [0.15, 0.25, 2.85, 1.45], h: 58, col: s, doors: clearDoors(doors) },
+    { box: [0.4, 0.5, 0.7, 0.8], h: 6, z: 58, col: hflat('#d6caa8', '#b8ab8a', '#c9bd9c') }, { box: [2.2, 0.5, 2.5, 0.8], h: 6, z: 58, col: hflat('#d6caa8', '#b8ab8a', '#c9bd9c') },
+    { box: [1.3, 0.6, 1.5, 0.8], h: 9, z: 58, col: hflat('#9a9aa2', '#7a7a82', '#b0b0b8') },   // antenne/ cassone
+    sandbox(2.15, 1.95, 2.5, 2.3), swingSet(c, ax, ay, base, 2.15, 2.7, 2.55),
+    partTree(c, ax, ay, base, 2.75, 1.65, ax), partTree(c, ax, ay, base, 0.2, 1.55, ay),
+  ]);
+});
+const condoLux1 = condo3((c, ax, ay, base, r) => {   // torre di vetro di lusso con la piazza e la fontana
+  groundRect(c, ax, ay, base, [0.04, 0.04, 2.96, 2.96], r, '#e2ded5');
+  groundRect(c, ax, ay, base, [0.1, 2.1, 0.9, 2.9], r, '#6fbd57'); groundRect(c, ax, ay, base, [2.1, 2.1, 2.9, 2.9], r, '#6fbd57');
+  groundRect(c, ax, ay, base, [0.1, 0.1, 0.6, 2.0], r, '#6fbd57'); groundRect(c, ax, ay, base, [2.4, 0.1, 2.9, 2.0], r, '#6fbd57');
+  const glass = { l: '#7fb3d0', r: '#5f93b0', t: '#c8d4dc' }, frame = hflat('#e8ecef', '#c8ccd0', '#f4f6f8'), H = 120, doors = [];
+  // fasce dei piani: davanti e dietro lungo u, sui fianchi lungo v (prima erano lunghe come la facciata e sporgevano dai fianchi)
+  for (let z = 7; z < H - 2; z += 8) for (const f of ['+v', '-v', '+u', '-u']) doors.push({ face: f, a: f.endsWith('v') ? 0.85 : 0.5, b: f.endsWith('v') ? 2.15 : 1.75, z0: z, z1: z + 0.8, color: '#eef2f5' });
+  doors.push({ face: '+v', a: 1.3, b: 1.7, z1: 7, color: '#3a4a5a' });
+  drawParts2(c, ax, ay, base, r, [
+    { box: [0.85, 0.5, 2.15, 1.75], h: H, col: glass, doors },
+    { box: [1.15, 0.8, 1.85, 1.4], h: 10, z: H, col: frame },
+    { box: [1.1, 1.75, 1.9, 1.95], h: 1, z: 8, col: frame },
+    fountainPart(c, ax, ay, base, 1.5, 2.45, 0.28, 2),
+    partTree(c, ax, ay, base, 0.4, 2.5, ax), partTree(c, ax, ay, base, 2.6, 2.5, ay), partTree(c, ax, ay, base, 0.35, 0.7, ax + 1), partTree(c, ax, ay, base, 2.65, 0.7, ay + 1),
+    bench(1.0, 2.5, false), bench(2.0, 2.5, false),
+  ]);
+});
+const condoPop2 = condo3((c, ax, ay, base, r) => {   // palazzine popolari di mattoni con le scale antincendio e il campetto
+  groundRect(c, ax, ay, base, [0.04, 0.04, 2.96, 2.96], r, '#c9c2b4');
+  groundRect(c, ax, ay, base, [0.9, 1.75, 2.85, 2.85], r, '#b35a3a');   // campetto da basket
+  groundLine(c, ax, ay, base, r, [[1.0, 1.85], [2.75, 1.85], [2.75, 2.75], [1.0, 2.75]], '#ffffff', 0.6, true);
+  groundLine(c, ax, ay, base, r, [[1.875, 1.85], [1.875, 2.75]], '#ffffff', 0.6);
+  const iron = '#2b2b30';
+  const block = (u0, u1, col, floors) => { const H = floors * 9 + 3, d = [];
+    for (let f = 0; f < floors; f++) { const z = 4.5 + f * 9; d.push(...HW('+v', [u0 + 0.12, u0 + 0.36, u0 + 0.6], z, z + 5, 0.12), ...HW('-v', [u0 + 0.12, u0 + 0.36, u0 + 0.6], z, z + 5, 0.12), ...HW('+u', [0.4, 0.75, 1.1], z, z + 5, 0.12), ...HW('-u', [0.4, 0.75, 1.1], z, z + 5, 0.12));
+      if (f) d.push({ face: '+v', a: u0 + 0.08, b: u0 + 0.5, z0: z - 1.6, z1: z - 0.8, color: iron }, { face: '+v', a: u0 + 0.28 + (f % 2) * 0.24, b: u0 + 0.32 + (f % 2) * 0.24, z0: z - 1, z1: z + 6, color: iron }); }   // scala tra due finestre, non sopra
+    d.push({ face: '+v', a: u0 + 0.62, b: u0 + 0.76, z1: 7, color: '#3a2a20', door: true });
+    return { box: [u0, 0.2, u1, 1.5], h: H, col, doors: clearDoors(d) }; };
+  drawParts2(c, ax, ay, base, r, [
+    block(0.12, 0.98, { l: '#a9533a', r: '#87412c', t: '#6e3a2c' }, 5), block(1.07, 1.93, { l: '#8f6a55', r: '#735443', t: '#5c4538' }, 6), block(2.02, 2.88, { l: '#b8664a', r: '#965238', t: '#7a4232' }, 5),
+    { box: [1.3, 0.5, 1.55, 0.75], h: 8, z: 57, col: hflat('#6e5a44', '#5a4836', '#7e6a54') },
+    { box: [1.02, 2.25, 1.05, 2.3], h: 11, col: hflat('#9aa0a8', '#7d838b') }, { box: [2.7, 2.25, 2.73, 2.3], h: 11, col: hflat('#9aa0a8', '#7d838b') },
+    partTree(c, ax, ay, base, 0.4, 2.3, ax),
+  ]);
+});
+const condoLux2 = condo3((c, ax, ay, base, r) => {   // residenza di lusso a gradoni con i tetti verdi (il disegno di prima, più grande)
+  groundRect(c, ax, ay, base, [0.04, 0.04, 2.96, 2.96], r, '#6fbd57');
+  groundRect(c, ax, ay, base, [1.32, 2.2, 1.68, 3.0], r, '#e4ded0');
+  const wall = { l: '#f1efe9', r: '#d4d0c6', t: '#7fb85a' };
+  const doorsOf = (n, vEnd) => { const d = []; for (let f = 0; f < n; f++) { const z = f * 9 + 2; d.push(...HW('+v', [0.3, 0.75, 1.2, 1.65, 2.1, 2.55], z, z + 5, 0.22), ...HW('-v', [0.4, 1.1, 1.8, 2.5], z, z + 5, 0.22), ...HW('+u', [0.35, 0.8, 1.25, 1.7].filter(a => a < vEnd - 0.3), z, z + 5, 0.2), ...HW('-u', [0.35, 0.8, 1.25, 1.7].filter(a => a < vEnd - 0.3), z, z + 5, 0.2)); } return d; };
+  drawParts2(c, ax, ay, base, r, [
+    { box: [0.18, 0.18, 2.82, 2.2], h: 20, col: wall, doors: clearDoors([...doorsOf(2, 2.2), { face: '+v', a: 1.38, b: 1.62, z1: 8, color: '#5a3a22', door: true }]) },
+    { box: [0.18, 0.18, 2.82, 1.6], h: 18, z: 20, col: wall, doors: doorsOf(2, 1.6) },
+    { box: [0.18, 0.18, 2.82, 1.0], h: 18, z: 38, col: wall, doors: doorsOf(2, 1.0) },
+    { box: [0.45, 1.85, 0.75, 2.1], h: 7, z: 20, col: hflat('#4f9a44', '#3f8a3a') }, { box: [2.25, 1.85, 2.55, 2.1], h: 7, z: 20, col: hflat('#4f9a44', '#3f8a3a') },
+    { box: [1.35, 1.25, 1.65, 1.5], h: 7, z: 38, col: hflat('#4f9a44', '#3f8a3a') },
+    partTree(c, ax, ay, base, 0.5, 2.6, ax + 3), partTree(c, ax, ay, base, 2.5, 2.6, ay + 5),
+  ]);
+});
+
+// aspetti (b.look) per ogni tipo di casa
+const TOWN_LOOKS = [null, townHouse1, townHouse2, townHouse3, townHouse4];   // 0 = la casetta di sempre (drawHouse)
+const MID_LOOKS = [midHouse1, midHouse2, midHouse3, midHouse4];
+const CONDO_LOOKS = { condoPop: [condoPop1, condoPop2], condoLux: [condoLux1, condoLux2] };
+function drawMidHouse(c, ax, ay, base, r, look) { MID_LOOKS[(look | 0) % MID_LOOKS.length](c, ax, ay, base, r); }
+function drawCondo3(c, ax, ay, base, r, kind, look) { const L = CONDO_LOOKS[kind]; L[(look | 0) % L.length](c, ax, ay, base, r); }

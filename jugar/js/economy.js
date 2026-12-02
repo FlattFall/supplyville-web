@@ -158,6 +158,9 @@ function sendGoods(from, to, g, q, extra) {
   for (const [g2, q2] of Object.entries(extra || {})) if (q2 > 0 && g2 !== g) cargo[g2] = q2;
   to.expect = to.expect || {};
   for (const [g2, q2] of Object.entries(cargo)) { addTo(from.store, g2, -q2); addTo(to.expect, g2, q2); }
+  // turno negozio / trasformatore per la stessa merce (pushGoods): al negozio = tocca all'altro, all'altro = di nuovo libero
+  from.shopTurn = from.shopTurn || {};
+  for (const g2 of Object.keys(cargo)) { if (SHOPS[to.kind]) from.shopTurn[g2] = 'shop'; else if (isProcessor(to)) from.shopTurn[g2] = 'proc'; }   // a chi è toccato l'ultimo carico
   const total = sumOf(cargo);
   from.status = TR('Furgone in viaggio verso {b}', { b: buildingLabel(to) });
   const fid = from.id, tid = to.id, stripe = VAN_STRIPES[from.kind === 'livestock' ? from.animal : from.kind];
@@ -259,6 +262,12 @@ function pushGoods(b) {
     let best = null, bq = 0, bs = -Infinity;
     for (const [g, q] of Object.entries(b.store)) {
       if (q <= 0 || roomFor(to, g) <= 0) continue;
+      // una merce che vogliono sia un negozio sia un trasformatore tra le destinazioni (es. la farina: supermercato e
+      // panificio) si alterna: prima andava tutta al supermercato, che stava prima nella lista, e il panificio restava senza.
+      // A turno: prima chi la trasforma, poi il negozio, poi di nuovo chi la trasforma (prima il turno valeva solo un
+      // minuto: con la farina prodotta piano andava sempre al supermercato e il panificio restava senza)
+      if (SHOPS[to.kind] && !splitOf(b, g) && (b.shopTurn || {})[g] !== 'proc' &&
+        b.dests.some(id => { const p = game.buildings.get(id); return p && p !== to && isProcessor(p) && p.workers && usesInput(p, g) && roomFor(p, g) >= VAN_MIN_LOAD; })) continue;
       const t = splitTarget(b, g, w => !loop(w) && w.workers && roomFor(w, g) > 0);
       if (t !== null && t !== to.id) continue;   // questa merce ha la sua distribuzione: adesso tocca a un'altra destinazione
       const score = SHOPS[to.kind] ? -((to.store[g] || 0) + ((to.expect || {})[g] || 0)) * 1000 + q : q;
@@ -454,7 +463,7 @@ function sellToCustomers(b, S, ok) {
   b.sold = b.sold || 0; b.taxes = b.taxes || 0;
   let customers = 0;
   for (const h of game.buildings.values())
-    if (h.kind === 'house' && distToBuilding(b, h.ax, h.ay) <= S.radius) customers += h.residents || 0;
+    if (isHome(h) && distToBuilding(b, h.ax, h.ay) <= S.radius) customers += (h.residents || 0) * (h.kind === 'condoLux' ? LUX.buy : 1);   // i ricchi comprano il doppio
   b.customers = customers;
   let buys = Math.ceil(customers * S.buyRate * (typeof happyBuy === 'function' ? happyBuy() : 1));   // gente felice compra di più (city.js)
   const goods = Object.keys(b.store).filter(g => !ok || ok(g));
@@ -503,7 +512,7 @@ function updatePower(b, dt) {
 // La forma delle reti si ricalcola quando cambia qualcosa (game.elecVer) e ogni 2 s;
 // i "sistemi" (bassa + alta unite dalle sottostazioni che lavorano) a ogni passo.
 function isConsumer(b) { const d = BUILDINGS[b.kind]; return !d.infra && !POWER[b.kind] && !d.water && b.kind !== 'substation'; }
-function consumerDemand(b) { return b.kind === 'house' ? (b.residents || 0) * GRID.perResident : GRID.perBusiness; }
+function consumerDemand(b) { return isHome(b) ? (b.residents || 0) * GRID.perResident : GRID.perBusiness; }
 function elecChanged() { if (typeof game !== 'undefined') game.elecVer = (game.elecVer || 0) + 1; }
 function lvTile(x, y) {   // il tile porta la bassa tensione: strade (non binari) e pali
   const t = game.map[y][x];
@@ -669,7 +678,7 @@ function updateGrid(gen, dt) {
   if (g.billTimer <= 0) {   // bollette: ogni abitante con la corrente paga; fuori mappa si compra e si vende
     g.billTimer += GRID.billEvery;
     let pay = 0;
-    for (const b of all) if (b.kind === 'house') pay += (b.residents || 0) * GRID.bill * (b.powered || 0);
+    for (const b of all) if (isHome(b)) pay += (b.residents || 0) * GRID.bill * (b.powered || 0);
     pay = Math.round(pay);
     const cost = Math.round(imported * ELEC.importPrice), sold = Math.round(exported * ELEC.exportPrice);
     g.lastBills = pay; g.lastImport = cost; g.lastExport = sold;
@@ -722,11 +731,11 @@ function powerStatus(b) {
 function buildingStatus(b) {
   if (b.theftT > 0) return 'theft';   // appena derubato (city.js)
   // casa senza strada accanto o non raggiungibile dalla strada principale
-  if (b.kind === 'house') return (!accessTiles(b).length || b.unreachable) ? 'noRoad' : waterStatus(b) || powerStatus(b) || (b.residents > 0 && b.happy != null && b.happy < HAPPY.unhappy ? 'unhappy' : null);
+  if (isHome(b)) return (!accessTiles(b).length || b.unreachable) ? 'noRoad' : waterStatus(b) || powerStatus(b) || (b.residents > 0 && b.happy != null && b.happy < HAPPY.unhappy ? 'unhappy' : null);
   if (b.kind === 'sewage') return waterStatus(b);
   if (b.kind === 'busStop') return accessTiles(b).length ? (b.depot ? null : 'noInput') : 'noRoad';
   if (BUILDINGS[b.kind].water) return b.full ? 'full' : b.noInput ? 'noInput' : null;   // piattaforma: niente strada né lavoratori dalle case
-  if (b.kind === 'pylon' || b.kind === 'pole') return null;   // tralicci e pali: niente strada né lavoratori
+  if (b.kind === 'pylon' || b.kind === 'pole' || BUILDINGS[b.kind].green) return null;   // anche i parchi: vanno da soli   // tralicci e pali: niente strada né lavoratori
   if (b.kind === 'substation') return powerStatus(b);   // niente strada né lavoratori: solo i collegamenti
   const need = JOBS[b.kind];
   if (need && (b.workers || 0) < need) return b.workers ? 'fewWorkers' : 'noWorkers';

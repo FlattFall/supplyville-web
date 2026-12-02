@@ -30,6 +30,11 @@ const PATHS = {
   oneway: { name: 'Strada a senso unico', net: 'road', cost: 12, speed: 1, oneway: true },
   highway: { name: 'Autostrada', net: 'road', cost: 30, speed: 2.2 },
   dirt: { name: 'Strada di terra', net: 'road', cost: 4, speed: 0.7 },
+  // Viale e autostrada a carreggiate (richiesta dell'utente del 30/11): larghi 2 tile. Ogni tile porta un
+  // solo senso di marcia con 2 corsie (pair = la fila accanto, a sinistra, va al contrario: traffic.js).
+  // motor = autostrada: si entra e si esce solo verso destra (rampe), niente incroci né inversioni.
+  avenue: { name: 'Viale', net: 'road', cost: 45, speed: 1.4, oneway: true, pair: true, lanes: 2 },
+  motorway: { name: 'Autostrada a carreggiate', net: 'road', cost: 70, speed: 2.2, oneway: true, pair: true, lanes: 2, motor: true },
   rail: { name: 'Binari', net: 'rail', cost: 15 },
 };
 // Ponti: si trascinano da una sponda all'altra (dritti, lunghi quanto si vuole).
@@ -42,6 +47,12 @@ const TUNNEL = { costPerTile: 80 };
 // ---------- Edifici (w x h = tile occupati) ----------
 const BUILDINGS = {
   house:     { name: 'Casa', w: 1, h: 1, cost: 100, height: 22, group: 'homes' },
+  // case più grandi: le sceglie il giocatore (richiesta dell'utente: niente crescita da sole). Diventano case
+  // (kind 'house') con il loro livello `hlevel` (city.js: HOUSE_LEVEL_CAP)
+  houseMid:  { name: 'Casa media', w: 2, h: 2, cost: 600, height: 32, group: 'homes', anySide: true },   // villa 2x2 con il giardino
+  condoPop:  { name: 'Condominio popolare', w: 3, h: 3, cost: 2500, height: 64, group: 'homes', anySide: true },
+  condoLux:  { name: 'Condominio di lusso', w: 3, h: 3, cost: 6000, height: 130, group: 'homes', anySide: true },
+  apartments: { name: 'Condominio', w: 2, h: 2, cost: 2400, height: 64, group: 'homes', anySide: true },   // vecchio condominio 2x2 (solo salvataggi)
   farm:      { name: 'Fattoria', w: 2, h: 2, cost: 500, height: 34, group: 'industry', grass: true, jobRadius: 22 },   // i contadini possono abitare più lontano (richiesta dell'utente)
   livestock: { name: 'Allevamento', w: 2, h: 2, cost: 600, height: 22, group: 'industry' },   // l'animale si sceglie nel pannello
   warehouse: { name: 'Magazzino alimenti', w: 2, h: 2, cost: 400, height: 20, group: 'industry' },
@@ -84,6 +95,14 @@ const BUILDINGS = {
   // municipio (uno solo: da qui si regolano le tasse) e stazione di polizia (contro i ladri): city.js
   townHall:   { name: 'Municipio', w: 2, h: 2, cost: 6000, height: 40, group: 'city', unique: true },
   police:     { name: 'Stazione di polizia', w: 2, h: 2, cost: 4000, height: 24, group: 'city' },
+  // scuole (richiesta dell'utente): le case vicine (o collegate con il bus) sono più felici; SCHOOLS in city.js
+  school:     { name: 'Scuola elementare', w: 2, h: 2, cost: 3000, height: 22, group: 'city' },
+  highSchool: { name: 'Scuola superiore', w: 2, h: 2, cost: 6000, height: 28, group: 'city' },
+  // parchi (richiesta dell'utente): zone verdi di tre grandezze, niente lavoratori né strada; PARKS in city.js
+  garden:     { name: 'Giardino', w: 1, h: 1, cost: 400, height: 16, group: 'city', infra: true, green: true, anySide: true },
+  park:       { name: 'Parco', w: 2, h: 2, cost: 2000, height: 16, group: 'city', infra: true, green: true, anySide: true },
+  bigPark:    { name: 'Grande parco', w: 3, h: 3, cost: 6000, height: 20, group: 'city', infra: true, green: true, anySide: true },
+  university: { name: 'Università', w: 3, h: 3, cost: 16000, height: 50, group: 'city' },   // 3x3 (richiesta dell'utente): rotUV con ROT_SIZE = 3
 };
 // Acqua: consumo per abitante e per attività; quanto dà una fonte con tutto il personale; quanto
 // porta via uno scarico. Senza acqua le case si riempiono solo a metà e le attività lavorano più piano.
@@ -95,9 +114,9 @@ const BUS = { walk: 6, boost: 0.15, every: 25, perDepot: 2, speed: 1.3,
   stopTime: 2.2, maxWait: 5, maxOff: 5 };   // sosta alla fermata (s), quanti aspettano al massimo, quanti scendono al massimo
 
 // ---------- Abitanti ----------
-const HOUSE_CAPACITY = 4;      // abitanti per casa
+const HOUSE_CAPACITY = 6;      // abitanti per casa piccola (del centro: più gente della casa media, richiesta dell'utente)
 const MOVE_IN_EVERY = 1.2;     // secondi tra l'arrivo di un'auto e la successiva
-const MAX_CARS = 40;           // auto in giro al massimo (per le prestazioni)
+const MAX_CARS = 150;          // veicoli in giro al massimo (per le prestazioni; prima 40, ora la gente usa l'auto ogni giorno)
 const CAR_SPEED = 1.8;         // tile al secondo
 const VAN_SPEED = 1.4;
 
@@ -346,7 +365,8 @@ const SHOP = SHOPS.supermarket;
 // Incidenti stradali (richiesta dell'utente: un po' di difficoltà, ma di rado): ogni `every` secondi
 // c'è una probabilità `perVehicle` per ogni auto/furgone in strada (al massimo `maxChance`); i veicoli
 // coinvolti restano fermi `stop` secondi (si forma la coda) e si paga tra `costMin` e `costMax`
-const ACCIDENT = { every: 45, perVehicle: 0.006, maxChance: 0.3, stop: 12, costMin: 200, costMax: 600 };
+const ACCIDENT = { every: 90, perVehicle: 0.002, maxChance: 0.12,   // più rari (richiesta dell'utente del 01/12: con tanta gente succedevano sempre)
+  stop: 12, costMin: 200, costMax: 600 };
 const UPGRADE = { max: 3, speed: [1, 1.4, 1.8, 2.2], cost: [0.6, 1, 1.5] };
 // Il panificio vende anche al banco (richiesta dell'utente): pane, biscotti e torte che fa lui,
 // agli abitanti vicini, come un piccolo negozio (quello che avanza lo manda alle destinazioni)
@@ -362,7 +382,8 @@ const JOBS = { farm: 4, warehouse: 2, factory: 6, bakery: 2, supermarket: 3,
   livestock: 3, dairy: 5, slaughterhouse: 5,
   forestry: 3, sawmill: 4, furnitureFactory: 5, furnitureStore: 3, goodsWarehouse: 2,
   textileMill: 5, clothingFactory: 5, clothingStore: 3,
-  charcoalKiln: 2, coalPlant: 5, solarPlant: 1, windPlant: 1, oilWell: 2, port: 4, refinery: 6, gasStation: 2, waterWell: 1, waterPlant: 3, busDepot: 3, townHall: 4, police: 4 };
+  charcoalKiln: 2, coalPlant: 5, solarPlant: 1, windPlant: 1, oilWell: 2, port: 4, refinery: 6, gasStation: 2, waterWell: 1, waterPlant: 3, busDepot: 3, townHall: 4, police: 4,
+  school: 3, highSchool: 5, university: 8 };
 // la piattaforma petrolifera non prende lavoratori dalle case (il personale vive a bordo)
 const JOB_RADIUS = 12;
 function jobRadiusOf(kind) { return (BUILDINGS[kind] && BUILDINGS[kind].jobRadius) || JOB_RADIUS; }
@@ -381,3 +402,9 @@ const COSTS = {
   clearForest: 2,
   terrain: 15,        // per ogni livello alzato o abbassato
 };
+
+// abitazione: casa (piccola o media, kind 'house') o condominio 2x2 (kind 'apartments')
+const HOME_KINDS = ['house', 'houseMid', 'condoPop', 'condoLux', 'apartments'];
+function isHome(b) { return !!b && HOME_KINDS.includes(b.kind); }
+// quanti aspetti ha ogni tipo di casa (b.look, scelto prima di costruire come i parchi)
+const HOME_LOOKS = { house: 5, houseMid: 4, condoPop: 2, condoLux: 2 };

@@ -48,6 +48,7 @@ function sameNet(x, y, nx, ny) {
 function setPath(x, y, p) {
   const t = game.map[y][x];
   t.path = p;
+  game.pathVer = (game.pathVer || 0) + 1;   // gli incroci si ricalcolano (traffic.js)
   if (typeof elecChanged === 'function') elecChanged();   // i cavi della corrente sono sotto le strade
   if (p) { t.main = false; game.pathKeys.add(y * game.size + x); } // "principale" lo segna solo il generatore
   else {
@@ -135,7 +136,10 @@ function rampDir(x, y) {
   // La strada principale decide le sue rampe guardando solo se stessa: una strada collegata di lato
   // (o un'altra strada accanto alla salita) non deve mai spianarla o romperla (segnalazione dell'utente:
   // collegando una strada prima di una salita o dopo una discesa la principale si spezzava).
-  const same = t.main ? (nx, ny) => inMap(nx, ny) && game.map[ny][nx].main && sameNet(x, y, nx, ny) : (nx, ny) => sameNet(x, y, nx, ny);
+  const same0 = t.main ? (nx, ny) => inMap(nx, ny) && game.map[ny][nx].main && sameNet(x, y, nx, ny) : (nx, ny) => sameNet(x, y, nx, ny);
+  // viale e autostrada a carreggiate: la fila accanto (che va al contrario) non conta, ogni fila fa le sue rampe
+  const pair = PATHS[t.path] && PATHS[t.path].pair && typeof pairedSide === 'function';
+  const same = (nx, ny) => same0(nx, ny) && !(pair && pairedSide(x, y, DIRS.findIndex(D => D.dx === nx - x && D.dy === ny - y)));
   let dir = -1;
   for (let i = 0; i < 4; i++) {
     const nx = x + DIRS[i].dx, ny = y + DIRS[i].dy;
@@ -207,7 +211,8 @@ function roadLinked(x, y, d) {
 // costruisce si devono poter scegliere anche i tile dietro un edificio.
 function topHeightPx(x, y, withBuildings) {
   const t = game.map[y][x];
-  const b = withBuildings && t.building ? BUILDINGS[t.building.kind].height : 0;
+  const tb = t.building;
+  const b = withBuildings && tb ? (tb.kind === 'house' && tb.hlevel >= 3 && typeof apartmentHeightPx === 'function' ? apartmentHeightPx(tb.hlevel === 3 ? 3 : 6) : tb.kind === 'condoLux' && tb.look === 1 ? 60 : tb.kind === 'house' && tb.look ? 34 : BUILDINGS[tb.kind].height) : 0;
   const over = withBuildings && bridgeOver(t);
   const deck = over ? Math.max(...over.e) * STEP + 3 : 0;
   return Math.max(Math.max(...cornerHeights(x, y)) * STEP + b, deck);
@@ -322,26 +327,59 @@ function setAnimal(b, a) {
   return true;
 }
 
+// Aspetto del prossimo parco di quel tipo: deciso prima, così l'anteprima mostra proprio quello che si
+// costruisce (richiesta dell'utente: prima l'anteprima ne faceva vedere uno e poi ne metteva un altro)
+function nextParkVariant(kind) {
+  if (!game.parkNext) game.parkNext = {};
+  if (game.parkNext[kind] == null) game.parkNext[kind] = Math.floor(Math.random() * PARK_VARIANTS);
+  return game.parkNext[kind];
+}
+// aspetto di un edificio nuovo (anche quello finto dell'anteprima)
+function buildVariant(kind, x, y) { return BUILDINGS[kind].green ? nextParkVariant(kind) : houseVariant(x, y); }
 // Dati iniziali di un edificio appena costruito
+// strumento che costruisce una casa (piccola, media o condominio): il suo livello, altrimenti 0
+function houseToolLevel(tool) { return tool === 'house' ? 1 : (BUILDINGS[tool] && BUILDINGS[tool].houseLevel) || 0; }
+// aspetto della prossima casa di quel tipo (come i parchi: deciso prima, l'anteprima mostra quello che si costruisce)
+function nextLook(kind) {
+  if (!HOME_LOOKS[kind]) return undefined;
+  if (!game.lookNext) game.lookNext = {};
+  if (game.lookNext[kind] == null) game.lookNext[kind] = Math.floor(Math.random() * HOME_LOOKS[kind]);
+  return game.lookNext[kind];
+}
 function newBuilding(kind, x, y) {
-  const b = { id: game.nextId++, kind, variant: houseVariant(x, y), ax: x, ay: y, rot: game.rotation || 0 };
+  const hl = houseToolLevel(kind);
+  const b = { id: game.nextId++, kind, variant: buildVariant(kind, x, y), ax: x, ay: y, rot: game.rotation || 0 };
+  if (hl) { b.kind = kind = 'house'; b.hlevel = hl; b.variant = buildVariant('house', x, y); }
   if (kind === 'busStop' && typeof busStopRotation === 'function') b.rot = busStopRotation(x, y, b.rot);   // la pensilina guarda la strada
-  if (kind === 'house') { b.residents = 0; b.incoming = 0; }
+  if (BUILDINGS[kind].green) game.parkNext[kind] = (b.variant + 1 + Math.floor(Math.random() * (PARK_VARIANTS - 1))) % PARK_VARIANTS;   // il prossimo parco avrà un aspetto diverso
+  if (isHome(b)) { b.residents = 0; b.incoming = 0; }
+  if (kind === 'apartments' || kind === 'condoPop' || kind === 'condoLux') b.hlevel = 4;
+  if (kind === 'houseMid') b.hlevel = 2;
+  if (HOME_LOOKS[kind]) {   // aspetto scelto prima; il prossimo sarà diverso
+    b.look = nextLook(kind);
+    const n = HOME_LOOKS[kind];
+    game.lookNext[kind] = (b.look + 1 + Math.floor(Math.random() * (n - 1))) % n;
+  }
   if (kind === 'farm') { b.crop = 'wheat'; b.growth = 0; b.fields = 0; }
   if (kind === 'livestock') { b.animal = defaultAnimal(x, y); b.growth = 0; }
   return initEconomy(b);
 }
 
 // ---------- Rotazione ed entrata ----------
-// Gli edifici 2x2 si disegnano in un riquadro (u, v da 0 a 2); rot (0-3) lo gira di 90° alla volta
+// Gli edifici 2x2 si disegnano in un riquadro (u, v da 0 a 2); rot (0-3) lo gira di 90° alla volta.
+// Gli edifici 3x3 (università) usano un riquadro da 0 a 3: per loro ROT_SIZE = 3 (withRotSize), così
+// rotUV, rotBox, drawDoor, groundRect e drawParts2 girano attorno al centro giusto.
+let ROT_SIZE = 2;
 function rotUV(u, v, r) {
+  const S = ROT_SIZE;
   switch (r & 3) {
     case 0: return [u, v];
-    case 1: return [2 - v, u];
-    case 2: return [2 - u, 2 - v];
-    default: return [v, 2 - u];
+    case 1: return [S - v, u];
+    case 2: return [S - u, S - v];
+    default: return [v, S - u];
   }
 }
+function withRotSize(S, fn) { const old = ROT_SIZE; ROT_SIZE = S; try { return fn(); } finally { ROT_SIZE = old; } }
 
 // Fattoria e magazzino hanno una sola entrata: il tile dell'impronta da cui si entra e il tile
 // fuori (dove deve esserci la strada). Senza rotazione l'entrata è davanti a sinistra.
@@ -351,13 +389,15 @@ function entranceOf(b) { return entrancesOf(b)[0] || null; }
 function entrancesOf(b) {
   const def = BUILDINGS[b.kind];
   if (def.w === 1 || def.anySide) return [];   // senza entrata: va bene una strada su qualsiasi lato
-  const out = [];
-  for (const u of def.wide ? [0.5, 1.5] : [0.5]) {
-    const inn = rotUV(u, 1.5, b.rot || 0), o = rotUV(u, 2.5, b.rot || 0);
-    const x = b.ax + Math.floor(inn[0]), y = b.ay + Math.floor(inn[1]);
-    const rx = b.ax + Math.floor(o[0]), ry = b.ay + Math.floor(o[1]);
-    out.push({ x, y, rx, ry, d: DIRS.findIndex(D => D.dx === rx - x && D.dy === ry - y) });
-  }
+  const out = [], S = def.w;   // 3x3: entrata al centro del lato davanti
+  withRotSize(S, () => {
+    for (const u of def.wide ? [0.5, 1.5] : S === 3 ? [1.5] : [0.5]) {
+      const inn = rotUV(u, S - 0.5, b.rot || 0), o = rotUV(u, S + 0.5, b.rot || 0);
+      const x = b.ax + Math.floor(inn[0]), y = b.ay + Math.floor(inn[1]);
+      const rx = b.ax + Math.floor(o[0]), ry = b.ay + Math.floor(o[1]);
+      out.push({ x, y, rx, ry, d: DIRS.findIndex(D => D.dx === rx - x && D.dy === ry - y) });
+    }
+  });
   return out;
 }
 
@@ -401,6 +441,8 @@ function newGame(seed, size) {
   game.pathKeys = new Set();
   game.pipes = new Set();
   game.underground = false;
+  game.trafficView = false; game.trafficTip = false; game.junc = null; game.traffic = null; game.trips = null;   // traffico (traffic.js)
+  { const tb = typeof document !== 'undefined' && document.getElementById('traffic-btn'); if (tb) tb.classList.remove('active'); }
   game.buildings = new Map();
   game.nextId = 1;
   game.fieldMode = null;
@@ -411,6 +453,7 @@ function newGame(seed, size) {
   if (typeof clearVehicles === 'function') clearVehicles();
   rememberBaseTerrain();
   game.entries = generateMainRoad(); // la strada principale fa parte della mappa nuova
+  if (typeof generatePowerLine === 'function') generatePowerLine();   // e anche la linea elettrica (roadgen.js)
   recount();
 }
 
@@ -445,7 +488,7 @@ function recount() {
         const b = t.building;
         game.buildings.set(b.id, b);
         if (b.id >= game.nextId) game.nextId = b.id + 1;
-        if (b.kind === 'house') { game.houses++; game.population += b.residents || 0; } else if (!BUILDINGS[b.kind].infra) game.industries++;
+        if (isHome(b)) { game.houses++; game.population += b.residents || 0; } else if (!BUILDINGS[b.kind].infra) game.industries++;
       }
     }
   updateRoundabouts();
@@ -460,7 +503,7 @@ function recount() {
 // Chi abita in città ma non lavora è disoccupato.
 function updateJobs() {
   const all = [...game.buildings.values()];
-  const houses = all.filter(b => b.kind === 'house');
+  const houses = all.filter(b => isHome(b));
   for (const h of houses) h.employed = 0;
   let total = 0;
   for (const b of all.sort((a, c) => a.id - c.id)) {
@@ -477,6 +520,24 @@ function updateJobs() {
   game.employed = total;
 }
 
+// Viale e autostrada a carreggiate (traffic.js): la fila a sinistra del senso di marcia si costruisce da
+// sola e va al contrario. p = tile appena fatto (dopo che il trascinamento ha deciso la sua direzione)
+function placePartner(p) {
+  if (!p || !inMap(p.x, p.y)) return null;
+  const t = game.map[p.y][p.x], P = PATHS[t.path];
+  if (!P || !P.pair) return null;
+  const L = (t.dir + 3) % 4, x = p.x + DIRS[L].dx, y = p.y + DIRS[L].dy;
+  if (!inMap(x, y)) return null;
+  const n = game.map[y][x];
+  if (n.path === t.path && n.dir === (t.dir + 2) % 4) return { ok: true };
+  const keep = game.pathDir, conv = game.convertRoads;
+  game.pathDir = (t.dir + 2) % 4; game.convertRoads = true;
+  const r = useTool(t.path, x, y);
+  game.pathDir = keep; game.convertRoads = conv;
+  if (r.ok) game.dirty = true;
+  return r;
+}
+
 // ---------- Strumenti ----------
 // Controlla se lo strumento si può usare: null se sì, altrimenti { msg?, silent? }
 function checkTool(tool, x, y) {
@@ -490,8 +551,8 @@ function checkTool(tool, x, y) {
       // una strada si può trasformare in un'altra (es. strada -> autostrada), ma non in binario
       if (netOf(t.path) !== 'road' || PATHS[tool].net !== 'road') return { msg: t.path === 'rail' ? TR("C'è già un binario") : TR("C'è già una strada") };
       if (game.convertRoads === false) return { silent: true };   // si passa sopra senza cambiarle
+      if (t.main && (t.path === 'highway' || t.path === 'motorway')) return { msg: TR("La strada principale resta un'autostrada") };   // non si cambia (neanche il senso delle carreggiate)
       if (t.main && (PATHS[tool].oneway || tool === 'dirt')) return { msg: TR('La strada principale resta a doppio senso e asfaltata') };
-      if (t.main && t.path === 'highway' && tool !== 'highway') return { msg: TR("La strada principale resta un'autostrada") };
       return null;
     }
     if (bridgeOver(t) && deckMin(bridgeOver(t), t.bridge.i) < t.elev + BRIDGE.clearPath)
@@ -597,6 +658,11 @@ function demolishTarget(x, y) {
 function canUseTool(tool, x, y) { return tool === 'hand' || !checkTool(tool, x, y); }
 
 const DEMOLISH_REFUND = 0.75;
+// quanto è costato l'edificio (le case medie e i condomini costano di più della casa)
+function buildingCost(b) {
+  if (b.kind === 'house' && (b.hlevel || 1) > 1) { const k = Object.keys(BUILDINGS).find(k => BUILDINGS[k].houseLevel === b.hlevel); if (k) return BUILDINGS[k].cost; }
+  return BUILDINGS[b.kind].cost;
+}
 function toolCost(tool, x, y) {
   const t = game.map[y][x];
   const forest = t.type === T.FOREST ? COSTS.clearForest : 0;
@@ -627,7 +693,7 @@ function useTool(tool, x, y) {
   const t = game.map[y][x];
 
   if (PATHS[tool]) {
-    if (t.path === tool) { t.dir = game.pathDir; return { ok: true }; }   // senso unico girato
+    if (t.path === tool) { t.dir = game.pathDir; game.pathVer = (game.pathVer || 0) + 1; return { ok: true }; }   // senso unico girato
     const replacing = !!t.path, main = t.main;
     if (t.type === T.FOREST) t.type = T.GRASS; // gli alberi vengono rimossi
     setPath(x, y, tool);
@@ -651,14 +717,14 @@ function useTool(tool, x, y) {
     if (farm) farm.fields = farmFieldCount(farm);
   } else if (BUILDINGS[tool]) {
     const b = newBuilding(tool, x, y);
-    b.num = nextBuildingNum(tool);
+    b.num = nextBuildingNum(b.kind);
     for (const p of footprint(tool, x, y)) {
       const q = game.map[p.y][p.x];
       if (q.type === T.FOREST) q.type = T.GRASS;
       q.building = b;
     }
     game.buildings.set(b.id, b);
-    if (tool === 'house') game.houses++; else if (!BUILDINGS[tool].infra) game.industries++;
+    if (isHome(b)) game.houses++; else if (!BUILDINGS[tool].infra) game.industries++;
     if (typeof elecChanged === 'function') elecChanged();   // la rete elettrica si ricalcola
     if (tool === 'farm' && typeof onFarmPlaced === 'function') onFarmPlaced(b);
     if (tool === 'sewage' && typeof onSewagePlaced === 'function') onSewagePlaced(b);
@@ -676,7 +742,7 @@ function useTool(tool, x, y) {
     }
     if (demolishTarget(x, y) === 'bridge') removeBridge(bridgeOver(t));
     else if (t.building) {
-      const b = t.building, back = Math.floor(BUILDINGS[b.kind].cost * DEMOLISH_REFUND);
+      const b = t.building, back = Math.floor(buildingCost(b) * DEMOLISH_REFUND);
       removeBuilding(b);
       game.money += back;   // si riprende il 75% di quello che era costato (richiesta dell'utente)
       return { ok: true, refund: back };
@@ -706,7 +772,7 @@ function useTool(tool, x, y) {
 function removeBuilding(b) {
   for (const p of footprint(b.kind, b.ax, b.ay)) game.map[p.y][p.x].building = null;
   game.buildings.delete(b.id);
-  if (b.kind === 'house') { game.houses--; game.population -= b.residents || 0; } else if (!BUILDINGS[b.kind].infra) game.industries--;
+  if (isHome(b)) { game.houses--; game.population -= b.residents || 0; } else if (!BUILDINGS[b.kind].infra) game.industries--;
   if (typeof elecChanged === 'function') elecChanged();
   if (b.kind === 'farm') {
     const R = FARM.fieldRadius;

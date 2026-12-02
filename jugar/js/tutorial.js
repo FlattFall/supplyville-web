@@ -18,18 +18,21 @@ const TUT_STEPS = [
   { title: "L'acqua: lo scarico", icon: 'sewage', tool: 'sewage',
     text: 'L\'acqua usata deve andare via: costruisci uno <b>scarico</b> in riva al mare, con il retro sull\'acqua. Se non ha una strada accanto, collegalo con il <b>tubo</b> fino a una strada. Con il tasto <b>Sottosuolo</b> vedi tutti i tubi.',
     goal: 'Costruisci uno scarico collegato', done: () => countKind('sewage', b => b.wnet != null) >= 1 },
-  { title: 'La corrente', icon: 'pylon', tool: 'pylon',
-    text: 'Case e aziende vogliono la corrente. Il modo più semplice: un <b>traliccio</b> vicino al bordo della mappa (compra la corrente da fuori), altri tralicci fino alla città e una <b>sottostazione</b> accanto a una strada asfaltata: sotto le strade asfaltate passano i cavi. Più avanti potrai costruire le tue centrali.',
+  { title: 'La corrente', icon: 'substation', tool: 'substation', anim: 'pylon',
+    text: 'Case e aziende vogliono la corrente. Lungo la strada principale c\'è già una <b>linea elettrica</b>: i tralicci arrivano da fuori della mappa. Costruisci una <b>sottostazione</b> vicino a un traliccio (entro {r} tile) e accanto a una strada asfaltata: sotto le strade asfaltate passano i cavi fino alle case. Più avanti potrai costruire le tue centrali e altri tralicci.',
     goal: 'Una sottostazione collegata al traliccio', done: () => countKind('substation', b => b.works) >= 1 },
   { title: 'La prima fattoria', icon: 'farm', tool: 'farm',
-    text: 'Ora il cibo. Costruisci una <b>fattoria</b> (gruppo 4) sull\'erba, non troppo lontano dalle case: i lavoratori vengono da lì. Dopo averla piazzata tocca i <b>campi</b> intorno e premi <b>Fatto</b>. Nel pannello della fattoria (clic con la Mano) scegli cosa coltivare.',
+    text: 'Ora il cibo. Costruisci una <b>fattoria</b> (gruppo 5) sull\'erba, non troppo lontano dalle case: i lavoratori vengono da lì. Dopo averla piazzata tocca i <b>campi</b> intorno e premi <b>Fatto</b>. Nel pannello della fattoria (clic con la Mano) scegli cosa coltivare.',
     goal: 'Una fattoria con almeno un campo', done: () => countKind('farm', b => (b.fields || 0) > 0) >= 1 },
   { title: 'Vendere il raccolto', icon: 'supermarket', tool: 'supermarket',
     text: 'Costruisci un <b>supermercato</b> vicino alle case. Poi apri il pannello della fattoria e scegli il supermercato come <b>destinazione</b>: i furgoni portano la verdura, gli abitanti la comprano e tu incassi le <b>tasse</b>.',
     goal: 'La fattoria manda la merce al supermercato',
     done: () => [...game.buildings.values()].some(f => f.kind === 'farm' && (f.dests || []).some(id => { const s = game.buildings.get(id); return s && s.kind === 'supermarket'; })) },
+  { title: 'La gente deve stare bene', icon: 'garden', tool: 'garden', anim: 'happy',
+    text: 'Sopra le case scontente compare una <b>faccina viola</b>: se la gente non sta bene smette di arrivare e poi se ne va. Clicca una casa con la <b>Mano</b>: il pannello dice cosa manca (acqua, corrente, lavoro, negozi, scuola, parco...). Metti un <b>giardino</b> o un <b>parco</b> vicino alle case. In alto vedi la <b>felicità</b> media. Le case le scegli tu nel gruppo Città: <b>piccola</b>, <b>media</b> o <b>condominio</b>.',
+    goal: 'Metti un giardino o un parco vicino alle case', done: () => countKind('garden') + countKind('park') + countKind('bigPark') >= 1 },
   { title: 'E adesso?', icon: 'warehouse', anim: 'end',
-    text: 'Ogni azienda vuole <b>lavoratori</b>: servono case vicine. Le <b>icone</b> sopra gli edifici dicono cosa manca (strada, lavoratori, acqua, corrente). Con i soldi sblocca nuovi settori in <b>Progressi</b>, e nel <b>Manuale</b> trovi spiegato ogni settore.<br><br>Buon divertimento!' },
+    text: 'Ogni azienda vuole <b>lavoratori</b>: servono case vicine. Le <b>icone</b> sopra gli edifici dicono cosa manca (strada, lavoratori, acqua, corrente). Con i soldi sblocca nuovi settori in <b>Progressi</b>, e nel <b>Manuale</b> trovi spiegato ogni settore.<br><br>La gente va in <b>auto</b> al lavoro, a scuola e a fare la spesa: se le strade si intasano premi <b>T</b> (vista del traffico) e costruisci <b>fermate del bus</b> e <b>viali</b>.<br><br>Buon divertimento!' },
 ];
 
 let tutStep = 0, tutTimer = null;
@@ -94,7 +97,7 @@ function renderTutorial() {
   }
   el.innerHTML = `<div class="tut-head"><img src="${ICONS[s.icon] || ''}" alt=""><div><small>${tutStep ? TR('Tutorial {a}/{b}', { a: tutStep, b: TUT_STEPS.length - 1 }) : TR('Tutorial')}</small>
     <b>${TR(s.title)}</b></div><button id="tut-close" class="tut-x" title="${TR('Chiudi')}">✕</button></div>
-    <div class="tut-vis"><canvas id="tut-anim" class="tut-anim"></canvas>${caps.length ? '<ol class="tut-caps">' + caps.map((k, i) => `<li data-i="${i}"><i>${i + 1}</i><span>${TR(k)}</span></li>`).join('') + '</ol>' : ''}</div><div class="tut-text">${TR(s.text)}</div>${s.goal ? '<div id="tut-status" class="tut-status"></div>' : ''}<div class="tut-foot">${foot}</div>`;
+    <div class="tut-vis"><canvas id="tut-anim" class="tut-anim"></canvas>${caps.length ? '<ol class="tut-caps">' + caps.map((k, i) => `<li data-i="${i}"><i>${i + 1}</i><span>${TR(k)}</span></li>`).join('') + '</ol>' : ''}</div><div class="tut-text">${TR(s.text, { r: ELEC.linkRange })}</div>${s.goal ? '<div id="tut-status" class="tut-status"></div>' : ''}<div class="tut-foot">${foot}</div>`;
   el.classList.toggle('has-caps', caps.length > 0);
   stopTutAnim();
   const cv = document.getElementById('tut-anim');

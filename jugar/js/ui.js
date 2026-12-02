@@ -4,13 +4,19 @@ const TOOL_INFO = {
   road:      { label: 'Strada', cost: PATHS.road.cost, desc: 'Strada a doppio senso.' },
   oneway:    { label: 'Senso unico', cost: PATHS.oneway.cost, desc: 'Le auto vanno solo nel verso della freccia: trascina nella direzione di marcia (R per un tile solo). Ripassa al contrario per girarla.' },
   highway:   { label: 'Autostrada', cost: PATHS.highway.cost, desc: 'Le auto vanno più del doppio più veloci. Passaci sopra per trasformare una strada in autostrada.' },
+  avenue:    { label: 'Viale', cost: PATHS.avenue.cost, desc: "Largo 2 tile, 2 corsie per senso e l'aiuola in mezzo: porta il doppio delle auto. Trascina nel senso di marcia: la fila a sinistra si fa da sola e va al contrario (costa uguale). Dove incontra un altro viale c'è il semaforo, le strade piccole hanno lo stop." },
+  motorway:  { label: 'Autostrada a carreggiate', cost: PATHS.motorway.cost, desc: "Larga 2 tile, 2 corsie per senso, velocissima e senza incroci: si entra e si esce solo a destra (una strada che la tocca di lato diventa una rampa). Per attraversarla serve un ponte o un tunnel." },
   hwBridge:  { label: 'Ponte autostrada (per tile)', cost: BRIDGE.hwCostPerTile, desc: "Come il ponte, ma sopra c'è un'autostrada: le auto ci vanno veloci come in autostrada. Clicca una sponda e poi l'altra (o trascina)." },
-  bridge:    { label: 'Ponte (per tile)', cost: BRIDGE.costPerTile, desc: "Passa sopra fiumi, valli, strade, binari e case basse. Clicca una sponda e poi l'altra (o trascina): sale da solo quanto serve." },
+  bridge:    { label: 'Ponte / cavalcavia (per tile)', cost: BRIDGE.costPerTile, desc: "Per far passare una strada sopra un'altra strada (cavalcavia), una valle o le case basse. Clicca da una parte e poi dall'altra (o trascina): sale da solo quanto serve. Sull'acqua il ponte si fa da solo con la strada." },
   tunnel:    { label: 'Tunnel (per tile)', cost: TUNNEL.costPerTile, desc: "Passa sotto colline e montagne, sempre dritto. Metti il mouse ai piedi della collina: vedi già dove esce (in azzurro)." },
   dirt:      { label: 'Strada di terra', cost: PATHS.dirt.cost, desc: 'Costa poco, ma le auto vanno più piano.' },
   rail:      { label: 'Binari', cost: PATHS.rail.cost, desc: 'Binari per i treni (i treni arriveranno più avanti).' },
   field:     { label: 'Campo coltivabile', cost: COSTS.field, desc: 'Campo della fattoria.' },
-  house:     { label: 'Casa', cost: BUILDINGS.house.cost, desc: 'Ci abitano fino a ' + HOUSE_CAPACITY + ' persone, che arrivano in auto dalla strada principale. Lavorano nelle attività entro ' + JOB_RADIUS + ' tile e comprano nei negozi vicini.' },
+  house:     { label: 'Casa piccola', cost: BUILDINGS.house.cost, desc: 'Ci abitano fino a ' + HOUSE_CAPACITY + ' persone, che arrivano in auto dalla strada principale. Lavorano nelle attività entro ' + JOB_RADIUS + ' tile e comprano nei negozi vicini.' },
+  houseMid:  { label: 'Casa media (2x2)', cost: BUILDINGS.houseMid.cost, desc: 'Villa con il giardino per una famiglia: ci abitano fino a ' + HOME_CAP.houseMid + ' persone, ma ci si vive meglio (+' + HOUSE_COMFORT + ' di felicità).' },
+  condoPop:  { label: 'Condominio popolare (3x3)', cost: BUILDINGS.condoPop.cost, desc: 'Palazzo popolare: ci abitano fino a ' + HOME_CAP.condoPop + ' persone. Costa poco, ma porta tanto traffico.' },
+  condoLux:  { label: 'Condominio di lusso (3x3)', cost: BUILDINGS.condoLux.cost, desc: 'Ci abitano fino a ' + HOME_CAP.condoLux + ' persone ricche: nei negozi spendono il doppio (più tasse), ma vogliono un parco vicino.' },
+  apartments: { label: 'Condominio (2x2)', cost: BUILDINGS.apartments.cost, desc: 'Palazzo di sei piani con il cortile: ci abitano fino a ' + CONDO_CAP + ' persone.' },
   farm:      { label: 'Fattoria (2x2)', cost: BUILDINGS.farm.cost, desc: 'Coltiva i campi che scegli intorno (grano, carote, patate, mais, pomodori, cavoli, cotone). Le verdure si vendono anche fresche al supermercato; il cotone va alla fabbrica tessile.' },
   warehouse: { label: 'Magazzino alimenti (2x2)', cost: BUILDINGS.warehouse.cost, desc: 'Conserva cibo e animali: scegli cosa accetta e dove mandarlo (uscita). Fabbriche alimentari e supermercati vengono a prendere qui quello che gli serve.' },
   goodsWarehouse: { label: 'Magazzino merci (2x2)', cost: BUILDINGS.goodsWarehouse.cost, desc: 'Conserva tutto quello che non è cibo: legno, mobili, cotone, lana, tessuti, vestiti ed energia. Scegli cosa accetta e dove mandarlo; segheria, fabbriche e negozi vengono a prendere qui quello che gli serve.' },
@@ -46,6 +52,12 @@ const TOOL_INFO = {
   busStop: { label: 'Fermata del bus', cost: BUILDINGS.busStop.cost, desc: 'Accanto a una strada. Chi abita entro ' + BUS.walk + ' tile va col bus a lavorare nelle attività vicine a un\'altra fermata dello stesso deposito, anche lontane. Le attività servite lavorano il ' + Math.round(BUS.boost * 100) + '% più in fretta.' },
   townHall: { label: 'Municipio (2x2)', cost: BUILDINGS.townHall.cost, desc: 'Uno per città. Da qui regoli le tasse e vedi quanto è felice la gente. 4 impiegati.' },
   police: { label: 'Stazione di polizia (2x2)', cost: BUILDINGS.police.cost, desc: 'Protegge le case e i negozi entro 16 tile: meno furti, i ladri vengono arrestati e la gente è più felice. 4 agenti.' },
+  school: { label: 'Scuola elementare (2x2)', cost: BUILDINGS.school.cost, desc: 'I bambini delle case entro 10 tile (o vicine a una fermata dello stesso bus) vanno a scuola: famiglie più felici. 80 posti, 3 maestri.' },
+  highSchool: { label: 'Scuola superiore (2x2)', cost: BUILDINGS.highSchool.cost, desc: 'I ragazzi delle case entro 14 tile (o con il bus) studiano qui: famiglie più felici. 150 posti, 5 professori.' },
+  garden: { label: 'Giardino (1x1)', cost: BUILDINGS.garden.cost, desc: 'Un angolo verde con un albero, le aiuole e una panchina: le case entro 4 tile sono più felici (+4). Niente lavoratori né strada.' },
+  park: { label: 'Parco (2x2)', cost: BUILDINGS.park.cost, desc: 'Prato, stagno con le anatre, alberi e panchine: le case entro 8 tile sono più felici (+7). Niente lavoratori né strada.' },
+  bigPark: { label: 'Grande parco (3x3)', cost: BUILDINGS.bigPark.cost, desc: 'Lago con l\'isolotto, gazebo, giochi per i bambini e tanti alberi: le case entro 12 tile sono più felici (+10). Niente lavoratori né strada.' },
+  university: { label: 'Università (3x3)', cost: BUILDINGS.university.cost, desc: 'Gli studenti arrivano da tutte le case entro 24 tile (o con il bus): la città è più felice. 400 posti, 8 professori.' },
   busDepot: { label: 'Deposito dei bus (2x2)', cost: BUILDINGS.busDepot.cost, desc: 'Da qui partono i bus per tutte le fermate che raggiunge per strada. 3 autisti.' },
   demolish:  { label: 'Demolisci', desc: 'Toglie edifici, strade, ponti, tunnel, campi e alberi. Trascinando toglie solo cose dello stesso tipo del primo clic. Un edificio demolito ti ridà il 75% del costo.' },
   raise:     { label: 'Alza terreno', cost: COSTS.terrain, desc: 'Alza il terreno di un livello (solo dove non ci sono strade o edifici).' },
@@ -56,16 +68,20 @@ const TOOL_INFO = {
 // Gruppi della barra: il tasto numerico sceglie il gruppo (premuto di nuovo passa al prossimo)
 const TOOL_GROUPS = [
   { key: '1', id: 'hand',     label: 'Mano',      tools: ['hand'] },
-  { key: '2', id: 'paths',    label: 'Strade',    tools: ['road', 'oneway', 'highway', 'bridge', 'hwBridge', 'tunnel', 'dirt', 'rail'] },
-  { key: '3', id: 'homes',    label: 'Città',     tools: ['house', 'townHall', 'police', 'busStop', 'busDepot', 'waterWell', 'waterPlant', 'sewage', 'pipe'] },
-  { key: '4', id: 'industry', label: 'Agroalimentare', tools: ['farm', 'livestock',
+  { key: '2', id: 'paths',    label: 'Strade',    tools: ['road', 'oneway', 'avenue', 'motorway', 'bridge', 'tunnel', 'dirt', 'rail'] },   // ponti automatici sull'acqua; il Ponte resta per i cavalcavia (richiesta dell'utente), niente autostrada a una carreggiata (richiesta dell'utente del 30/11)
+  // case: tre scelte (piccola, media, condominio); l'aspetto si cambia con V (`cycleLook`), il condominio passa anche da popolare a lusso
+  { key: '3', id: 'homes',    label: 'Città',     tools: ['house', 'houseMid', 'condoPop', 'townHall', 'police', 'school', 'highSchool', 'university', 'garden', 'park', 'bigPark', 'busStop', 'busDepot'] },
+  { key: '4', id: 'water',    label: 'Acqua',     tools: ['waterWell', 'waterPlant', 'sewage', 'pipe'] },   // gruppo a parte (richiesta dell'utente del 30/11)
+  { key: '5', id: 'industry', label: 'Agroalimentare', tools: ['farm', 'livestock',
     'warehouse', 'factory', 'dairy', 'slaughterhouse', 'bakery', 'supermarket'] },
-  { key: '5', id: 'wood',     label: 'Legno',     tools: ['forestry', 'sawmill', 'furnitureFactory', 'furnitureStore', 'goodsWarehouse'] },
-  { key: '6', id: 'textile',  label: 'Tessile',   tools: ['textileMill', 'clothingFactory', 'clothingStore', 'goodsWarehouse'] },
-  { key: '7', id: 'oil',      label: 'Petrolio',  tools: ['oilWell', 'oilPlatform', 'port', 'refinery', 'gasStation', 'goodsWarehouse'] },
-  { key: '8', id: 'energy',   label: 'Energia',   tools: ['pylon', 'pole', 'substation', 'solarPlant', 'windPlant', 'coalPlant', 'charcoalKiln'] },
-  { key: '9', id: 'demolish', label: 'Demolisci', tools: ['demolish', 'raise', 'lower', 'level'] },
+  { key: '6', id: 'wood',     label: 'Legno',     tools: ['forestry', 'sawmill', 'furnitureFactory', 'furnitureStore', 'goodsWarehouse'] },
+  { key: '7', id: 'textile',  label: 'Tessile',   tools: ['textileMill', 'clothingFactory', 'clothingStore', 'goodsWarehouse'] },
+  { key: '8', id: 'oil',      label: 'Petrolio',  tools: ['oilWell', 'oilPlatform', 'port', 'refinery', 'gasStation', 'goodsWarehouse'] },
+  { key: '9', id: 'energy',   label: 'Energia',   tools: ['pylon', 'pole', 'substation', 'solarPlant', 'windPlant', 'coalPlant', 'charcoalKiln'] },
+  { key: '0', id: 'demolish', label: 'Demolisci', tools: ['demolish', 'raise', 'lower', 'level'] },
 ];
+// strumenti che non sono nella barra ma stanno al posto di un altro (il condominio di lusso è un aspetto del Condominio)
+const TOOL_ALIAS = { condoLux: 'condoPop' };
 const groupChoice = {};   // gruppo -> ultimo strumento scelto
 const ICONS = {};         // strumento -> immagine (data URL)
 const GOOD_ICONS = {};    // merce -> piccola immagine (data URL)
@@ -267,11 +283,11 @@ function tileIcon(drawTop, scale) {
   });
 }
 
-function bigIcon(drawBuilding, ground) {
+function bigIcon(drawBuilding, ground, n = 2) {   // n = lato in tile (3 per l'università)
   return makeIcon(c => {
-    const s = 0.85;
-    c.setTransform(s, 0, 0, s, 32, 46 - 2 * TH * s);
-    for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+    const s = 0.85 * 2 / n;
+    c.setTransform(s, 0, 0, s, 32, 46 - n * TH * s);
+    for (let u = 0; u < n; u++) for (let v = 0; v < n; v++) {
       const P = (a, b) => iso(0, 0, u + a, v + b, 0);
       poly(c, [P(0, 0), P(1, 0), P(1, 1), P(0, 1)], ground);
     }
@@ -291,6 +307,22 @@ function buildIcons() {
   ICONS.road = tileIcon((c, P) => { diamond(c, P, ROAD_COLOR); drawRoad(c, P, straight, 3, 7, true); });
   ICONS.oneway = tileIcon((c, P) => { diamond(c, P, ROAD_COLOR); drawOneway(c, P, straight, 1, 3, 7, true); });
   ICONS.highway = tileIcon((c, P) => { diamond(c, P, HW_COLORS[0]); drawHighway(c, P, straight, 3, 7, true); });
+  // viale e autostrada a carreggiate: 2x2 tile, così si vedono le due carreggiate (richiesta dell'utente: prima se ne vedeva una sola)
+  const pairIcon = (path, col) => makeIcon(c => {
+    const s = 0.85;   // l'icona è 64x48
+    c.setTransform(s, 0, 0, s, 32, 43 - 2 * TH * s);
+    const down = p => [p[0], p[1] + 4];
+    const Q = (u, v) => iso(0, 0, u, v, 0);
+    poly(c, [Q(0, 2), Q(2, 2), down(Q(2, 2)), down(Q(0, 2))], COLORS[T.GRASS][1]);   // pareti del blocchetto
+    poly(c, [Q(2, 2), Q(2, 0), down(Q(2, 0)), down(Q(2, 2))], COLORS[T.GRASS][2]);
+    for (const [y, dir] of [[0, 3], [1, 1]]) for (let x = 0; x < 2; x++) {
+      const P = (u, v) => iso(x, y, u, v, 0);
+      diamond(c, P, col);
+      drawPairRoad(c, P, straight, { path, dir }, 3 + x, 7 + y, true, true);
+    }
+  });
+  ICONS.avenue = pairIcon('avenue', ROAD_COLOR);
+  ICONS.motorway = pairIcon('motorway', HW_COLORS[0]);
   ICONS.bridge = tileIcon((c, P) => {
     diamond(c, P, COLORS[T.WATER][0]);
     const fake = { d: 1, e: [0.6, 0.6] };
@@ -326,6 +358,10 @@ function buildIcons() {
   ICONS.rail = tileIcon((c, P) => { diamond(c, P, COLORS[T.GRASS][0]); drawRail(c, P, straight); });
   ICONS.field = tileIcon((c, P) => { diamond(c, P, SOIL); drawField(c, P, 'wheat', 3); });
   ICONS.house = tileIcon((c, P) => { diamond(c, P, COLORS[T.GRASS][0]); drawHouse(c, 0, 0, 0, 0, 0); }, 1.15);
+  ICONS.apartments = bigIcon(c => drawCondo(c, 0, 0, 0, 0, 0), '#6fbd57');
+  ICONS.houseMid = bigIcon(c => drawMidHouse(c, 0, 0, 0, 0, 0), '#72c05c');
+  ICONS.condoPop = bigIcon(c => drawCondo3(c, 0, 0, 0, 0, 'condoPop', 0), '#7fb85a', 3);
+  ICONS.condoLux = bigIcon(c => drawCondo3(c, 0, 0, 0, 0, 'condoLux', 0), '#e2ded5', 3);
   ICONS.farm = bigIcon(c => drawFarm(c, 0, 0, 0, 0), GROUND.farm);
   ICONS.warehouse = bigIcon(c => drawWarehouse(c, 0, 0, 0, 0), GROUND.warehouse);
   ICONS.factory = bigIcon(c => drawFactory(c, 0, 0, 0, 0), GROUND.factory);
@@ -355,6 +391,12 @@ function buildIcons() {
   ICONS.busDepot = bigIcon(c => drawBusDepot(c, 0, 0, 0, 0), '#9a9a92');
   ICONS.townHall = bigIcon(c => drawTownHall(c, 0, 0, 0, 0), '#b8b4a8');
   ICONS.police = bigIcon(c => drawPolice(c, 0, 0, 0, 0), '#8f939a');
+  ICONS.school = bigIcon(c => drawSchool(c, 0, 0, 0, 0), '#e0b84a');
+  ICONS.highSchool = bigIcon(c => drawHighSchool(c, 0, 0, 0, 0), '#8fa3b8');
+  ICONS.garden = tileIcon((c, P) => { diamond(c, P, COLORS[T.GRASS][0]); drawGarden(c, 0, 0, 0, 0); }, 1.1);
+  ICONS.park = bigIcon(c => drawPark(c, 0, 0, 0, 0), '#5aa845');
+  ICONS.bigPark = bigIcon(c => drawBigPark(c, 0, 0, 0, 0), '#5aa845', 3);
+  ICONS.university = bigIcon(c => drawUniversity(c, 0, 0, 0, 0), '#6bb35a', 3);
   ICONS.substation = tileIcon((c, P) => { diamond(c, P, COLORS[T.GRASS][0]); drawSubstation(c, 0, 0, 0, 0); }, 1.3);
   ICONS.solarPlant = bigIcon(c => drawSolarPlant(c, 0, 0, 0, 0), GROUND.solarPlant);
   ICONS.windPlant = makeIcon(c => {   // più piccola: le torri sono alte
@@ -421,6 +463,7 @@ function toolLabel(id) {
 }
 
 function groupOf(tool, prefer) {
+  tool = TOOL_ALIAS[tool] || tool;
   const g = prefer && TOOL_GROUPS.find(gr => gr.id === prefer);
   return g && g.tools.includes(tool) ? g : TOOL_GROUPS.find(gr => gr.tools.includes(tool));
 }
@@ -467,26 +510,27 @@ function openSubmenu(g) {
   sm.appendChild(desc);
   for (const id of g.tools) {
     const b = document.createElement('button');
-    b.className = 'sub' + (game.tool === id ? ' active' : '');
+    b.className = 'sub' + ((TOOL_ALIAS[game.tool] || game.tool) === id ? ' active' : '');
     b.dataset.tool = id;
     const img = document.createElement('img');
     img.src = ICONS[id]; img.alt = '';
     const lbl = document.createElement('span');
-    lbl.textContent = TOOL_INFO[id].label;
+    lbl.textContent = id === 'condoPop' ? TR('Condominio (3x3)') : TOOL_INFO[id].label;
     const cost = document.createElement('small');
-    cost.textContent = TOOL_INFO[id].cost ? money(TOOL_INFO[id].cost) : '';
+    cost.textContent = id === 'condoPop' ? TR('da {c}', { c: money(TOOL_INFO[id].cost) }) : TOOL_INFO[id].cost ? money(TOOL_INFO[id].cost) : '';
     b.append(img, lbl, cost);
     markLockedSub(b, id);
     b.addEventListener('click', () => {
       closeSubmenu();
       if (toolLocked(id)) openProgress(unlockFor(id).id);   // bloccato: si apre la finestra per sbloccarlo
-      else setTool(id, g.id);
+      else setTool(id === 'condoPop' ? lastCondo : id, g.id);   // il Condominio riprende popolare o lusso come l'ultima volta
     });
     b.addEventListener('mouseenter', () => showToolDesc(id));
     sm.appendChild(b);
   }
-  showToolDesc(g.tools.includes(game.tool) ? game.tool : g.tools[0]);
-  sm.addEventListener('mouseleave', () => showToolDesc(g.tools.includes(game.tool) ? game.tool : g.tools[0]));
+  const cur = () => g.tools.includes(TOOL_ALIAS[game.tool] || game.tool) ? game.tool : g.tools[0];
+  showToolDesc(cur());
+  sm.addEventListener('mouseleave', () => showToolDesc(cur()));
   // sopra il pulsante del gruppo
   const gb = document.getElementById('group-' + g.id).getBoundingClientRect();
   sm.hidden = false;
@@ -505,8 +549,9 @@ function selectGroupByKey(key) {
   const g = TOOL_GROUPS.find(gr => gr.key === key);
   if (!g) return false;
   let id = firstFree(g, groupChoice[g.id]);
-  if (g.tools.includes(game.tool) && g.tools.length > 1) {   // il prossimo strumento sbloccato del gruppo
-    const i = g.tools.indexOf(game.tool);
+  const curT = TOOL_ALIAS[game.tool] || game.tool;
+  if (g.tools.includes(curT) && g.tools.length > 1) {   // il prossimo strumento sbloccato del gruppo
+    const i = g.tools.indexOf(curT);
     for (let k = 1; k <= g.tools.length; k++) { const t = g.tools[(i + k) % g.tools.length]; if (!toolLocked(t)) { id = t; break; } }
   }
   if (id) setTool(id);
@@ -528,18 +573,23 @@ function setTool(id, groupId) {
     b.classList.toggle('active', !!g && gr.id === g.id);
     b.querySelector('img').src = ICONS[groupChoice[gr.id]];
   }
-  for (const b of document.querySelectorAll('#submenu .sub')) b.classList.toggle('active', b.dataset.tool === id);
-  const rotatable = !!BUILDINGS[id] || id === 'oneway' || id === 'tunnel';
+  for (const b of document.querySelectorAll('#submenu .sub')) b.classList.toggle('active', b.dataset.tool === (TOOL_ALIAS[id] || id));
+  const isDir = !!(PATHS[id] && PATHS[id].oneway);   // senso unico, viale, autostrada a carreggiate
+  const rotatable = !!BUILDINGS[id] || isDir || id === 'tunnel';
   if (typeof bridgeStart !== 'undefined' && !isBridgeTool(id)) bridgeStart = null;
   game.bridgePlan = null;
-  if (id === 'oneway') game.pathDir = rotationDir();
-  const hint = id === 'oneway' ? '  |  ' + TR('trascina nel senso di marcia, R: gira la freccia')
+  if (isDir) game.pathDir = rotationDir();
+  const hint = isDir ? '  |  ' + TR('trascina in linea retta nel senso di marcia, R: gira la freccia')
     : isBridgeTool(id) ? '  |  ' + TR("trascina (o clicca) da una sponda all'altra")
-    : id === 'tunnel' ? '  |  ' + TR('clicca ai piedi della collina (R: direzione)') : rotatable ? '  |  ' + TR('R: ruota') : '';
+    : id === 'tunnel' ? '  |  ' + TR('clicca ai piedi della collina (R: direzione)') : PATHS[id] ? '  |  ' + TR('trascina in linea retta: i ponti si fanno da soli') : rotatable ? '  |  ' + TR('R: ruota') : '';
+  const lk = lookInfo(id);
   const tn = document.getElementById('toolname');
-  tn.textContent = toolLabel(id) + hint;
+  tn.textContent = toolLabel(id) + hint + (lk ? '  |  ' + TR('{k}: cambia aspetto ({n}/{m})', { k: keyName(keyOf('look')), n: lk.n, m: lk.m }) : '');
   const pm = document.createElement('span'); pm.id = 'planmsg'; tn.appendChild(pm);
   document.getElementById('rotate-btn').hidden = !rotatable;
+  const lb = document.getElementById('look-btn');
+  lb.hidden = !lk;
+  if (lk) lb.textContent = '🏠 ' + lk.name + ' ' + lk.n + '/' + lk.m + ' (' + keyName(keyOf('look')) + ')';   // il nome dell'aspetto sta nel pulsante
   canvas.style.cursor = id === 'hand' ? 'grab' : 'crosshair';
   requestDraw();
 }
@@ -568,6 +618,43 @@ function setPlanMsg(plan) {
 // Direzione del senso unico quando si clicca senza trascinare (cambia con R)
 function rotationDir() { return [1, 2, 3, 0][game.rotation & 3]; }
 
+// ---------- Aspetto delle case prima di costruire (richiesta dell'utente del 30/11: tasto V o pulsante) ----------
+// nomi degli aspetti, nello stesso ordine di TOWN_LOOKS / MID_LOOKS / CONDO_LOOKS (city.js)
+const LOOK_NAMES = {
+  house: ['Casetta', 'Casa a schiera', 'Casa con la bottega', 'Casa stretta di mattoni', 'Casa con la mansarda'],
+  houseMid: ['Villetta americana', 'Villa moderna con piscina', 'Villa mediterranea', 'Cottage inglese'],
+  condoPop: ['Palazzo popolare', 'Palazzine di mattoni'],
+  condoLux: ['Torre di vetro (lusso)', 'Residenza a gradoni (lusso)'],
+};
+let lastCondo = 'condoPop';
+const CONDO_CYCLE = [['condoPop', 0], ['condoPop', 1], ['condoLux', 0], ['condoLux', 1]];   // il Condominio: prima i popolari, poi quelli di lusso
+// { n, m, name } dell'aspetto che lo strumento costruirà, o null se non è una casa con più aspetti
+function lookInfo(tool) {
+  if (!HOME_LOOKS[tool]) return null;
+  const L = nextLook(tool);
+  if (tool === 'condoPop' || tool === 'condoLux') {
+    const i = CONDO_CYCLE.findIndex(([k, l]) => k === tool && l === L);
+    return { n: i + 1, m: CONDO_CYCLE.length, name: TR(LOOK_NAMES[tool][L]) };
+  }
+  return { n: L + 1, m: HOME_LOOKS[tool], name: TR(LOOK_NAMES[tool][L]) };
+}
+function cycleLook() {
+  const tool = game.tool;
+  if (!HOME_LOOKS[tool]) return false;
+  const L = nextLook(tool);
+  if (tool === 'condoPop' || tool === 'condoLux') {
+    const i = CONDO_CYCLE.findIndex(([k, l]) => k === tool && l === L);
+    const [k, l] = CONDO_CYCLE[(i + 1) % CONDO_CYCLE.length];
+    game.lookNext[k] = l; lastCondo = k;
+    if (k !== tool) setTool(k, 'homes'); else setTool(tool, 'homes');
+  } else {
+    game.lookNext[tool] = (L + 1) % HOME_LOOKS[tool];
+    setTool(tool, 'homes');
+  }
+  if (game.tool === 'condoLux' || tool === 'condoLux') showToolDesc(game.tool);
+  return true;
+}
+
 function rotateTool() {
   game.rotation = (game.rotation + 1) % 4;
   game.pathDir = rotationDir();
@@ -587,7 +674,7 @@ function updateInfo() {
   if (t.building) {
     const b = t.building;
     s += ' - ' + buildingName(b);
-    if (b.kind === 'house') s += ' (' + b.residents + '/' + HOUSE_CAPACITY + ')';
+    if (isHome(b)) s += ' (' + b.residents + '/' + houseCap(b) + ')';
   }
   el.textContent = s;
 }

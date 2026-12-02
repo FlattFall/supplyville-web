@@ -110,7 +110,8 @@ function taOutline(x, y, w, hgt, col, h = 0) {
 
 // ---- edifici (funzioni vere del gioco) ----
 const TA_B = {
-  house: { s: 1, f: (c, x, y, h, o) => drawHouse(c, x, y, h, o.v || 0, o.rot || 0) },
+  house: { s: 1, f: (c, x, y, h, o) => drawHouse(c, x, y, h, o.v || 0, o.rot || 0, o.level || 1) },
+  garden: { s: 1, f: (c, x, y, h, o) => drawGarden(c, x, y, h, o.rot || 0, o.v || 0) },
   waterWell: { s: 1, f: (c, x, y, h) => drawWaterWell(c, x, y, h, 0) },
   pylon: { s: 1, f: (c, x, y, h) => drawPylon(c, x, y, h, false) },
   substation: { s: 1, f: (c, x, y, h, o) => drawSubstation(c, x, y, h, o.rot || 0) },
@@ -313,7 +314,7 @@ const TA_SCENES = {
 
   // pozzo: solo sulla falda (zona azzurra) e accanto a una strada; l'acqua corre sotto le strade
   waterWell: { dur: 11, ph: [1.2, 5.0],
-    caps: ['Prendi il <b>Pozzo</b> (gruppo 3, Città)', 'Solo sulla <b>zona azzurra</b>, accanto a una strada', "L'acqua arriva alle case <b>sotto le strade</b>"],
+    caps: ['Prendi il <b>Pozzo</b> (gruppo 4, Acqua)', 'Solo sulla <b>zona azzurra</b>, accanto a una strada', "L'acqua arriva alle case <b>sotto le strade</b>"],
     draw(t) {
       const blue = (x, y) => y <= 1 && x <= 2 && !(x === 0 && y === 0);
       taGround(taRoadRow(2));
@@ -336,7 +337,7 @@ const TA_SCENES = {
 
   // scarico: in riva al mare con il retro sull'acqua, poi il tubo fino a una strada
   sewage: { dur: 11.5, ph: [1.2, 3.7], grid: { w: 7, h: 4 },
-    caps: ['Prendi lo <b>Scarico</b> (gruppo 3, Città)', 'In <b>riva al mare</b>, con il retro sull\'acqua', 'Collegalo a una strada con il <b>Tubo</b>'],
+    caps: ['Prendi lo <b>Scarico</b> (gruppo 4, Acqua)', 'In <b>riva al mare</b>, con il retro sull\'acqua', 'Collegalo a una strada con il <b>Tubo</b>'],
     draw(t) {
       const sea = x => x >= 5;
       taGround((x, y) => sea(x) ? 'sea' : x === 0 ? 'road-y' : 'grass', x => sea(x) ? 0 : 1);
@@ -358,14 +359,14 @@ const TA_SCENES = {
     } },
 
   // corrente: traliccio vicino al bordo (compra da fuori), altri tralicci, sottostazione accanto alla strada
-  pylon: { dur: 12.5, ph: [3.0, 4.6], grid: { w: 7, h: 4 }, oy: 70,
-    caps: ['Un <b>Traliccio</b> vicino al bordo: la corrente arriva da fuori', 'Altri tralicci verso la città', 'Una <b>Sottostazione</b> accanto alla strada'],
+  // la linea elettrica c'è già lungo la strada principale (generatePowerLine): basta la sottostazione
+  pylon: { dur: 10, ph: [1.2, 2.3], grid: { w: 7, h: 4 }, oy: 70,
+    caps: ['La <b>linea elettrica</b> c\'è già: arriva da fuori lungo la strada principale', 'Prendi la <b>Sottostazione</b>', 'Mettila vicino a un traliccio e accanto alla strada'],
     draw(t) {
       taGround((x, y) => y === 2 ? 'road-x' : 'grass');
       taOver.push(() => { const c = taC, a = taW(0, 0), b = taW(0, 4); c.strokeStyle = '#7fd4ff'; c.lineWidth = 1.2; c.setLineDash([3, 2]); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); });
       taLabel(0, 4.7, 0, TR('Bordo della mappa'), '#7fd4ff');
-      taStart(); taPick('pylon');
-      const c1 = taTap(0.5, 0.5, 0.9), c2 = taTap(2.5, 0.5, 0.7);
+      taStart(); const c1 = -9, c2 = -9;
       taPick('substation');
       const c3 = taTap(4.5, 1.5, 0.9);
       taGo(6.6, 0.2, 0.7);
@@ -384,7 +385,7 @@ const TA_SCENES = {
 
   // fattoria: sull'erba con l'entrata sulla strada, poi i campi intorno e Fatto
   farm: { dur: 13, ph: [1.2, 3.4],
-    caps: ['Prendi la <b>Fattoria</b> (gruppo 4): sull\'erba, entrata sulla strada', 'Trascina sui <b>campi</b> intorno e premi <b>Fatto</b>', 'Il raccolto cresce e il furgone lo porta via'],
+    caps: ['Prendi la <b>Fattoria</b> (gruppo 5): sull\'erba, entrata sulla strada', 'Trascina sui <b>campi</b> intorno e premi <b>Fatto</b>', 'Il raccolto cresce e il furgone lo porta via'],
     draw(t) {
       const path = [[1, 1], [1, 2], [0, 2], [0, 1], [0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [4, 1], [4, 2], [5, 2], [5, 1], [5, 0]];
       taStart(); taPick('farm');
@@ -451,6 +452,43 @@ const TA_SCENES = {
       if (on) { c.strokeStyle = '#a7f070'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 13.5, y + 34); c.lineTo(x + 16.5, y + 37.5); c.lineTo(x + 22, y + 30.5); c.stroke(); }
       const img = taImg('supermarket'); if (img && img.complete) c.drawImage(img, x + 27, y + 23, 29, 22);
       c.fillStyle = '#f4f4f4'; c.font = '10px monospace'; let name = BUILDINGS.supermarket.name; if (name.length > 12) name = name.slice(0, 11) + '.'; c.fillText(name, x + 58, y + 34.5);
+      c.textBaseline = 'alphabetic';
+    } },
+
+  // felicità (richiesta dell'utente del 30/11: nel tutorial non c'era): faccine viola sulle case scontente,
+  // clic sulla casa = pannello con i motivi, un giardino vicino e la gente è felice
+  happy: { dur: 13, ph: [3.4, 6.4], grid: { w: 7, h: 4 },
+    caps: ['La <b>faccina viola</b> = una casa scontenta', 'Clic sulla casa con la <b>Mano</b>: il pannello dice cosa manca', 'Un <b>giardino</b> o un <b>parco</b> vicino: la gente è felice'],
+    draw(t) {
+      taGround(taRoadRow(2));
+      taStart(1.0); taPick('hand');
+      const tf = taTap(2.5, 1.5, 0.9);                          // clic sulla casa: si apre il pannello
+      taGo(3.6, 3.9, 0.6); taCur += 0.5;
+      taPick('garden');
+      const tg = taTap(4.5, 3.5, 0.9);                          // giardino davanti alle case
+      taGo(6.2, 3.8, 0.7);
+      const happyAt = tg + 0.6, grow = tg + 2.6;
+      [[1, 1, 0], [2, 1, 1], [3, 1, 2], [1, 3, 3]].forEach(([x, y, v]) => {
+        taBld('house', x, y, null, { v, rot: y === 3 ? 2 : 0, level: 1 });
+        taIcon('unhappy', x + 0.5, y + 0.5, 30, happyAt);
+      });
+      taBld('garden', 4, 3, tg, { v: 0 });
+      if (t > tf && t < tg - 1.2) taOver.push(() => taOutline(2, 1, 1, 1, '#7fd4ff'));
+      if (t >= happyAt) [[1, 1], [2, 1], [3, 1], [1, 3]].forEach(([x, y], i) => taFloat(x + 0.5, y + 0.5, 4, ':)', happyAt + 0.2 + i * 0.15, '#a7f070'));
+      if (t >= grow) taCheck(2.5, 1.5, 44, grow);
+      this.tf = tf; this.tg = tg; this.happy = t >= happyAt ? Math.round(38 + 34 * Math.min(1, (t - happyAt) / 1.2)) : 38;
+    },
+    ui(t) {
+      taHud(TR('Felicità: {n}%', { n: this.happy || 38 }), (this.happy || 38) >= 65 ? '#a7f070' : '#ff7b6b');
+      if (t < this.tf + 0.15 || t > this.tg - 1.0) return;   // pannello della casa con i motivi
+      const c = taC, k = taBack(Math.min(1, (t - this.tf - 0.15) / 0.25)), x = TA.W - 150, y = 34;
+      c.translate(x + 71, y + 30); c.scale(k, k); c.translate(-x - 71, -y - 30);
+      c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(x + 3, y + 3, 142, 70);
+      c.fillStyle = '#262b44'; c.fillRect(x, y, 142, 70); c.strokeStyle = '#ffd966'; c.lineWidth = 2; c.strokeRect(x, y, 142, 70);
+      c.font = 'bold 10px monospace'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#ffd966'; c.fillText(TR('Felicità') + ' 38%', x + 8, y + 12);
+      const rows = [[TR('Parchi'), '-', '#ff7b6b'], [TR('Negozi vicini'), '+6', '#a7f070'], [TR('Corrente'), '+8', '#a7f070']];
+      c.font = '9px monospace';
+      rows.forEach(([name, v, col], i) => { c.fillStyle = '#e8ecf2'; c.fillText(name, x + 8, y + 30 + i * 14); c.fillStyle = col; c.textAlign = 'right'; c.fillText(v, x + 134, y + 30 + i * 14); c.textAlign = 'left'; });
       c.textBaseline = 'alphabetic';
     } },
 

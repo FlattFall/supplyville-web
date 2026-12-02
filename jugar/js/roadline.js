@@ -1,0 +1,259 @@
+// ---------- Strade in linea retta con i ponti automatici (richiesta dell'utente del 30/11) ----------
+// Trascinando una strada si costruisce solo in linea retta (l'asse lo decide il movimento più lungo):
+// per fare una curva si lascia il tasto e si riparte dall'altra parte. Mentre si trascina si vede l'anteprima
+// di tutta la linea ("l'ombra"): tutte e due le file di viale e autostrada a carreggiate e i ponti.
+// Il ponte non si sceglie più: si fa da solo sopra l'acqua, sopra i binari e dove la strada non può
+// incrociare l'altra allo stesso livello (autostrada a carreggiate con un'altra strada).
+// La linea si costruisce al rilascio del tasto (buildRoadLine).
+
+const ROADLINE = { maxHeadGap: 4 };   // tile al massimo tra la testa del ponte e l'ostacolo
+
+// la strada `tool` deve passare sopra al tile (x, y)? (convert = la passata trasforma le strade che incontra)
+function lineNeedsBridge(tool, x, y, convert, d) {
+  const t = game.map[y][x];
+  if (t.bridge) return false;   // sotto un ponte che c'è già: il tile resta com'è
+  if (PATHS[tool].net !== 'road') return false;
+  if (t.type === T.WATER && !t.path) return true;
+  if (!t.path) return false;
+  if (t.path === 'rail') return true;
+  if (tool === 'motorway' && t.path === 'motorway' && d != null && t.dir % 2 !== d % 2) return true;   // un'autostrada a carreggiate che ne attraversa un'altra: sopra
+  if (convert) return false;
+  return (tool === 'motorway') !== (t.path === 'motorway');   // l'autostrada a carreggiate non ha incroci
+}
+
+// Piano della linea da a a b. Restituisce { tool, d, n, rows: [[{x,y,dir,bridge?}]], bridges: [{row, from, to, plan}], cost, ok, msg }
+function planRoadLine(tool, a, b) {
+  const P = PATHS[tool];
+  let dx = b.x - a.x, dy = b.y - a.y;
+  if (Math.abs(dx) >= Math.abs(dy)) dy = 0; else dx = 0;   // sempre dritto
+  let n = Math.abs(dx + dy);
+  let d = n ? DIRS.findIndex(D => D.dx === Math.sign(dx) && D.dy === Math.sign(dy)) : (P.oneway ? rotationDir() : 1);
+  const convert = !!(netOf(pathAt(a.x, a.y)) === 'road' && P.net === 'road');
+  let fix = [];
+  if (P.pair) {   // viale e autostrada a carreggiate: si attaccano a quelli che ci sono già (dritti o in curva)
+    const d0 = d, a0 = { x: a.x, y: a.y }, n0 = n;
+    if (!n) d = pairClickDir(tool, a, d);
+    const F = DIRS[d], L = DIRS[(d + 3) % 4];
+    const b0 = { x: a0.x + F.dx * n0, y: a0.y + F.dy * n0 };
+    // il tile q fa parte della strada (le due file da s lunghe n, o i tile sistemati dell'angolo) o c'è già quel pezzo?
+    const covers = (sn, q) => !!pairTileOf(tool, q.x, q.y) || sn.fix.some(f => f.x === q.x && f.y === q.y) ||
+      [0, 1].some(o => { const k = (q.x - sn.a.x - L.dx * o) * F.dx + (q.y - sn.a.y - L.dy * o) * F.dy;
+        return k >= 0 && k <= sn.n && sn.a.x + F.dx * k + L.dx * o === q.x && sn.a.y + F.dy * k + L.dy * o === q.y; });
+    // l'aggancio vale solo se il tile dove si preme e quello dove si lascia restano nella strada nuova (segnalazione
+    // dell'utente del 01/12: a volte il viale o l'autostrada si costruiva sul tile accanto); prima con l'aggancio ai due
+    // capi, poi solo all'inizio, altrimenti dove si è cliccato
+    const tries = [pairSnapLine(tool, a0, b, d, n0)];
+    const st = pairSnap(tool, a0, d);
+    if (st) { const len = (b0.x - st.s.x) * F.dx + (b0.y - st.s.y) * F.dy; tries.push({ a: st.s, n: Math.max(0, len), fix: st.fix.slice() }); }
+    tries.push({ a: a0, n: n0, fix: [] });
+    const pick = tries.find(sn => covers(sn, a0) && covers(sn, b0)) || tries[tries.length - 1];
+    a = pick.a; n = pick.n; fix = pick.fix;
+    if (pick === tries[tries.length - 1] && !n0) d = d0;
+  }
+  const rowsDef = [{ off: [0, 0], dir: d }];
+  if (P.pair) { const L = (d + 3) % 4; rowsDef.push({ off: [DIRS[L].dx, DIRS[L].dy], dir: (d + 2) % 4 }); }
+  const plan = { tool, d, n, convert, rows: [], bridges: [], cost: 0, ok: true, msg: '', fix };
+  for (const R of rowsDef) {
+    const row = [];
+    for (let i = 0; i <= n; i++) {
+      const x = a.x + DIRS[d].dx * i + R.off[0], y = a.y + DIRS[d].dy * i + R.off[1];
+      row.push({ x, y, dir: P.oneway ? R.dir : undefined, i });
+    }
+    plan.rows.push(row);
+  }
+  const inside = plan.rows.every(r => r.every(p => inMap(p.x, p.y)));
+  if (!inside) return Object.assign(plan, { ok: false, msg: TR('Fuori dalla mappa') });
+  // tratti da passare con il ponte (su tutte le file insieme)
+  const need = [];
+  for (let i = 0; i <= n; i++) need[i] = plan.rows.some(r => lineNeedsBridge(tool, r[i].x, r[i].y, convert, d));
+  const runs = [];
+  for (let i = 0; i <= n; i++) {
+    if (!need[i]) continue;
+    let j = i; while (j + 1 <= n && need[j + 1]) j++;
+    runs.push([i, j]); i = j;
+  }
+  const bridgePath = tool === 'dirt' ? 'road' : tool;
+  const spans = [];
+  for (let r = 0; r < runs.length; r++) {
+    let [s, e] = runs[r];
+    // se si attacca allo span di prima, si uniscono
+    if (spans.length && s - spans[spans.length - 1].to <= 1) { const p = spans.pop(); s = p.runStart; }
+    const search = s => {
+      for (let k = 1; k <= ROADLINE.maxHeadGap; k++) {
+        const hA = s - k, hB = e + k;
+        if (hA < 0 || hB > n) return null;
+        if (need[hA] || need[hB]) continue;
+        if (spans.length && hA < spans[spans.length - 1].to) return 'overlap';
+        const plans = plan.rows.map(row => planBridge(row[hA], row[hB], bridgePath));
+        if (plans.every(p => p.ok)) return { from: hA, to: hB, runStart: s, plans };
+      }
+      return null;
+    };
+    let found = search(s);
+    // troppo vicino al ponte di prima: un ponte solo che passa sopra a tutti e due
+    if (found === 'overlap' || (!found && spans.length && s - spans[spans.length - 1].to <= ROADLINE.maxHeadGap * 2)) { const p = spans.pop(); s = p.runStart; found = search(s); }
+    if (found === 'overlap') found = null;
+    if (found) spans.push(found);
+    else { plan.ok = false; plan.msg = s === 0 || e === n ? TR('Il ponte deve finire sulla terraferma: trascina fino all\'altra sponda') : TR('Qui il ponte non ci sta: allunga la strada di qualche tile prima e dopo'); for (let i = s; i <= e; i++) for (const row of plan.rows) row[i].bad = true; }
+  }
+  for (const sp of spans) {
+    for (let i = sp.from + 1; i < sp.to; i++) for (const row of plan.rows) row[i].bridge = true;
+    sp.plans.forEach((p, ri) => plan.bridges.push({ row: ri, from: sp.from, to: sp.to, plan: p }));
+    plan.cost += sp.plans.reduce((s, p) => s + (p.n - 1) * (bridgePath === 'road' ? BRIDGE.costPerTile : BRIDGE.hwCostPerTile), 0);
+  }
+  // costo dei tile a terra (quelli che si possono fare)
+  const keep = game.convertRoads; game.convertRoads = convert;
+  for (const row of plan.rows) for (const p of row) {
+    if (p.bridge || p.bad) continue;
+    const dirKeep = game.pathDir; if (p.dir != null) game.pathDir = p.dir;
+    const bad = checkTool(tool, p.x, p.y);
+    game.pathDir = dirKeep;
+    if (bad) { p.skip = true; if (bad.msg && !game.map[p.y][p.x].path) p.bad = true; continue; }
+    plan.cost += toolCost(tool, p.x, p.y);
+  }
+  game.convertRoads = keep;
+  for (const f of plan.fix) if (!game.map[f.y][f.x].path) plan.cost += toolCost(tool, f.x, f.y);
+  return plan;
+}
+
+// ---- viale e autostrada a carreggiate che si attaccano a quelli che ci sono già ----
+// (richiesta dell'utente: cliccando vicino a un viale la nuova fila finiva spostata di un tile, e nelle curve
+// dell'autostrada le due carreggiate si mescolavano e facevano incroci)
+function pairTileOf(tool, x, y) { return inMap(x, y) && game.map[y][x].path === tool && !game.map[y][x].main ? game.map[y][x] : null; }
+// un clic solo: se accanto c'è già un pezzo nello stesso senso, si continua quello
+function pairClickDir(tool, a, d) {
+  for (let nd = 0; nd < 4; nd++) {
+    const q = pairTileOf(tool, a.x - DIRS[nd].dx, a.y - DIRS[nd].dy);
+    if (q && q.dir % 2 === nd % 2) return nd;
+  }
+  return d;
+}
+// Dove deve partire la fila "avanti" (senso d) perché la linea che parte da a continui un pezzo che c'è già:
+//  - dritto: dietro ad a c'è un tile dello stesso tipo parallelo (se va al contrario, a è la fila accanto)
+//  - curva: vicino ad a finisce un pezzo di traverso (e1 + e2 = le sue due file); allora le due nuove file
+//    stanno sulla colonna di e1 e su quella dopo, e si sistemano i 4 tile dell'angolo (fix)
+// Restituisce { s, fix } (s = primo tile della fila avanti) o null
+function pairSnap(tool, a, d) {
+  const F = DIRS[d], R = DIRS[(d + 1) % 4], L = DIRS[(d + 3) % 4];
+  for (const k of [0, 1, -1]) {
+    const qx = a.x - F.dx + L.dx * k, qy = a.y - F.dy + L.dy * k, q = pairTileOf(tool, qx, qy);
+    if (!q || q.dir % 2 !== d % 2) continue;
+    if (q.dir === d) return { s: { x: qx + F.dx, y: qy + F.dy }, fix: [] };
+    return { s: { x: qx + R.dx + F.dx, y: qy + R.dy + F.dy }, fix: [] };
+  }
+  let best = null;
+  for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
+    const x1 = a.x + ox, y1 = a.y + oy, e1 = pairTileOf(tool, x1, y1);
+    if (!e1 || e1.dir % 2 === d % 2) continue;
+    const e = e1.dir, El = DIRS[(e + 3) % 4], Ef = DIRS[e];
+    const x2 = x1 + El.dx, y2 = y1 + El.dy, e2 = pairTileOf(tool, x2, y2);
+    if (!e2 || e2.dir !== (e + 2) % 4) continue;
+    const ah = pairTileOf(tool, x1 + Ef.dx, y1 + Ef.dy);
+    if (ah && ah.dir % 2 === e % 2) continue;   // e1 non è la fine del pezzo
+    const right = d === (e + 1) % 4;
+    const k1 = { x: x1 + Ef.dx, y: y1 + Ef.dy }, k2 = { x: x2 + Ef.dx, y: y2 + Ef.dy };
+    const px = right ? x1 : k1.x, py = right ? y1 : k1.y;     // colonna della fila avanti
+    const c0 = right ? { x: x1, y: y1 } : { x: x2, y: y2 };     // tile dell'angolo più avanti nel senso d
+    const s = { x: px + (c0.x - x1) + F.dx, y: py + (c0.y - y1) + F.dy };
+    const fix = right
+      ? [{ x: x1, y: y1, dir: d }, { x: k1.x, y: k1.y, dir: (d + 2) % 4 }, { x: k2.x, y: k2.y, dir: (e + 2) % 4 }]
+      : [{ x: k1.x, y: k1.y, dir: d }, { x: k2.x, y: k2.y, dir: d }];
+    if (fix.some(f => !inMap(f.x, f.y) || game.map[f.y][f.x].main || game.map[f.y][f.x].building || (game.map[f.y][f.x].path && game.map[f.y][f.x].path !== tool) || game.map[f.y][f.x].type === T.WATER)) continue;
+    const dist = Math.abs(s.x - a.x) + Math.abs(s.y - a.y);
+    if (!best || dist < best.dist) best = { s, fix, dist };
+  }
+  return best;
+}
+// la linea da a a b (senso d, n tile) attaccata ai pezzi che ci sono già ai due capi
+function pairSnapLine(tool, a, b, d, n) {
+  const F = DIRS[d], R = DIRS[(d + 1) % 4];
+  const end = { x: a.x + F.dx * n, y: a.y + F.dy * n };
+  const st = pairSnap(tool, a, d);
+  let s = st ? st.s : { x: a.x, y: a.y }, fix = st ? st.fix.slice() : [];
+  const en = pairSnap(tool, end, (d + 2) % 4);
+  let e0 = null;
+  if (en) {   // la fila avanti della linea rovesciata è la nostra fila accanto: la nostra è un tile più a destra
+    e0 = { x: en.s.x + R.dx, y: en.s.y + R.dy };
+    const lat = d % 2 ? e0.y - s.y : e0.x - s.x;
+    if (st && lat) e0 = null;
+    else if (!st) s = d % 2 ? { x: a.x, y: e0.y } : { x: e0.x, y: a.y };
+    if (e0) fix = fix.concat(en.fix);
+  }
+  const tgt = e0 || (st ? { x: s.x + F.dx * Math.max(0, (end.x - s.x) * F.dx + (end.y - s.y) * F.dy), y: s.y + F.dy * Math.max(0, (end.x - s.x) * F.dx + (end.y - s.y) * F.dy) } : end);
+  const len = Math.max(0, (tgt.x - s.x) * F.dx + (tgt.y - s.y) * F.dy);
+  return { a: s, n: len, fix };
+}
+
+// Costruisce la linea: prima i tile a terra (con la loro direzione), poi i ponti (riprogettati sul terreno vero)
+function buildRoadLine(plan) {
+  if (!plan) return { ok: false };
+  if (plan.cost > game.money) return { ok: false, msg: TR('Fondi insufficienti') };
+  const keepDir = game.pathDir, keepConv = game.convertRoads;
+  game.convertRoads = plan.convert;
+  let built = 0, msg = null;
+  for (const row of plan.rows) for (const p of row) {
+    if (p.bridge || p.bad || p.skip) continue;
+    if (p.dir != null) game.pathDir = p.dir;
+    const r = useTool(plan.tool, p.x, p.y);
+    if (r.ok) built++; else if (r.msg && !msg) msg = r.msg;
+  }
+  const bridgePath = plan.tool === 'dirt' ? 'road' : plan.tool;
+  for (const br of plan.bridges) {
+    const row = plan.rows[br.row];
+    const p = planBridge(row[br.from], row[br.to], bridgePath);
+    const r = buildBridge(p);
+    if (r.ok) built++; else if (r.msg && !msg) msg = r.msg;
+  }
+  for (const f of plan.fix || []) {   // angolo con il pezzo che c'era: il tile che manca e i sensi giusti
+    const t = game.map[f.y][f.x];
+    game.pathDir = f.dir;
+    if (!t.path) { const r = useTool(plan.tool, f.x, f.y); if (r.ok) built++; }
+    if (t.path === plan.tool) { t.dir = f.dir; game.pathVer = (game.pathVer || 0) + 1; built++; }
+  }
+  game.pathDir = keepDir; game.convertRoads = keepConv;
+  if (built) game.dirty = true;
+  return { ok: built > 0, msg: built ? null : msg || plan.msg };
+}
+
+// piano di adesso (con la memoria: si ricalcola solo se cambia qualcosa): trascinando da game.roadDrag
+// al tile sotto il mouse, altrimenti il solo tile sotto il mouse (con la fila accanto per viale/autostrada)
+let lineCache = { key: null, plan: null };
+function currentLinePlan() {
+  const tool = game.tool;
+  if (!PATHS[tool]) return null;
+  const a = game.roadDrag || game.hover, b = game.hover || game.roadDrag;
+  if (!a || !b) return null;
+  const key = [tool, a.x, a.y, b.x, b.y, game.pathVer || 0, game.rotation, game.bridges.size, game.nextBridgeId, game.money >= 0].join(',');
+  if (lineCache.key !== key) lineCache = { key, plan: planRoadLine(tool, a, b) };
+  return lineCache.plan;
+}
+
+// ---- anteprima ----
+// tutti i tile della linea come se fossero già fatti (la funzione draw disegna il fotogramma), poi si rimette a posto
+function withLinePreview(plan, draw) {
+  const saved = [];
+  if (plan) for (const row of plan.rows) for (const p of row) {
+    if (p.bridge || p.bad || p.skip) continue;
+    const t = game.map[p.y][p.x];
+    saved.push([t, t.path, t.dir, 'dir' in t]);
+    t.path = plan.tool;
+    if (p.dir != null) t.dir = p.dir; else delete t.dir;
+  }
+  if (plan) for (const f of plan.fix || []) {
+    const t = game.map[f.y][f.x];
+    saved.push([t, t.path, t.dir, 'dir' in t]);
+    t.path = plan.tool; t.dir = f.dir;
+  }
+  try { draw(); } finally {
+    for (let i = saved.length - 1; i >= 0; i--) { const [t, path, dir, had] = saved[i]; t.path = path; if (had) t.dir = dir; else delete t.dir; }
+  }
+}
+// contorno verde (si fa) o rosso (non si può) sopra ogni tile della linea
+function drawLineMarks(c, plan) {
+  for (const row of plan.rows.concat([plan.fix || []])) for (const p of row) {
+    if (p.bridge) continue;
+    const P = surface(p.x, p.y), a = 0.08, b = 0.92;
+    c.strokeStyle = p.bad ? '#ff5d5d' : p.skip ? 'rgba(255,255,255,0.35)' : '#5dff7a'; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(...P(a, a)); c.lineTo(...P(b, a)); c.lineTo(...P(b, b)); c.lineTo(...P(a, b)); c.closePath(); c.stroke();
+  }
+}

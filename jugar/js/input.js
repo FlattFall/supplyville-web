@@ -34,12 +34,12 @@ function paintTo(tile) {
       if (!lastTile) game.demolishCat = what;
       else if (what !== game.demolishCat || what === 'bridge' || what === 'tunnel') { prev = p; continue; }
     }
-    if (game.tool === 'oneway') {
+    if (PATHS[game.tool] && PATHS[game.tool].oneway) {
       // il senso unico va nella direzione in cui si trascina; il primo tile si gira al secondo passo
       if (prev) {
         game.pathDir = DIRS.findIndex(D => D.dx === p.x - prev.x && D.dy === p.y - prev.y);
         const pt = game.map[prev.y][prev.x];
-        if (paintedNow.has(prev.y * game.size + prev.x) && pt.path === 'oneway') pt.dir = game.pathDir;
+        if (paintedNow.has(prev.y * game.size + prev.x) && pt.path === game.tool) pt.dir = game.pathDir;
       } else game.pathDir = rotationDir();
     }
     // un edificio con della merce dentro: prima si chiede se si è sicuri (la merce si perde)
@@ -62,6 +62,7 @@ function paintTo(tile) {
     if (spacing && game.lastPylon && Math.hypot(p.x - game.lastPylon.x, p.y - game.lastPylon.y) < spacing) { prev = p; continue; }
     const r = useTool(game.tool, p.x, p.y);
     if (r.ok && spacing) game.lastPylon = { x: p.x, y: p.y };
+    if (r.ok && PATHS[game.tool] && PATHS[game.tool].pair) { if (game.pairPending) placePartner(game.pairPending); game.pairPending = { x: p.x, y: p.y }; }   // la fila accanto del viale
     if (r.ok) { changed = true; game.dirty = true; paintedNow.add(p.y * game.size + p.x); if (r.refund) toast(TR('Demolito: ti ridanno {m}', { m: money(r.refund) })); }
     else if (r.msg) toast(r.msg);
     prev = p;
@@ -77,6 +78,7 @@ let downX = 0, downY = 0, handDown = false;
 canvas.addEventListener('mousedown', e => {
   closeSubmenu();
   if (e.button === 2 && bridgeStart) { bridgeStart = null; game.bridgePlan = null; requestDraw(); return; }   // annulla il ponte
+  if (e.button === 2 && game.roadDrag) { game.roadDrag = null; setPlanMsg(null); requestDraw(); return; }   // annulla la strada
   if (e.button === 1 || e.button === 2 || (e.button === 0 && game.tool === 'hand')) {
     panning = true; lastX = e.clientX; lastY = e.clientY;
     downX = e.clientX; downY = e.clientY; handDown = e.button === 0;
@@ -88,6 +90,13 @@ canvas.addEventListener('mousedown', e => {
     bridgeDown = true;
     if (!bridgeStart) bridgeStart = tile;
     game.bridgePlan = planBridge(bridgeStart, tile, game.tool === 'hwBridge' ? 'highway' : 'road');
+    requestDraw();
+  } else if (e.button === 0 && PATHS[game.tool]) {
+    // strade e binari: si trascina in linea retta, si costruisce al rilascio (roadline.js)
+    const tile = pickTile(e.clientX, e.clientY);
+    if (!tile) return;
+    game.roadDrag = tile; game.hover = tile;
+    setPlanMsg(currentLinePlan());
     requestDraw();
   } else if (e.button === 0 && game.tool === 'tunnel') {
     // tunnel: un clic ai piedi della collina; l'anteprima mostra già da dove esce
@@ -101,7 +110,7 @@ canvas.addEventListener('mousedown', e => {
     requestDraw();
   } else if (e.button === 0) {
     painting = true;
-    paintedNow.clear();
+    paintedNow.clear(); game.pairPending = null;
     // strade: si trasformano quelle esistenti solo se la passata parte da una strada (es. strada -> autostrada)
     const t0 = pickTile(e.clientX, e.clientY);
     game.convertRoads = !!(t0 && PATHS[game.tool] && netOf(pathAt(t0.x, t0.y)) === 'road' && PATHS[game.tool].net === 'road');
@@ -122,6 +131,14 @@ addEventListener('mouseup', e => {
     if (b) openBuildingPanel(b); else if (panelIsOpen()) closePanel();
   }
   handDown = false;
+  if (game.roadDrag) {   // strada trascinata: si costruisce tutta la linea (con i ponti)
+    const plan = currentLinePlan();
+    game.roadDrag = null;
+    const r = buildRoadLine(plan);
+    if (r.ok) { updateHud(); } else if (r.msg) toast(r.msg);
+    setPlanMsg(null);
+    requestDraw();
+  }
   if (bridgeStart && bridgeDown) {
     bridgeDown = false;
     const plan = game.bridgePlan;
@@ -132,6 +149,7 @@ addEventListener('mouseup', e => {
     } else toast(TR("Ora clicca sull'altra sponda (tasto destro per annullare)"));
     requestDraw();
   }
+  if (game.pairPending) { const r = placePartner(game.pairPending); game.pairPending = null; if (r && !r.ok && r.msg) toast(r.msg); updateHud(); requestDraw(); }
   panning = false; painting = false; lastTile = null;
   game.convertRoads = undefined; game.pickDeck = undefined;
   canvas.style.cursor = game.tool === 'hand' ? 'grab' : 'crosshair';
@@ -150,6 +168,7 @@ addEventListener('mousemove', e => {
   if (bridgeStart && game.hover) game.bridgePlan = planBridge(bridgeStart, game.hover, game.tool === 'hwBridge' ? 'highway' : 'road');
   if (game.tool === 'tunnel') game.bridgePlan = game.hover ? planTunnel(game.hover, rotationDir()) : null;
   if (bridgeStart) setPlanMsg(game.bridgePlan);
+  if (game.roadDrag) setPlanMsg(currentLinePlan());
   updateInfo();
   requestDraw();
 });
@@ -239,12 +258,14 @@ addEventListener('keydown', e => {
   if (!e.repeat && act === 'progress') { toggleProgress(); return; }
   if (!e.repeat && act === 'stats') { toggleStats(); return; }
   if (!e.repeat && act === 'underground') { toggleUnderground(); return; }
+  if (!e.repeat && act === 'traffic') { toggleTrafficView(); return; }
   if (!e.repeat && act === 'pause' && game.started) { e.preventDefault(); togglePause(); return; }   // pausa
   if (manualIsOpen() || progressIsOpen() || statsIsOpen()) return;   // con manuale o progressi aperti il resto è fermo
   if (panDir(k)) { keysHeld.add(k); e.preventDefault(); return; }
   if (e.repeat) return;
   if (selectGroupByKey(e.key)) { /* strumento scelto */ }
   else if (act === 'rotate') rotateTool();
+  else if (act === 'look') cycleLook();
 });
 addEventListener('keyup', e => keysHeld.delete(e.key.toLowerCase()));
 addEventListener('blur', () => keysHeld.clear()); // la finestra perde il fuoco: niente tasti "incollati"

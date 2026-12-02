@@ -15,7 +15,33 @@ const RB_NEXT = { '0,0': 2, '0,1': 1, '1,1': 0, '1,0': 3 };
 
 // Senso unico: non si può andare in direzione d se la freccia del tile punta al contrario
 // (si può entrare e uscire di lato, agli incroci)
-function onewayOk(t, d) { return !(t.path === 'oneway' && (t.dir ?? 1) === (d + 2) % 4); }
+function onewayOk(t, d) { return !(PATHS[t.path] && PATHS[t.path].oneway && (t.dir ?? 1) === (d + 2) % 4); }
+// Viale e autostrada a carreggiate (traffic.js): tra le due file non si passa (spartitraffico), tranne
+// dove una strada le attraversa; in autostrada si entra e si esce solo verso destra.
+function pairMoveOk(x, y, d, nx, ny) {
+  const t = game.map[y][x], n = game.map[ny][nx], pt = PATHS[t.path], pn = PATHS[n.path];
+  if (pt && pt.pair && pn && pn.pair && t.path === n.path && n.dir === (t.dir + 2) % 4 && d % 2 !== t.dir % 2) {
+    // tra le due file si passa SOLO dove una strada attraversa il viale (richiesta dell'utente: niente
+    // inversioni a metà strada o in fondo per arrivare alle case dall'altra parte)
+    if (pt.motor) return false;   // autostrada: niente inversioni né attraversamenti
+    const bx = x - DIRS[d].dx, by = y - DIRS[d].dy, fx = nx + DIRS[d].dx, fy = ny + DIRS[d].dy;
+    // c'è una strada che attraversa il viale; anche un altro viale di traverso: dove due viali si incrociano
+    // il quadrato in mezzo è come una strada normale e ci si può girare (richiesta dell'utente)
+    const side = (a, b) => { if (!inMap(a, b) || !roadAt(a, b)) return false; const q = game.map[b][a], Q = PATHS[q.path]; return !Q.pair || (!Q.motor && q.dir % 2 !== t.dir % 2); };
+    return side(bx, by) || side(fx, fy);
+  }
+  if (pt && pt.motor && pn && pn.motor && d !== t.dir) {
+    // da autostrada ad autostrada: avanti; si gira solo verso il senso del tile dopo, a destra o in fondo
+    // (così nelle curve della strada principale non si salta sull'altra carreggiata)
+    if (d !== n.dir) return false;
+    const ax = x + DIRS[t.dir].dx, ay = y + DIRS[t.dir].dy;
+    const ahead = inMap(ax, ay) && PATHS[game.map[ay][ax].path] && PATHS[game.map[ay][ax].path].motor && roadLinked(x, y, t.dir);
+    return d === (t.dir + 1) % 4 || !ahead;
+  }
+  if (pt && pt.motor && d % 2 !== t.dir % 2 && !(pn && pn.motor)) return d === (t.dir + 1) % 4;   // uscita a destra
+  if (pn && pn.motor && d % 2 !== n.dir % 2 && !(pt && pt.motor)) return d === (n.dir + 3) % 4;   // entrata da destra
+  return true;
+}
 
 // Vicini raggiungibili in auto dal tile (x, y) al livello L (0 = a terra, 1 = sul ponte).
 // Restituisce [nx, ny, livello]
@@ -39,6 +65,7 @@ function driveNeighbors(x, y, L) {
     if (!roadLinked(x, y, d) || !roadAt(nx, ny)) continue;
     if (sameRoundabout(x, y, nx, ny) && d !== RB_NEXT[(x - t.rb.ax) + ',' + (y - t.rb.ay)]) continue;
     if (!onewayOk(t, d) || !onewayOk(game.map[ny][nx], d)) continue;
+    if (!pairMoveOk(x, y, d, nx, ny)) continue;
     out.push([nx, ny, 0]);
   }
   return out;
@@ -108,7 +135,7 @@ function findRoute(starts, goals) {
       return path.reverse();
     }
     for (const [nx, ny, nl] of driveNeighbors(...nodeOf(k))) {
-      const nk = nodeKey(nx, ny, nl), nd = d + 1 / nodeSpeed(nx, ny, nl);
+      const nk = nodeKey(nx, ny, nl), nd = d + (nl ? 1 : 1 + TRAFFIC.cost * trafficAt(nk)) / nodeSpeed(nx, ny, nl);   // le strade intasate costano di più (traffic.js)
       if (!dist.has(nk) || nd < dist.get(nk) - 1e-9) { dist.set(nk, nd); prev.set(nk, k); push(nd, nk); }
     }
   }
@@ -127,6 +154,17 @@ function surfaceHeight(mx, my) {
 // Dai tile del percorso ai punti che l'auto segue: centro dei tile e bordi tra un tile
 // e l'altro, spostati sulla corsia di destra (al centro sui sensi unici).
 // Ogni punto è [mx, my, quota, velocità, livello]
+// punto di mezzo della svolta da dIn a dOut dentro un tile (u, v da 0 a 1): A = bordo d'entrata, B = bordo d'uscita
+// (spostati di lato della corsia), C = centro dell'arco (incrocio della retta d'entrata per B e di quella d'uscita per A)
+function turnMid(dIn, dOut, offIn, offOut) {
+  const right = d => [-DIRS[d].dy, DIRS[d].dx];
+  const from = (dIn + 2) % 4, ri = right(dIn), ro = right(dOut);
+  const A = [MID_UV[from][0] + ri[0] * offIn, MID_UV[from][1] + ri[1] * offIn];
+  const B = [MID_UV[dOut][0] + ro[0] * offOut, MID_UV[dOut][1] + ro[1] * offOut];
+  const C = DIRS[dIn].dx ? [A[0], B[1]] : [B[0], A[1]];   // retta per A parallela all'uscita x retta per B parallela all'entrata
+  const k = Math.SQRT1_2;
+  return [C[0] + ((A[0] - C[0]) + (B[0] - C[0])) * k, C[1] + ((A[1] - C[1]) + (B[1] - C[1])) * k];
+}
 function routePoints(tiles, fromOutside, toOutside) {
   const dirOf = (a, b) => DIRS.findIndex(D => D.dx === b[0] - a[0] && D.dy === b[1] - a[1]);
   const right = d => [-DIRS[d].dy, DIRS[d].dx];
@@ -134,8 +172,26 @@ function routePoints(tiles, fromOutside, toOutside) {
   const info = tiles.map(([x, y, L]) => {
     const t = game.map[y][x];
     if (L) { const b = game.bridges.get(t.bridge.id); return { L: 1, b, off: 0.18, speed: b.path ? PATHS[b.path].speed : BRIDGE.speed }; }
-    return { L: 0, off: t.path === 'oneway' ? 0 : 0.18, speed: (PATHS[t.path] && PATHS[t.path].speed) || 1 };
+    const P = PATHS[t.path];
+    return { L: 0, off: P && P.pair ? 0.2 : P && P.oneway ? 0 : 0.18, speed: (P && P.speed) || 1, pair: P && P.pair };
   });
+  // viale e autostrada a carreggiate: 2 corsie. Chi deve girare a sinistra va nella corsia interna
+  // (verso lo spartitraffico), chi gira a destra in quella esterna; gli altri restano nella loro
+  const keep = ((tiles[0][0] * 7 + tiles[0][1] * 13) & 1) ? 1 : -1;
+  for (let i = 0; i < n; i++) {
+    if (!info[i].pair) continue;
+    // chi attraversa il viale di traverso (incrocio con una strada) è su una strada a doppio senso: tiene la destra.
+    // Prima prendeva a caso anche la corsia di sinistra e si scontrava di muso con chi arrivava dall'altra parte
+    // (segnalazione dell'utente del 01/12)
+    const dHere = i > 0 ? dirOf(tiles[i - 1], tiles[i]) : n > 1 ? dirOf(tiles[0], tiles[1]) : -1, td = game.map[tiles[i][1]][tiles[i][0]].dir ?? 1;
+    if (dHere >= 0 && dHere % 2 !== td % 2) { info[i].off = 0.18; continue; }
+    let lane = keep;
+    for (let j = i; j < Math.min(n - 1, i + 8); j++) {
+      const a = j > 0 ? dirOf(tiles[j - 1], tiles[j]) : dirOf(tiles[j], tiles[j + 1]), b = dirOf(tiles[j], tiles[j + 1]);
+      if (a !== b) { lane = b === (a + 3) % 4 ? -1 : 1; break; }
+    }
+    info[i].off = 0.2 * lane;
+  }
   const H = (mx, my, a, b) => {   // quota: sul ponte segue l'impalcato, a terra la superficie
     const br = (a && a.L && a.b) || (b && b.L && b.b);
     return br ? deckHeight(br, mx, my) : surfaceHeight(mx, my);
@@ -152,6 +208,12 @@ function routePoints(tiles, fromOutside, toOutside) {
     const dOut = i < n - 1 ? dirOf(tiles[i], tiles[i + 1]) : dIn;
     const ri = right(dIn), ro = right(dOut);
     let mx = x + 0.5 + (ri[0] + ro[0]) / 2 * I.off, my = y + 0.5 + (ri[1] + ro[1]) / 2 * I.off;
+    if (dIn % 2 !== dOut % 2 && I.off > 0) {   // svolta: il punto di mezzo sta sull'arco vero (a destra curva stretta vicino
+      // all'angolo, a sinistra larga dal centro). Prima chi girava a destra e chi girava a sinistra dall'altra strada
+      // passavano per lo stesso punto e si scontravano di muso (segnalazione dell'utente del 01/12)
+      const m = turnMid(dIn, dOut, i > 0 ? (info[i - 1].off + I.off) / 2 : I.off, J ? (I.off + J.off) / 2 : I.off);
+      mx = x + m[0]; my = y + m[1];
+    }
     pts.push([mx, my, H(mx, my, I), I.speed, I.L]);
     if (i < n - 1) {
       const o = (I.off + J.off) / 2;
@@ -193,7 +255,7 @@ function redirectVehicle(v, goals, out) {
 // Case con posto libero, prima le più vicine al punto (x, y)
 function housesWithRoom(x, y) {
   return [...game.buildings.values()]
-    .filter(h => h.kind === 'house' && h.residents + h.incoming < houseCap(h))
+    .filter(h => isHome(h) && h.residents + h.incoming < houseCap(h))
     .sort((a, b) => Math.abs(a.ax - x) + Math.abs(a.ay - y) - Math.abs(b.ax - x) - Math.abs(b.ay - y));
 }
 
@@ -235,6 +297,17 @@ function leaveMap(v, starts) {
   return true;
 }
 
+// nessun veicolo a terra entro r dal punto p ([mx, my, ...]): si può far partire un veicolo da lì
+function spotFree(p, r) {
+  r = r || 0.5;
+  for (const o of vehicles) {
+    if (o.kind === 'ship' || !o.pts) continue;
+    const q = vehiclePos(o);
+    if (Math.hypot(q.mx - p[0], q.my - p[1]) < r && Math.abs(q.h - p[2]) < 0.7) return false;
+  }
+  return true;
+}
+
 function spawnVehicle(v) {
   v.seg = 0; v.s = 0;
   v.keys = new Set(v.tiles.map(([x, y, L]) => nodeKey(x, y, L)));
@@ -259,13 +332,17 @@ function checkHouseLinks() {
     }
   }
   for (const b of game.buildings.values())
-    if (b.kind === 'house') b.unreachable = !accessTiles(b).some(([x, y]) => seen.has(nodeKey(x, y, 0)));
+    if (isHome(b)) b.unreachable = !accessTiles(b).some(([x, y]) => seen.has(nodeKey(x, y, 0)));
 }
 // Ogni tanto un'auto parte da un'entrata della strada principale verso una casa con posti liberi
+const FAMILY_SIZES = [1, 2, 2, 3, 3, 3, 4, 4];
+const ARRIVE_MAX = 8;   // auto di nuovi abitanti in strada insieme (con 20 case nuove partiva una fila senza fine)
 function spawnResident() {
   if (vehicles.length >= MAX_CARS) return;
+  let arriving = 0; for (const v of vehicles) if (v.arrival) arriving++;
+  if (arriving >= ARRIVE_MAX) return;
   checkHouseLinks();
-  const houses = [...game.buildings.values()].filter(b => b.kind === 'house' && b.residents + b.incoming < houseCap(b) && !happyBlocksArrival(b));
+  const houses = [...game.buildings.values()].filter(b => isHome(b) && b.residents + b.incoming < houseCap(b) && !happyBlocksArrival(b));
   if (!houses.length) return;
   const entries = entryTiles();
   for (let tries = 0; tries < Math.min(5, houses.length); tries++) {
@@ -273,10 +350,13 @@ function spawnResident() {
     const route = findRoute(entries, accessTiles(b));
     if (!route) { b.unreachable = true; continue; }
     b.unreachable = false;
-    const n = Math.min(houseCap(b) - b.residents - b.incoming, 1 + Math.floor(Math.random() * 2));
+    const pts = routePoints(route, true);
+    if (!spotFree(pts[0])) return;   // c'è ancora l'auto di prima all'entrata: si aspetta (non una sopra l'altra)
+    // una famiglia per auto: da 1 a 4 persone, più spesso 2-3 (richiesta dell'utente: prima 1-2, troppe auto)
+    const n = Math.min(houseCap(b) - b.residents - b.incoming, FAMILY_SIZES[Math.floor(Math.random() * FAMILY_SIZES.length)]);
     b.incoming += n;
     spawnVehicle({
-      kind: 'car', target: b.id, people: n, tiles: route, pts: routePoints(route, true), ptOff: 1,
+      kind: 'car', arrival: true, target: b.id, people: n, tiles: route, pts, ptOff: 1,
       speed: CAR_SPEED, color: CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)],
       arrive() {
         const h = game.buildings.get(b.id);
@@ -308,13 +388,17 @@ function moveVehicle(v, dt) {
 // Distanza di sicurezza: un veicolo si ferma se ha un altro veicolo subito davanti nella
 // stessa corsia (stessa direzione). Se resta fermo troppo a lungo riparte comunque,
 // così una rotonda piena non si blocca per sempre.
+// chi ha già il permesso di attraversare un incrocio non si ferma per chi aspetta sulla linea dello stesso incrocio
+// (quello sta fuori e aspetta proprio lui): prima si aspettavano a vicenda, dopo 24 s entravano tutti e l'incrocio
+// si bloccava per sempre anche in una città piccola (segnalazione dell'utente del 01/12)
+function waitsForMe(v, o) { return !!v.jGrant && (o.jWait || 0) > 0 && !o.jGrant && o._ap && o._ap.J.id === v.jGrant; }
 function blockedAhead(v) {
   const a = v.pts[v.seg], b = v.pts[Math.min(v.seg + 1, v.pts.length - 1)];
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
   if (len < 1e-6) return false;
   const dx = (b[0] - a[0]) / len, dy = (b[1] - a[1]) / len;
   const p = vehiclePos(v), ship = v.kind === 'ship';
-  for (const o of vehicles) {
+  for (const o of nearVehicles(p.mx, p.my)) {   // solo quelli vicini (griglia in traffic.js)
     if (o === v || (o.kind === 'ship') !== ship) continue;   // navi e auto non si incontrano
     const q = vehiclePos(o);
     if (ship) {   // una nave aspetta solo quella davanti che va nella stessa direzione
@@ -326,11 +410,35 @@ function blockedAhead(v) {
       continue;
     }
     if (Math.abs(q.h - p.h) > 0.7) continue;   // uno sul ponte e uno sotto: non si danno fastidio
+    if (waitsForMe(v, o)) continue;
     const rx = q.mx - p.mx, ry = q.my - p.my;
     const ahead = rx * dx + ry * dy, side = Math.abs(-rx * dy + ry * dx);
     // distanza minima = mezza lunghezza di tutti e due + un po' di spazio (il furgone è più lungo)
     const gap = halfLen(v) + halfLen(o) + 0.1;
     if (ahead > 0 && ahead < gap && side < 0.14) return o;
+  }
+  // sta per girare (fine del tratto vicina): si guarda anche dove si va dopo la curva, così chi si immette
+  // in una corsia non finisce sopra un'auto che sta già lì (prima le auto si sovrapponevano un po')
+  const rem = len - v.s, c = v.pts[v.seg + 2];
+  if (!ship && c && rem < 0.4) {
+    const l2 = Math.hypot(c[0] - b[0], c[1] - b[1]);
+    if (l2 > 1e-6) {
+      const ex = (c[0] - b[0]) / l2, ey = (c[1] - b[1]) / l2;
+      if (Math.abs(ex * dx + ey * dy) < 0.7) {   // curva vera (non un tratto dritto)
+        const k = Math.min(l2, 0.3), px = b[0] + ex * k, py = b[1] + ey * k;
+        for (const o of nearVehicles(px, py)) {
+          if (o === v || o.kind === 'ship' || waitsForMe(v, o)) continue;
+          const q = vehiclePos(o);
+          if (Math.abs(q.h - p.h) > 0.7) continue;
+          if (Math.hypot(q.mx - px, q.my - py) < halfLen(o) + 0.12) return o;
+          // chi arriva nella corsia dove si entra ha la precedenza: si aspetta che passi
+          const oa = o.pts[o.seg], ob = o.pts[Math.min(o.seg + 1, o.pts.length - 1)], ol = Math.hypot(ob[0] - oa[0], ob[1] - oa[1]);
+          if (ol < 1e-6 || ((ob[0] - oa[0]) * ex + (ob[1] - oa[1]) * ey) / ol < 0.7) continue;
+          const rx = q.mx - b[0], ry = q.my - b[1], al = rx * ex + ry * ey, sd = Math.abs(-rx * ey + ry * ex);
+          if (sd < 0.14 && al < 0.3 && al > -(halfLen(v) + halfLen(o) + 0.35)) return o;
+        }
+      }
+    }
   }
   return null;
 }
@@ -340,24 +448,33 @@ function simUpdate(dt) {
   if (!game.started || menuIsOpen()) return;
   dt = Math.min(dt, 0.1);
   const done = [];
+  trafficPrepare(dt);   // griglia dei veicoli, incroci, semafori, viaggi quotidiani (traffic.js)
   for (const v of vehicles) {
-    if (v.crash > 0) { v.crash -= dt; v.waited = 0; continue; }   // incidente: fermo, gli altri aspettano dietro
+    if (v.crash > 0) { v.crash -= dt; v.waited = 0; v.blockBy = null; continue; }   // incidente: fermo, gli altri aspettano dietro
+    if (junctionHold(v, dt)) { v.waited = 0; v.blockBy = null; continue; }   // stop, precedenza o rosso al semaforo (traffic.js)
     // fermo troppo a lungo: riparte e per un po' non si ferma (prima ripartiva per un attimo e si
     // fermava di nuovo, e due veicoli uno contro l'altro sembravano bloccati per sempre)
     // Un veicolo non passa mai attraverso quello davanti: aspetta. Solo se si bloccano a vicenda
     // (incrocio, rotonda piena) dopo 3 s uno dei due passa per primo, e gli altri aspettano lui.
-    if (v.kind === 'bus' && busHold(v, dt)) { v.waited = 0; continue; }   // fermo alla fermata: sale e scende la gente (bus.js)
+    if (v.kind === 'bus' && busHold(v, dt)) { v.waited = 0; v.blockBy = null; continue; }   // fermo alla fermata: sale e scende la gente (bus.js)
     if (v.force > 0) v.force -= dt;
     else {
       const o = blockedAhead(v);
       if (o) {
         v.waited = (v.waited || 0) + dt;
-        const deadlock = v.waited >= 3 && (o.waited || 0) > 0.5 && !(o.force > 0);
+        v.blockBy = o;
+        // blocco vero solo se la catena di chi aspetta chi torna a v (si aspettano a vicenda). Prima bastava che
+        // quello davanti aspettasse: in una coda al semaforo dalla terza macchina in poi passavano sopra a
+        // quelle davanti (segnalazione dell'utente)
+        let deadlock = false;
+        if (v.waited >= 3 && !(o.force > 0)) for (let q = o, k = 0; q && k < 8; q = q.blockBy, k++) if (q === v) { deadlock = true; break; }
+        // ingorgo a griglia che non si scioglie (catena lunga o che passa da un incrocio): dopo 30 s uno passa
+        if (!deadlock && v.waited >= 30 && (o.waited || 0) >= 30 && !(o.force > 0)) deadlock = true;
         if (!deadlock) continue;
         v.force = 1.5;
       }
     }
-    v.waited = 0;
+    v.waited = 0; v.blockBy = null;
     if (moveVehicle(v, dt)) done.push(v);
   }
   if (done.length) {
@@ -404,7 +521,7 @@ function removeVehiclesFor(id, b) {
     // i furgoni partiti da un edificio demolito finiscono la consegna (poi escono dalla mappa)
   }
   // chi abitava nella casa demolita trasloca
-  if (b && b.kind === 'house' && b.residents > 0) {
+  if (b && isHome(b) && b.residents > 0) {
     const starts = accessTiles(b);
     if (starts.length) relocate(b.residents, starts, null);
   }
@@ -434,7 +551,8 @@ function accidentTick(dt) {
   game.accidentTimer = (game.accidentTimer ?? ACCIDENT.every) - dt;
   if (game.accidentTimer > 0) return;
   game.accidentTimer = ACCIDENT.every;
-  const road = vehicles.filter(v => (v.kind === 'car' || v.kind === 'van' || v.kind === 'bus') && !(v.crash > 0) && v.seg > 0 && !vehiclePos(v).layer);
+  // solo veicoli che si muovono: chi è fermo in coda o all'incrocio non fa incidenti (segnalazione dell'utente)
+  const road = vehicles.filter(v => (v.kind === 'car' || v.kind === 'van' || v.kind === 'bus') && !(v.crash > 0) && v.seg > 0 && !((v.waited || 0) > 0) && !((v.jWait || 0) > 0) && !vehiclePos(v).layer);
   if (!road.length || Math.random() > Math.min(ACCIDENT.maxChance, road.length * ACCIDENT.perVehicle)) return;
   causeAccident(road[Math.floor(Math.random() * road.length)]);
 }

@@ -32,6 +32,7 @@
   <span class="top-btns">
     <button id="manual-btn" data-i18n>Manuale (M)</button>
     <button id="under-btn" data-i18n>Sottosuolo (U)</button>
+    <button id="traffic-btn" data-i18n>Traffico (T)</button>
     <button id="stats-btn" data-i18n>Produzione (C)</button>
     <button id="progress-btn" data-i18n>Progressi (P)</button>
     <button id="menu-btn" data-i18n>Menu (Esc)</button>
@@ -46,10 +47,11 @@
 <div id="fieldbar" hidden><span id="fieldbar-text"></span> <button id="fieldbar-done" data-i18n>Fatto</button></div>
 <div id="toolname"></div>
 <button id="rotate-btn" hidden data-i18n>↻ Ruota (R)</button>
+<button id="look-btn" hidden data-i18n>🏠 Aspetto (V)</button>
 <div id="toolbar"></div>
 <div id="toast"></div>
 
-<div id="help" data-i18n-html>Sinistro: usa lo strumento<br>Mano: trascina la mappa, clic su edificio = info<br>Destro/centrale + trascina: muovi | Rotella: zoom<br>WASD/frecce: muovi | 1-9: strumenti | R: ruota<br>M: manuale | P: progressi | Esc: menu<br>Spazio: pausa | ▶ ▶▶ ▶▶▶ in alto: velocità</div>
+<div id="help" data-i18n-html>Sinistro: usa lo strumento<br>Mano: trascina la mappa, clic su edificio = info<br>Destro/centrale + trascina: muovi | Rotella: zoom<br>WASD/frecce: muovi | 0-9: strumenti | R: ruota | V: aspetto casa<br>M: manuale | P: progressi | Esc: menu<br>Spazio: pausa | ▶ ▶▶ ▶▶▶ in alto: velocità</div>
 
 <!-- Produzione della città (tasto C) -->
 <div id="stats" class="overlay" hidden>
@@ -110,6 +112,8 @@
     <div class="menu-page" data-page="load" hidden>
       <h2 data-i18n>Carica mappa</h2>
       <div id="save-list"></div>
+      <button id="m-import" data-i18n>Importa partita da file</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
       <button class="m-back" data-i18n>Indietro</button>
     </div>
 
@@ -160,6 +164,7 @@
 <script src="js/game.js"></script>
 <script src="js/bridges.js"></script>
 <script src="js/roadgen.js"></script>
+<script src="js/roadline.js"></script>
 <script src="js/camera.js"></script>
 <script src="js/sprite-data.js"></script>
 <script src="js/sprites.js"></script>
@@ -171,6 +176,7 @@
 <script src="js/water.js"></script>
 <script src="js/bus.js"></script>
 <script src="js/people.js"></script>
+<script src="js/traffic.js"></script>
 <script src="js/forest.js"></script>
 <script src="js/city.js"></script>
 <script src="js/ui.js"></script>
