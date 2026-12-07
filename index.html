@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=11">
+<link rel="stylesheet" href="site.css?v=13">
 </head>
 <body>
 
@@ -33,6 +33,7 @@
   </div>
 </header>
 
+<!-- Tutte le immagini sono prese dal gioco vero (render con Playwright: tools/render/) -->
 <section class="hero" id="top">
   <div class="hero-inner">
     <span class="badge" data-t="hero.badge">En desarrollo · nuevas funciones cada semana</span>
@@ -44,53 +45,72 @@
   </div>
 </section>
 
-<section class="section" id="features">
-  <h2 data-t="feat.title">Todo está conectado</h2>
-  <p class="sub" data-t="feat.sub">Nada aparece de la nada: cada producto viaja por tus carreteras, desde la materia prima hasta la tienda.</p>
-
-  <div class="chain" aria-label="Cadena de producción">
-    <div class="step"><b>🌾</b><span data-t="chain.1">Granja</span><small data-t="chain.1s">trigo</small></div>
-    <i>→</i>
-    <div class="step"><b>🏭</b><span data-t="chain.2">Fábrica</span><small data-t="chain.2s">harina</small></div>
-    <i>→</i>
-    <div class="step"><b>🥖</b><span data-t="chain.3">Panadería</span><small data-t="chain.3s">pan y tartas</small></div>
-    <i>→</i>
-    <div class="step"><b>🛒</b><span data-t="chain.4">Supermercado</span><small data-t="chain.4s">impuestos = dinero</small></div>
-  </div>
-
-</section>
-
-<section class="section" id="catalog">
-  <h2 data-t="cat.title">Todo lo que hay en Supplyville</h2>
-  <p class="sub" data-t="cat.sub">Vehículos, carreteras, cultivos, tiendas, agua, energía... y más de 50 productos que viajan por tu ciudad.</p>
-  <p class="hint" data-t="cat.hint">👆 Toca un elemento para ver para qué sirve</p>
-  <div class="catalog" id="catalog-list"></div>
-  <div class="products">
-    <h3 data-t="cat.prod">Productos</h3>
-    <div id="product-list"></div>
+<section class="band band-country" id="features">
+  <div class="wrap">
+    <h2 class="ptitle" data-t="feat.title">Todo está conectado</h2>
+    <p class="sub" data-t="feat.sub">Nada aparece de la nada: cada producto viaja por tus carreteras, desde la materia prima hasta la tienda.</p>
+    <div class="chain" aria-label="Cadena de producción">
+      <div class="step"><img src="img/v2/dio-farm.webp" alt=""><span data-t="chain.1">Granja</span><small data-t="chain.1s">trigo</small></div>
+      <i class="arrow" aria-hidden="true"></i>
+      <div class="step"><img src="img/v2/dio-factory.webp" alt=""><span data-t="chain.2">Fábrica</span><small data-t="chain.2s">harina</small></div>
+      <i class="arrow" aria-hidden="true"></i>
+      <div class="step"><img src="img/v2/dio-bakery.webp" alt=""><span data-t="chain.3">Panadería</span><small data-t="chain.3s">pan y tartas</small></div>
+      <i class="arrow" aria-hidden="true"></i>
+      <div class="step"><img src="img/v2/dio-supermarket.webp" alt=""><span data-t="chain.4">Supermercado</span><small data-t="chain.4s">impuestos = dinero</small></div>
+    </div>
   </div>
 </section>
 
-<section class="section dark" id="gallery">
-  <h2 data-t="gal.title">Imágenes del juego</h2>
-  <p class="sub" data-t="gal.sub">Todo dibujado en código, píxel a píxel, en estilo retro.</p>
-  <div class="gallery">
-    <figure><img src="img/city.jpg" alt="" loading="lazy"><figcaption data-t="gal.1">Barrios, tiendas y la avenida principal</figcaption></figure>
-    <figure><img src="img/industry.jpg" alt="" loading="lazy"><figcaption data-t="gal.2">Zona industrial y puerto</figcaption></figure>
-    <figure><img src="img/farm.jpg" alt="" loading="lazy"><figcaption data-t="gal.3">Granja, campos de trigo y almacén</figcaption></figure>
-    <figure><img src="img/port.jpg" alt="" loading="lazy"><figcaption data-t="gal.4">Un barco llega al puerto</figcaption></figure>
-    <figure class="wide"><img src="img/power.jpg" alt="" loading="lazy"><figcaption data-t="gal.5">Parque eólico, paneles solares y plataforma petrolífera</figcaption></figure>
+<section class="band band-nature" id="catalog">
+  <div class="wrap">
+    <div class="ttl-box">
+      <h2 class="ptitle dark-t" data-t="cat.title">Todo lo que hay en Supplyville</h2>
+      <p class="sub" data-t="cat.sub">Vehículos, carreteras, cultivos, tiendas, agua, energía... y más de 50 productos que viajan por tu ciudad.</p>
+      <p class="hint" data-t="cat.hint">👆 Toca un elemento para ver para qué sirve</p>
+    </div>
+    <div class="catalog" id="catalog-list"></div>
   </div>
 </section>
 
-<section class="section" id="download">
-  <h2 data-t="dl.title">Jugar</h2>
-  <div class="dl-box dl-web">
-    <div class="dl-icon">🌐</div>
-    <div>
-      <h3 data-t="dl.web.t">En el navegador</h3>
-      <p data-t="dl.web.p">Sin instalar nada y siempre la última versión. Funciona en el ordenador y en el móvil (mejor en horizontal). Las partidas se guardan en el navegador.</p>
-      <a class="btn btn-big" href="jugar/" data-t="dl.web.b">▶ Jugar ahora</a>
+<section class="band band-town" id="products">
+  <div class="wrap">
+    <div class="products">
+      <h3 data-t="cat.prod">Productos</h3>
+      <div id="product-list"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band band-gallery" id="gallery">
+  <div class="wrap">
+    <h2 class="ptitle" data-t="gal.title">Imágenes del juego</h2>
+    <p class="sub light" data-t="gal.sub">Todo dibujado en código, píxel a píxel, en estilo retro.</p>
+    <div class="carousel">
+      <button type="button" class="car-btn prev" aria-label="Anterior">‹</button>
+      <div class="car-view"><div class="car-track">
+        <figure><img src="img/v2/gal-city.jpg" alt="" loading="lazy"><figcaption data-t="gal.1">Barrios, tiendas y casas de todos los estilos</figcaption></figure>
+        <figure><img src="img/v2/gal-farm.jpg" alt="" loading="lazy"><figcaption data-t="gal.2">Granjas, campos de cultivo y furgonetas</figcaption></figure>
+        <figure><img src="img/v2/gal-industry.jpg" alt="" loading="lazy"><figcaption data-t="gal.3">Zona industrial y energía</figcaption></figure>
+        <figure><img src="img/v2/gal-center.jpg" alt="" loading="lazy"><figcaption data-t="gal.4">El centro con los edificios altos</figcaption></figure>
+        <figure><img src="img/v2/gal-sea.jpg" alt="" loading="lazy"><figcaption data-t="gal.5">La costa: barcos y plataformas petrolíferas</figcaption></figure>
+        <figure><img src="img/v2/gal-nature.jpg" alt="" loading="lazy"><figcaption data-t="gal.6">Islas, montañas y bosques distintos en cada partida</figcaption></figure>
+      </div></div>
+      <button type="button" class="car-btn next" aria-label="Siguiente">›</button>
+    </div>
+    <div class="car-dots" role="tablist"></div>
+  </div>
+</section>
+
+<section class="band band-play" id="download">
+  <div class="wrap">
+    <h2 class="ptitle" data-t="dl.title">Jugar</h2>
+    <div class="play-box">
+      <div class="laptop" aria-hidden="true"><div class="lap-screen"><img src="img/v2/play-screen.jpg" alt=""></div><div class="lap-base"></div></div>
+      <div class="play-text">
+        <h3 data-t="dl.web.t">En el navegador</h3>
+        <p data-t="dl.web.p">Sin instalar nada y siempre la última versión. Funciona en el ordenador y en el móvil (mejor en horizontal). Las partidas se guardan en el navegador.</p>
+        <a class="btn btn-big" href="jugar/" data-t="dl.web.b">▶ Jugar ahora</a>
+      </div>
     </div>
   </div>
 </section>
@@ -125,7 +145,7 @@
 </div>
 
 <script src="catalog.js?v=9"></script>
-<script src="site.js?v=11"></script>
+<script src="site.js?v=13"></script>
 <!-- Statistiche delle visite (GoatCounter: senza cookie) -->
 <script data-goatcounter="https://supplyville.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>

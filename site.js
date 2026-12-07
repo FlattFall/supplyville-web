@@ -23,8 +23,8 @@ const TEXT = {
     'f7.t': 'Strade come vuoi tu', 'f7.p': 'Autostrade, sensi unici, ponti, tunnel sotto le montagne, autobus... e ogni tanto un incidente.',
     'f8.t': 'Terreno generato', 'f8.p': 'Isole, montagne, boschi e coste diverse in ogni partita, da 128×128 a 1024×1024 caselle.',
     'gal.title': 'Immagini del gioco', 'gal.sub': 'Tutto disegnato nel codice, pixel per pixel, in stile retro.',
-    'gal.1': 'Quartieri, negozi e il viale principale', 'gal.2': 'Zona industriale e porto', 'gal.3': 'Fattoria, campi di grano e magazzino',
-    'gal.4': 'Una nave arriva al porto', 'gal.5': 'Parco eolico, pannelli solari e piattaforma petrolifera',
+    'gal.1': 'Quartieri, negozi e case di tutti gli stili', 'gal.2': 'Fattorie, campi coltivati e furgoni', 'gal.3': 'Zona industriale ed energia',
+    'gal.4': 'Il centro con i palazzi alti', 'gal.5': 'La costa: navi e piattaforme petrolifere', 'gal.6': 'Isole, montagne e boschi diversi in ogni partita',
     'dl.title': 'Gioca', 'dl.t': 'Supplyville per PC', 'dl.p': 'Stiamo preparando la versione da scaricare per installare Supplyville sul tuo computer e giocare anche senza internet. Molto presto sarà disponibile qui!', 'dl.b': '⏳ Prossimamente',
     'dl.web.t': 'Nel browser', 'dl.web.p': 'Senza installare niente e sempre l\'ultima versione. Funziona sul computer e sul telefono (meglio in orizzontale). Le partite si salvano nel browser.', 'dl.web.b': '▶ Gioca ora',
     'dl.win.t': 'Versione per PC', 'dl.win.p': 'Presto potrai scaricare Supplyville e installarlo sul tuo computer. Nel frattempo gioca gratis nel browser.', 'dl.win.b': '⏳ Prossimamente',
@@ -54,8 +54,8 @@ const TEXT = {
     'f7.t': 'Roads your way', 'f7.p': 'Highways, one-way streets, bridges, tunnels through mountains, buses... and the occasional crash.',
     'f8.t': 'Generated terrain', 'f8.p': 'Different islands, mountains, forests and coasts every game, from 128×128 to 1024×1024 tiles.',
     'gal.title': 'Screenshots', 'gal.sub': 'Everything drawn in code, pixel by pixel, in retro style.',
-    'gal.1': 'Neighbourhoods, shops and the main avenue', 'gal.2': 'Industrial zone and port', 'gal.3': 'Farm, wheat fields and warehouse',
-    'gal.4': 'A ship arrives at the port', 'gal.5': 'Wind farm, solar panels and oil platform',
+    'gal.1': 'Neighbourhoods, shops and houses of every style', 'gal.2': 'Farms, crop fields and vans', 'gal.3': 'Industrial zone and power',
+    'gal.4': 'Downtown with the tall buildings', 'gal.5': 'The coast: ships and oil platforms', 'gal.6': 'Different islands, mountains and forests every game',
     'dl.title': 'Play', 'dl.t': 'Supplyville for PC', 'dl.p': "We're preparing the downloadable version so you can install Supplyville on your computer and play offline. It will be available here very soon!", 'dl.b': '⏳ Coming soon',
     'dl.web.t': 'In your browser', 'dl.web.p': 'Nothing to install and always the latest version. Works on computers and phones (best in landscape). Games are saved in your browser.', 'dl.web.b': '▶ Play now',
     'dl.win.t': 'PC version', 'dl.win.p': 'Soon you will be able to download Supplyville and install it on your computer. In the meantime, play free in your browser.', 'dl.win.b': '⏳ Coming soon',
@@ -80,12 +80,30 @@ function chip(item, l) {
   const ic = item.icon ? '<img src="' + item.icon + '" alt="">' : '<span class="emo">' + (item.emoji || '') + '</span>';
   return '<li><button type="button" class="chip" data-i="' + i + '">' + ic + esc(item.name[l]) + '</button></li>';
 }
+// categorie del catalogo come schede con l'isoletta vera del gioco (img/v2/dio-*.webp); clic = finestra con gli elementi
+const CAT_PIC = ['vehicles', 'roads', 'crops', 'livestock', 'industry', 'shops', 'city', 'water', 'energy'];
+const CAT_ICON = ['img/icons/busDepot.png', null, null, 'img/icons/livestock.png', 'img/icons/factory.png', null, null, null, null];
+function catIcon(c, i) {
+  const ic = CAT_ICON[i] || (c.items.find(x => x.icon) || {}).icon;
+  return ic ? '<img src="' + ic + '" alt="">' : '<span class="emo">' + c.icon + '</span>';
+}
+const ITEM_WORD = { es: 'elementos', it: 'elementi', en: 'items' };
 function renderCatalog(l) {
   const list = document.getElementById('catalog-list'), prod = document.getElementById('product-list');
   if (!list || typeof CATALOG === 'undefined') return;
-  list.innerHTML = CATALOG.map(c => '<div class="cat"><h3><span>' + c.icon + '</span>' + esc(c.t[l]) + '</h3><ul>' +
-    c.items.map(i => chip(i, l)).join('') + '</ul></div>').join('');
+  list.innerHTML = CATALOG.map((c, i) => '<button type="button" class="cat" data-cat="' + i + '"><h3>' + catIcon(c, i) + esc(c.t[l]) + '</h3>' +
+    (CAT_PIC[i] ? '<img class="cimg" src="img/v2/dio-' + CAT_PIC[i] + '.webp" alt="" loading="lazy">' : '') +
+    '<span class="cnum">' + c.items.length + ' ' + ITEM_WORD[l] + '</span></button>').join('');
   prod.innerHTML = PRODUCTS.map(g => '<div class="prow"><b>' + esc(g.t[l]) + '</b><ul>' + g.items.map(i => chip(i, l)).join('') + '</ul></div>').join('');
+}
+function openCat(i) {
+  const l = CUR_LANG, c = CATALOG[i], box = document.getElementById('info');
+  const pic = CAT_PIC[i] ? '<img class="info-cat-pic" src="img/v2/dio-' + CAT_PIC[i] + '.webp" alt="">' : '';
+  box.querySelector('.info-body').innerHTML = pic + '<div class="info-head">' + catIcon(c, i) + '<h3>' + esc(c.t[l]) + '</h3></div>' +
+    '<p class="hint" style="margin:0 0 10px;text-align:left">' + esc(document.querySelector('[data-t="cat.hint"]').textContent) + '</p>' +
+    '<div class="info-chips"><ul>' + c.items.map(it => chip(it, l)).join('') + '</ul></div>';
+  box.hidden = false;
+  box.querySelector('.info-close').focus();
 }
 
 // finestra con le informazioni di un elemento
@@ -103,6 +121,8 @@ function closeInfo() { document.getElementById('info').hidden = true; }
 document.addEventListener('click', e => {
   const c = e.target.closest('.chip');
   if (c) { openInfo(ITEMS[+c.dataset.i]); return; }
+  const k = e.target.closest('.cat');
+  if (k) { openCat(+k.dataset.cat); return; }
   if (e.target.id === 'info' || e.target.closest('.info-close')) closeInfo();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInfo(); });
@@ -154,3 +174,27 @@ document.getElementById('ck-no').addEventListener('click', () => {
 });
 document.getElementById('cookie-open').addEventListener('click', () => showCookies(true));
 if (ckGet() === 'yes') loadGA(); else if (ckGet() !== 'no') showCookies(true);
+
+// ---------- galleria a carosello (3 immagini alla volta sul computer, 2 sul tablet, 1 sul telefono) ----------
+(function () {
+  const track = document.querySelector('.car-track'), dots = document.querySelector('.car-dots');
+  if (!track) return;
+  const n = track.children.length;
+  let pos = 0;
+  const per = () => innerWidth <= 760 ? 1 : innerWidth <= 900 ? 2 : 3;
+  const pages = () => Math.max(1, n - per() + 1);
+  function show() {
+    pos = Math.max(0, Math.min(pages() - 1, pos));
+    const f = track.children[0], step = f.getBoundingClientRect().width + 18;
+    track.style.transform = 'translateX(' + (-pos * step) + 'px)';
+    dots.innerHTML = Array.from({ length: pages() }, (_, i) => '<button type="button" aria-label="' + (i + 1) + '"' + (i === pos ? ' class="on"' : '') + '></button>').join('');
+  }
+  document.querySelector('.car-btn.prev').addEventListener('click', () => { pos = pos > 0 ? pos - 1 : pages() - 1; show(); });
+  document.querySelector('.car-btn.next').addEventListener('click', () => { pos = pos < pages() - 1 ? pos + 1 : 0; show(); });
+  dots.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pos = [...dots.children].indexOf(b); show(); } });
+  let sx = null;   // scorrimento con il dito
+  track.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  track.addEventListener('touchend', e => { if (sx == null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 40) { pos += d < 0 ? 1 : -1; if (pos < 0) pos = 0; show(); } });
+  addEventListener('resize', show);
+  show();
+})();
