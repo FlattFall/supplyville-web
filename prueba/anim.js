@@ -52,7 +52,7 @@
   mark('.what-feats li', 'rv-pop', 110);
   mark('.updates .pxt, .transport .pxt'); mark('.up-sub');
   mark('.tl li', '', 130);
-  mark('.tr-stage', '', 0); mark('.tr-cards li', 'rv-pop', 90);
+  mark('.tr-stage', '', 0);
   $$('.ptitle, .band .sub, .band .hint').forEach(el => el.classList.add('rv'));
   const markCats = () => mark('#catalog .cat', 'tilt', 80);
   markCats();
@@ -123,69 +123,77 @@
   onScroll();
 })();
 
-// ===== Medios de transporte: i veicoli del gioco si muovono sulla scena (posizioni in prueba/transport.json) =====
+// ===== Medios de transporte: i veicoli del gioco vanno e vengono sulla scena =====
+// Scena, veicoli, corsie e ancore vengono da tools/render/transport.js (prueba/transport.json). Le corsie sono al centro
+// del tile; le auto tengono la destra a 0,18 tile come nel gioco. Ordine dal fondo: ombre degli aerei, strada, fili del
+// tram, tram, fili della ferrovia, treni veloci, treni merci, navi, aerei: così pali e fili coprono solo chi sta dietro.
 (() => {
   const stage = document.querySelector('.tr-stage'); if (!stage) return;
   const world = stage.querySelector('.tr-world');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // corsia, scostamento di lato (in tile), verso, velocità (tile/s), ciclo (s), partenza nel ciclo (s)
-  // s = immagine, lane = corsia, off = di lato (tile), dir = verso, v = tile al secondo, gap = pausa tra un passaggio e l'altro (s), at = ritardo iniziale
+  // s = immagine; lane = corsia; off = di lato in tile (+ = verso il mare); dir = verso; v = tile al secondo; len = lunghezza (tile);
+  // ph = posizione di partenza nel giro (0-1); gap = tile vuoti in più nel giro; seq = si alternano sullo stesso binario
   const ACT = [
-    { s: 'car1', lane: 'road', off: .22, dir: 1, v: 2.6, gap: 3, at: 0, z: 3 }, { s: 'bus', lane: 'road', off: .22, dir: 1, v: 1.9, gap: 6, at: 3.5, z: 3 },
-    { s: 'car3', lane: 'road', off: .22, dir: 1, v: 2.4, gap: 4, at: 7, z: 3 }, { s: 'farm', lane: 'road', off: .22, dir: 1, v: 2, gap: 8, at: 11, z: 3 },
-    { s: 'car2', lane: 'road', off: -.22, dir: -1, v: 2.8, gap: 2, at: 1, z: 2 }, { s: 'van', lane: 'road', off: -.22, dir: -1, v: 2.1, gap: 5, at: 5, z: 2 },
-    { s: 'car4', lane: 'road', off: -.22, dir: -1, v: 2.5, gap: 3, at: 9, z: 2 },
-    { s: 'train', lane: 'rail', off: 0, dir: -1, v: 6, gap: 0, at: 0, z: 4, len: 9, pair: 'rail', slot: 0 }, { s: 'freight', lane: 'rail', off: 0, dir: 1, v: 3, gap: 0, at: 0, z: 4, len: 9, pair: 'rail', slot: 1 },
-    { s: 'tram', lane: 'tram', off: 0, dir: 1, v: 1.6, gap: 4, at: 2, z: 5, len: 2 },
-    { s: 'ship', lane: 'sea', off: -1.3, dir: -1, v: 0.9, gap: 2, at: 0, z: 6, bob: 1, len: 3 }, { s: 'tanker', lane: 'sea', off: 0.2, dir: 1, v: 0.75, gap: 6, at: 8, z: 6, bob: 1, len: 3 },
-    { s: 'plane', lane: 'road', off: -2, dir: -1, v: 7, gap: 7, at: 2, z: 9, lift: 330, shadow: 1, len: 4 },
-    { s: 'plane2', lane: 'road', cross: 1, v: 5, gap: 9, at: 8, z: 9, lift: 340, shadow: 1, len: 4 },
+    { s: 'planeSh', lane: 'air1', dir: -1, v: 4.6, len: 3, z: 1, ph: .15, gap: 26, my: 60 }, { s: 'cargoSh', lane: 'air2', dir: 1, v: 3.6, len: 3, z: 1, ph: .6, gap: 30, my: 60 },
+    { s: 'car2', lane: 'road', off: -.18, dir: -1, v: 1.9, len: 1, z: 2, ph: 0 }, { s: 'van', lane: 'road', off: -.18, dir: -1, v: 1.9, len: 1, z: 2, ph: .21 },
+    { s: 'car4', lane: 'road', off: -.18, dir: -1, v: 1.9, len: 1, z: 2, ph: .4 }, { s: 'bus2', lane: 'road', off: -.18, dir: -1, v: 1.9, len: 1, z: 2, ph: .62 },
+    { s: 'car6', lane: 'road', off: -.18, dir: -1, v: 1.9, len: 1, z: 2, ph: .83 },
+    { s: 'car1', lane: 'road', off: .18, dir: 1, v: 1.7, len: 1, z: 3, ph: .05 }, { s: 'bus', lane: 'road', off: .18, dir: 1, v: 1.7, len: 1, z: 3, ph: .26 },
+    { s: 'car3', lane: 'road', off: .18, dir: 1, v: 1.7, len: 1, z: 3, ph: .47 }, { s: 'farm', lane: 'road', off: .18, dir: 1, v: 1.7, len: 1, z: 3, ph: .66 },
+    { s: 'car5', lane: 'road', off: .18, dir: 1, v: 1.7, len: 1, z: 3, ph: .86 },
+    { ov: 'tramwire', z: 4 },
+    { s: 'tram1', lane: 'tram', dir: 1, v: 1.5, len: 1.5, z: 5, seq: 'tram', pause: 1.5 }, { s: 'tram2', lane: 'tram', dir: -1, v: 1.5, len: 1.5, z: 5, seq: 'tram', pause: 1.5 },
+    { ov: 'railwire', z: 6 },
+    { s: 'hs1', lane: 'railEl', dir: -1, v: 5, len: 5.5, z: 7, seq: 'el', pause: 3 }, { s: 'hs2', lane: 'railEl', dir: 1, v: 5, len: 5.5, z: 7, seq: 'el', pause: 4 },
+    { s: 'steam', lane: 'rail', dir: 1, v: 1.6, len: 5.5, z: 8, seq: 'rail', pause: 2 }, { s: 'diesel', lane: 'rail', dir: -1, v: 2.6, len: 6.5, z: 8, seq: 'rail', pause: 3 },
+    { s: 'ship', lane: 'sea1', dir: -1, v: .55, len: 2, z: 9, ph: .35, gap: 3, bob: 1 }, { s: 'tanker', lane: 'sea2', dir: 1, v: .45, len: 2, z: 9, ph: .55, gap: 4, bob: 2 },
+    { s: 'plane', lane: 'air1', dir: -1, v: 4.6, len: 3, z: 12, ph: .15, gap: 26, my: 60, fly: 1 }, { s: 'cargo', lane: 'air2', dir: 1, v: 3.6, len: 3, z: 12, ph: .6, gap: 30, my: 60, fly: 1 },
   ];
-  fetch('prueba/transport.json').then(r => r.json()).then(M => {
-    const L = M.lanes, py = [(L.rail.a[0] - L.road.a[0]) / 2, (L.rail.a[1] - L.road.a[1]) / 2];   // un tile verso il mare
+  let started = false;
+  const start = () => { if (started) return; started = true; fetch('prueba/transport.json').then(r => r.json()).then(M => {
+    const ovs = [];
     for (const a of ACT) {
-      const sp = M.sprites[a.s]; a.sp = sp;
-      const mk = cls => { const im = new Image(); im.src = `img/v3/tr-${a.s}.png`; im.alt = ''; if (cls) im.className = cls; im.style.zIndex = cls ? 1 : a.z; im.style.width = sp.w + 'px'; im.style.height = sp.h + 'px'; world.appendChild(im); return im; };
-      if (a.shadow) a.sh = mk('shadow');
-      a.el = mk();
+      const im = new Image(); im.alt = ''; im.style.zIndex = a.z;
+      if (a.ov) { im.src = `img/v3/tr-${a.ov}.webp`; im.style.width = M.W + 'px'; im.style.height = M.H + 'px'; ovs.push(im); }
+      else { a.sp = M.sprites[a.s]; a.L = M.lanes[a.lane]; im.src = `img/v3/tr-${a.s}.webp`; im.style.width = a.sp.w + 'px'; im.style.height = a.sp.h + 'px'; im.style.opacity = 0; a.el = im; }
+      world.appendChild(im);
     }
+    const mov = ACT.filter(a => a.el), seqs = {};
+    mov.forEach(a => { if (a.seq) (seqs[a.seq] = seqs[a.seq] || []).push(a); });
+    const at = (a, u) => [a.L.a[0] + a.L.d[0] * u + M.side[0] * (a.off || 0), a.L.a[1] + a.L.d[1] * u + M.side[1] * (a.off || 0)];
     let k = 1, ox = 0, oy = 0;
-    const fit = () => { const r = stage.getBoundingClientRect(); k = Math.max(r.width / M.W, r.height / M.H); ox = (r.width - M.W * k) / 2; oy = (r.height - M.H * k) / 2; };
-    fit(); addEventListener('resize', fit);
-    let on = false, t0 = performance.now();
-    new IntersectionObserver(es => { on = es[0].isIntersecting; if (on) requestAnimationFrame(tick); }).observe(stage);
-    const place = (el, x, y, sp) => { el.style.transform = `translate(${ox + (x - sp.ax) * k}px, ${oy + (y - sp.ay) * k}px) scale(${k})`; };
+    // tratto della corsia che si vede (in tile), più la lunghezza del veicolo da una parte e dall'altra
+    const fit = () => {
+      // grandezza vera del riquadro (clientWidth): getBoundingClientRect cambia mentre la sezione compare (è rimpicciolita) e tutto finiva spostato
+      const r = { width: stage.clientWidth, height: stage.clientHeight }; k = Math.max(r.width / M.W, r.height / M.H); ox = (r.width - M.W * k) / 2; oy = (r.height - M.H * k) / 2;
+      const lo = [-ox / k, -oy / k], hi = [(r.width - ox) / k, (r.height - oy) / k];
+      for (const a of mov) {
+        const p0 = at(a, 0); let u0 = -1e9, u1 = 1e9;
+        for (const i of [0, 1]) { const d = a.L.d[i], m = i ? (a.my || 0) + 40 : 40; if (!d) continue;
+          const q = [(lo[i] - m - p0[i]) / d, (hi[i] + m - p0[i]) / d].sort((x, y) => x - y); u0 = Math.max(u0, q[0]); u1 = Math.min(u1, q[1]); }
+        a.u0 = u0 - a.len; a.u1 = u1 + a.len; a.span = Math.max(1, a.u1 - a.u0);
+      }
+      ovs.forEach(o => { o.style.transform = `translate(${ox}px, ${oy}px) scale(${k})`; });
+    };
+    fit(); addEventListener('resize', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
+    const put = (a, u, dy) => { const p = at(a, u); a.el.style.transform = `translate(${ox + (p[0] - a.sp.ax) * k}px, ${oy + (p[1] - a.sp.ay + (dy || 0)) * k}px) scale(${k})`; a.el.style.opacity = 1; };
+    let on = false; const t0 = performance.now();
+    new IntersectionObserver(es => { const was = on; on = es[0].isIntersecting; if (on && !was) requestAnimationFrame(tick); }, { rootMargin: '100px' }).observe(stage);
     function tick(now) {
       if (!on) return;
-      const T = calm ? 8 : (now - t0) / 1000;
-      const rail = ACT.filter(a => a.pair === 'rail');
-      for (const a of ACT) {
-        const ln = L[a.lane];
-        // tratto visibile della corsia (in tile): da un bordo all'altro della scena, più la lunghezza del veicolo
-        const u0 = (-ln.a[0]) / ln.d[0] - (a.len || 1.5) - 1, u1 = (M.W - ln.a[0]) / ln.d[0] + (a.len || 1.5) + 1;
-        const crossLen = 14;
-        const dur = (a.cross ? crossLen * 2 : (u1 - u0)) / a.v;
-        let tt;
-        if (a.pair) {   // i due treni si alternano sullo stesso binario
-          const ds = rail.map(r => { const l = L[r.lane], a0 = -l.a[0] / l.d[0] - r.len - 1, a1 = (M.W - l.a[0]) / l.d[0] + r.len + 1; return (a1 - a0) / r.v + 2; });
-          const cyc = ds[0] + ds[1]; let q = ((T - 1) % cyc + cyc) % cyc;
-          tt = a.slot === 0 ? q : q - ds[0];
-        } else { const cyc = dur + a.gap; tt = ((T - a.at) % cyc + cyc) % cyc; }
-        const vis = tt >= 0 && tt < dur; a.el.style.opacity = vis ? 1 : 0; if (a.sh) a.sh.style.opacity = vis ? '' : 0;
-        if (!vis) continue;
-        let x, y;
-        if (a.cross) {   // aereo cargo: attraversa le corsie verso il mare
-          const um = (u0 + u1) / 2 + 4, w = -crossLen + tt * a.v;
-          x = ln.a[0] + ln.d[0] * um + py[0] * w; y = ln.a[1] + ln.d[1] * um + py[1] * w;
-        } else {
-          const u = a.dir > 0 ? u0 + tt * a.v : u1 - tt * a.v;
-          x = ln.a[0] + ln.d[0] * u + py[0] * (a.off || 0); y = ln.a[1] + ln.d[1] * u + py[1] * (a.off || 0);
-        }
-        if (a.bob) y += Math.sin(T * 1.6 + a.at) * 1.5;
-        if (a.sh) place(a.sh, x + 30, y + 40, a.sp);
-        place(a.el, x, y - (a.lift || 0) + (a.lift ? Math.sin(T * .8) * 6 : 0), a.sp);
+      const T = calm ? 9 : 4 + (now - t0) / 1000;
+      for (const a of mov) {
+        if (a.seq) continue;
+        const span = a.span + (a.gap || 0), s = ((a.v * T + a.ph * span) % span + span) % span;
+        if (s > a.span) { a.el.style.opacity = 0; continue; }
+        put(a, a.dir > 0 ? a.u0 + s : a.u1 - s, a.bob ? Math.sin(T * 1.5 + a.bob) * 1.2 : a.fly ? Math.sin(T * .8 + a.z) * 3 : 0);
+      }
+      for (const g of Object.values(seqs)) {   // un solo binario: passa uno, poi l'altro nel verso opposto
+        const durs = g.map(a => a.span / a.v + a.pause), cyc = durs.reduce((x, y) => x + y, 0); let q = (T % cyc + cyc) % cyc;
+        g.forEach((a, i) => { const s = q * a.v; if (q >= 0 && s <= a.span) put(a, a.dir > 0 ? a.u0 + s : a.u1 - s); else a.el.style.opacity = 0; q -= durs[i]; });
       }
       if (!calm) requestAnimationFrame(tick);
     }
-  });
+  }); };
+  new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); start(); } }, { rootMargin: '1200px' }).observe(stage);
 })();

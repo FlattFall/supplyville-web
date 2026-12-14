@@ -85,7 +85,9 @@ html { scroll-behavior: smooth; }
 .cat:hover .cimg img { transform: translateY(-8px) scale(1.06); }
 
 /* fondo della città in parallasse, nuvole che passano */
-.skyfall { overflow: clip; background-image: linear-gradient(180deg, #4aa6ea 0px, #86cbf5 200px, #b8e3fa 380px) !important; }
+/* un solo strato (le nuvole sono immagini che si muovono): grandezza e posizione rimesse a posto, sul telefono
+   site.css le dava per 4 strati e il cielo restava un rettangolo in alto a sinistra */
+.skyfall { overflow: clip; background: linear-gradient(180deg, #4aa6ea 0px, #86cbf5 200px, #b8e3fa 380px) 0 0 / 100% 100% no-repeat !important; }
 .skyfall::before { transform: translate3d(0, var(--par, 0px), 0); will-change: transform; background-image: url(../img/v3/city-tall.webp) !important; }
 .cloud { position: absolute; z-index: -1; pointer-events: none; image-rendering: pixelated; animation: drift linear infinite; }
 @keyframes drift { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
@@ -146,12 +148,12 @@ html { scroll-behavior: smooth; }
 /* ===== Medios de transporte: la scena del gioco con i veicoli che si muovono ===== */
 .transport { background: var(--navy); color: #e8ecf5; border-bottom: 4px solid var(--ink); padding: 40px 24px 50px; text-align: center; }
 .transport h2 { color: var(--yellow); font-size: clamp(26px, 3vw, 38px); margin: 0 0 6px; text-shadow: 3px 3px 0 var(--ink); }
-.tr-stage { position: relative; max-width: 1240px; margin: 22px auto 0; aspect-ratio: 16 / 8; border: 4px solid var(--ink); border-radius: 16px; overflow: hidden;
+.tr-stage { position: relative; isolation: isolate; max-width: 1320px; margin: 22px auto 0; aspect-ratio: 1400 / 790; border: 4px solid var(--ink); border-radius: 16px; overflow: hidden;
   box-shadow: 6px 6px 0 #000, 0 30px 60px rgba(0,0,0,.35); background: #3a7fd0 url(../img/v3/tr-scene.jpg) center / cover; }
 .tr-stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 60px rgba(10,20,40,.25); }
 .tr-world { position: absolute; inset: 0; }
-.tr-world img { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; }
-.tr-world img.shadow { filter: brightness(0) blur(3px); opacity: .22; }
+.tr-world img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+
 .tr-cards { list-style: none; margin: 26px auto 0; padding: 0; max-width: 1240px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; text-align: left; }
 .tr-cards li { background: var(--paper); color: var(--text); border: 3px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 #000; padding: 12px 12px 14px; display: flex; flex-direction: column; }
 .tr-cards img { height: 74px; width: 100%; object-fit: contain; margin-bottom: 8px; transition: transform .6s var(--ease); filter: drop-shadow(0 4px 0 rgba(0,0,0,.12)); }
