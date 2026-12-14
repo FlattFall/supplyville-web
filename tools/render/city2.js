@@ -19,6 +19,8 @@ window.BUILD_DENSE = function (opts) {
   const isRoad = (x, y) => ok(x, y) && (((x - C) % 6 + 6) % 6 === 0 || ((y - C) % 6 + 6) % 6 === 0);
   for (let y = C - R; y <= C + R; y++) for (let x = C - R; x <= C + R; x++) if (isRoad(x, y)) { const t = game.map[y][x]; t.type = T.GRASS; t.elev = 2; useTool('road', x, y); }
   const blocks = [];
+  window.CIVIC = ['townHall', 'police', 'fireStation', 'hospital', 'school', 'supermarket', 'pitch', 'clinic', 'highSchool', 'bigPark', 'university', 'fireSmall', 'clothingStore', 'parkingTower', 'policeSmall', 'cemetery', 'furnitureStore', 'bakery', 'condoLux', 'gasStation', 'recycling', 'park', 'condoPop'];
+  window.CIVIC_I = 0;
   const R6 = Math.floor(R / 6) * 6; for (let by = C - R6; by < C + R; by += 6) for (let bx = C - R6; bx < C + R; bx += 6) {
     const x0 = bx + 1, y0 = by + 1;
     if (!ok(x0, y0) || !ok(x0 + 4, y0 + 4)) continue;
@@ -38,15 +40,21 @@ window.BUILD_DENSE = function (opts) {
     const s = (x0 + 2 - C) - (y0 + 2 - C), d = (x0 + 2 - C) + (y0 + 2 - C), h = rnd(x0, y0, 7);
     clear(x0, y0, 5, 5);
     if (opts.tall) {
-      const v = rnd(x0, y0, 31);
-      if (v < 0.08) { SC.place('pitch', x0 + 1, y0 + 1, false); fillEdge(x0, y0, HOMES); continue; }
-      if (v < 0.16) { SC.place('supermarket', x0 + 1, y0 + 3) || 0; SC.place('supermarket', x0 + 3, y0) || 0; fillEdge(x0, y0, [['shopHouse', 5], ['houseTown', 4]]); fillIn(x0, y0, [['houseTown']]); continue; }
-      if (v < 0.22) { const f = SC.place('farm', x0 + 1, y0 + 1, false); if (f) { enterFieldMode(f); for (let y = y0; y < y0 + 5; y++) for (let x = x0; x < x0 + 5; x++) if (free(x, y)) useTool('field', x, y); exitFieldMode(); f.crop = ['wheat', 'corn', 'cabbage', 'tomato'][Math.floor(h * 4)]; f.growth = 0.92; } continue; }
-      if (v < 0.26) { SC.place('livestock', x0 + 1, y0 + 1, false); fillEdge(x0, y0, [['house', 5]]); continue; }
-      if (v < 0.30) { SC.place('park', x0 + 1, y0 + 1, false); fillEdge(x0, y0, HOMES); continue; }
-      if (v < 0.34) { SC.place(['school', 'clinic', 'fireSmall', 'police'][Math.floor(h * 4)], x0 + 1, y0 + 1) || 0; fillEdge(x0, y0, HOMES); fillIn(x0, y0, [['houseTown']]); continue; }
-      if (v < 0.38) { SC.place(['factory', 'bakery', 'dairy', 'clothingStore', 'furnitureStore'][Math.floor(h * 5)], x0 + 1, y0 + 1) || 0; fillEdge(x0, y0, HOMES); continue; }
-      if (v < 0.44) { SC.place(h < 0.5 ? 'condoPop' : 'condoLux', x0 + 1, y0 + 1, false); fillEdge(x0, y0, [['shopHouse', 5], ['houseTown', 4]]); continue; }
+      // 14/12 (richiesta dell'utente): tutti gli edifici dei servizi sparsi in città, le fattorie SOLO ai lati (campagna), mai tra le case
+      if (Math.abs(s) >= 22) {
+        if (h < 0.6) { const f = SC.place('farm', x0 + 1, y0 + 1, false); if (f) { enterFieldMode(f); for (let y = y0; y < y0 + 5; y++) for (let x = x0; x < x0 + 5; x++) if (free(x, y)) useTool('field', x, y); exitFieldMode(); f.crop = ['wheat', 'corn', 'cabbage', 'tomato', 'cotton'][Math.floor(rnd(x0, y0, 41) * 5)]; f.growth = 0.92; } }
+        else if (h < 0.8) SC.place('livestock', x0 + 1, y0 + 1, false);
+        else { SC.place('windPlant', x0, y0, false); SC.place('windPlant', x0 + 3, y0 + 3, false); }
+        continue;
+      }
+      const bi = blocks.indexOf(blocks.find(b => b[0] === x0 && b[1] === y0));
+      if ((((Math.round((x0 - C) / 6) + Math.round((y0 - C) / 6)) % 2) + 2) % 2 === 0) {
+        const kind = CIVIC[CIVIC_I++ % CIVIC.length];
+        if (!SC.place(kind, x0 + 1, y0 + 1, false)) SC.place(kind, x0, y0, false);
+        // intorno all'edificio pubblico: giardini e alberi (non case), così si vede bene
+        for (let y = y0; y < y0 + 5; y++) for (let x = x0; x < x0 + 5; x++) if (free(x, y)) { if (rnd(x, y, 51) < 0.55) SC.place('garden', x, y, false); else { const t = game.map[y][x]; t.type = T.FOREST; } }
+        continue;
+      }
       fillEdge(x0, y0, HOMES); fillIn(x0, y0, [['houseTown'], ['house'], ['houseTown']]); continue;
     }
     if (s < -20) {                  // campagna a sinistra: fattorie e campi

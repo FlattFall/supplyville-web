@@ -386,7 +386,7 @@ img { max-width: 100%; display: block; }
   background-image: url(../img/v3/cloud1.png), url(../img/v3/cloud3.png), url(../img/v3/cloud2.png), linear-gradient(180deg, #4aa6ea 0px, #86cbf5 200px, #b8e3fa 380px);
   background-position: 3% 34px, 96% 60px, 24% 150px, center; background-size: auto, auto, auto, 100% 100%; background-repeat: no-repeat; }
 /* la città alta riempie tutto da 300px in giù (cover, ancorata in alto: si vede la fila di alberi contro il cielo) */
-.skyfall::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 300px; bottom: 0; background: url(../img/v3/bg-tall.webp) center top / cover no-repeat; }
+.skyfall::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 300px; bottom: 0; background: url(../img/v3/city-tall.webp) center top / cover no-repeat; }
 @media (max-width: 760px) {
   .skyfall { background-size: 34%, 30%, 0, 100% 100%; background-position: -4% 6px, 104% 10px, 0 0, center; }
   .skyfall::before { top: 250px; background-size: auto 100%; }
@@ -408,3 +408,6 @@ img { max-width: 100%; display: block; }
 .skyfall #gallery .ptitle { margin-bottom: 8px; }
 .skyfall #gallery .sub { font-size: 15px; padding: 5px 16px; }
 .skyfall #gallery .car-dots { background: rgba(20,24,36,.7); display: table; margin: 14px auto 0; padding: 6px 12px; border-radius: 20px; }
+
+/* logo: SUPPLY|VILLE una parola sola, la Y un po' più vicina alla L (richiesta dell'utente 14/12) */
+.logo .ky { display: inline-block; margin-left: -0.07em; margin-right: 0.09em; }

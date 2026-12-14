@@ -28,7 +28,8 @@ const want = n => !ONLY || ONLY.includes(n);
     await p.evaluate(() => { for (const id of ['topbar', 'toolbar']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; } window.__noIcons = true; });
     const f = [];
     for (const key of ['#ff00ff', '#00ff00']) {
-      await p.evaluate(([key, cut, tall]) => { MATTE(key); FREEZE(3.3); BUILD_DENSE({ cut, tall }); DENSE_TRAFFIC(tall ? 260 : 60); SC.finish(); }, [key, cut, tall]);
+      await p.evaluate(([key, cut, tall]) => { MATTE(key); FREEZE(3.3); BUILD_DENSE({ cut, tall }); DENSE_TRAFFIC(tall ? 260 : 60); SC.finish();
+        for (const el of document.querySelectorAll('body > div, body > section, body > aside')) { if (el.id !== 'game' && !el.querySelector('canvas') && getComputedStyle(el).position !== 'static') el.style.display = 'none'; } }, [key, cut, tall]);
       await look(w, h, cx, cy, zi, 0);
       const fn = OUT + name + (f.length ? '_b' : '_a') + '.png'; await p.screenshot({ path: fn }); f.push(fn);
     }

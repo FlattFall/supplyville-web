@@ -20,11 +20,11 @@ html { scroll-behavior: smooth; }
 
 /* copertina: lo sfondo entra con uno zoom lento e poi va in parallasse */
 .hero2 { background: none !important; overflow: hidden; isolation: isolate; }
-.hero2::before { content: ''; position: absolute; inset: -8% 0; z-index: -2;
+.hero2::before { content: ''; position: absolute; inset: -8% 0; z-index: -2; transform-origin: 58% 52%;
   background: url(../img/v3/hero.jpg) 55% 40% / cover; transform: translate3d(0, var(--hy, 0px), 0) scale(var(--hs, 1)); will-change: transform; }
-.hero2::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+.hero2::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: var(--dark, 1);
   background: linear-gradient(90deg, rgba(20,24,36,.78) 0%, rgba(20,24,36,.5) 30%, rgba(20,24,36,.06) 55%, rgba(20,24,36,0) 70%); }
-.hero2.boot::before { animation: heroZoom 2.6s var(--ease) both; }
+.hero2.boot::before { animation: heroZoom 2.6s var(--ease) backwards; }
 @keyframes heroZoom { from { transform: scale(1.18); filter: blur(6px) brightness(.7); } to { transform: scale(1); filter: none; } }
 .hero2-in { will-change: transform, opacity; }
 .logo .ch { display: inline-block; opacity: 0; transform: translateY(60%) rotateX(-70deg) scale(.9); transform-origin: 50% 100%; filter: blur(6px);
@@ -86,7 +86,7 @@ html { scroll-behavior: smooth; }
 
 /* fondo della città in parallasse, nuvole che passano */
 .skyfall { overflow: clip; background-image: linear-gradient(180deg, #4aa6ea 0px, #86cbf5 200px, #b8e3fa 380px) !important; }
-.skyfall::before { transform: translate3d(0, var(--par, 0px), 0); will-change: transform; background-image: url(../img/v3/bg-tall.webp) !important; }
+.skyfall::before { transform: translate3d(0, var(--par, 0px), 0); will-change: transform; background-image: url(../img/v3/city-tall.webp) !important; }
 .cloud { position: absolute; z-index: -1; pointer-events: none; image-rendering: pixelated; animation: drift linear infinite; }
 @keyframes drift { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
 
@@ -125,4 +125,20 @@ html { scroll-behavior: smooth; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .rv, .logo .ch, .hero2 .h2-tag, .hero2 .h2-lead, .hero2 .h2-cta { opacity: 1 !important; transform: none !important; filter: none !important; }
   .lap-svg .lap-lid { transform: none; } .lap-svg .lap-on { opacity: 1; }
+}
+
+/* logo: SUPPLY|VILLE una parola sola, la Y un po' più vicina alla L e un filo di aria prima della V */
+.logo .ky { margin-left: -0.07em; margin-right: 0.09em; }
+
+/* tuffo nella città (copertina → sezione dopo): la copertina resta ferma 2,2 schermi mentre si scorre */
+.hero-pin { position: relative; height: 230vh; height: 230svh; }
+.hero-pin .hero2 { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 0; border-bottom: 0; }
+.dive { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.dive img { position: absolute; width: 22vw; min-width: 160px; opacity: 0; image-rendering: pixelated; transform: translate(-50%, -50%) scale(.4); will-change: transform, opacity; }
+.dive-t { position: absolute; left: 50%; top: 50%; margin: 0; width: 92vw; text-align: center; opacity: 0; transform: translate(-50%, -50%);
+  font-family: 'Press Start 2P', monospace; font-size: clamp(20px, 4.2vw, 58px); line-height: 1.3; color: #fff;
+  text-shadow: 3px 3px 0 var(--ink), 0 0 30px rgba(0,0,0,.45); will-change: transform, opacity, filter; }
+.dive-mist { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at 50% 55%, #fff 0%, var(--paper) 70%); }
+@media (prefers-reduced-motion: reduce) {
+  .hero-pin { height: auto; } .hero-pin .hero2 { position: relative; height: auto; min-height: clamp(440px, 58vh, 620px); } .dive { display: none; }
 }

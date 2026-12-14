@@ -9,8 +9,18 @@
 
   // titolo SUPPLYVILLE lettera per lettera
   const logo = $('.hero2 .logo');
-  if (logo) logo.innerHTML = [...logo.textContent].map((c, i) => `<span class="ch" style="--i:${i}">${c}</span>`).join('');
+  if (logo) logo.innerHTML = [...logo.textContent].map((c, i) => `<span class="ch${i === 5 ? ' ky' : ''}" style="--i:${i}">${c}</span>`).join('');
   const hero = $('.hero2');
+  const pin = document.createElement('div'); pin.className = 'hero-pin'; hero.before(pin); pin.appendChild(hero);
+  const dive = document.createElement('div'); dive.className = 'dive'; dive.setAttribute('aria-hidden', 'true');
+  const CL = [[1, 38, 40, 1.0], [3, 62, 36, 1.3], [2, 42, 62, 0.9], [1, 60, 60, 1.5], [3, 50, 48, 0.7], [2, 30, 52, 1.2], [1, 70, 48, 1.1], [3, 46, 30, 1.4], [2, 56, 70, 1.0], [1, 34, 70, 1.3], [3, 68, 66, 0.8], [2, 52, 40, 1.6]];
+  dive.innerHTML = CL.map(([n, x, y, z], i) => `<img src="img/v3/cloud${n}.png" alt="" style="left:${x}%;top:${y}%" data-z="${z}" data-i="${i}">`).join('') +
+    '<p class="dive-t"></p><div class="dive-mist"></div>';
+  hero.appendChild(dive);
+  const WELCOME = { es: 'Bienvenido a tu ciudad', it: 'Benvenuto nella tua città', en: 'Welcome to your city' };
+  const setW = () => $('.dive-t').textContent = WELCOME[lang()] || WELCOME.es; setW();
+  $$('.langs button').forEach(b => b.addEventListener('click', () => setTimeout(setW)));
+  const clouds = $$('.dive img'), diveT = $('.dive-t'), mist = $('.dive-mist');
   hero.insertAdjacentHTML('beforeend', '<div class="scroll-hint" aria-hidden="true"></div>');
   $('.nav').classList.add('intro');
   requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('boot')));
@@ -85,10 +95,25 @@
     bar.style.transform = `scaleX(${doc > 0 ? y / doc : 0})`;
     nav.classList.toggle('glass', y > 40);
     if (calm) return;
-    if (y < h * 1.2) {
-      hero.style.setProperty('--hy', y * 0.35 + 'px'); hero.style.setProperty('--hs', 1 + y * 0.00012);
-      inner.style.transform = `translate3d(0, ${y * 0.22}px, 0)`; inner.style.opacity = Math.max(0, 1 - y / (h * 0.75));
-    }
+    // p = quanto del tuffo è fatto (0 in cima, 1 quando si arriva alla sezione dopo)
+    const pr = pin.getBoundingClientRect(), span = pin.offsetHeight - hero.offsetHeight;
+    const p = Math.min(1, Math.max(0, -pr.top / (span || 1)));
+    const ease = t => t * t * (3 - 2 * t), seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+    hero.style.setProperty('--hs', (1 + 2.4 * Math.pow(p, 1.6)).toFixed(4));
+    hero.style.setProperty('--hy', (-p * 6).toFixed(2) + '%');
+    const out = ease(seg(p, 0, 0.3));
+    inner.style.transform = `translate3d(0, ${-out * 60}px, 0) scale(${1 + out * 0.35})`;
+    inner.style.opacity = 1 - out; inner.style.filter = `blur(${out * 10}px)`;
+    hero.style.setProperty('--dark', (1 - ease(seg(p, 0.05, 0.4))).toFixed(3));
+    clouds.forEach(c => { const z = +c.dataset.z, i = +c.dataset.i;
+      const t = seg(p, 0.12 + i * 0.035, 0.7 + i * 0.02), s = 0.3 + Math.pow(t, 2.4) * 7 * z;
+      const x = (parseFloat(c.style.left) - 50) * Math.pow(t, 1.6) * 5 * z, yy = (parseFloat(c.style.top) - 50) * Math.pow(t, 1.6) * 4 * z;
+      c.style.transform = `translate(-50%, -50%) translate(${x}vw, ${yy}vh) scale(${s})`;
+      c.style.opacity = Math.min(1, t * 4) * (1 - seg(t, 0.75, 1)); });
+    const tw = seg(p, 0.32, 0.5) * (1 - seg(p, 0.62, 0.78));
+    diveT.style.opacity = tw; diveT.style.transform = `translate(-50%, -50%) scale(${0.85 + seg(p, 0.32, 0.78) * 0.4})`; diveT.style.filter = `blur(${(1 - tw) * 8}px)`;
+    mist.style.opacity = ease(seg(p, 0.7, 0.97));
+    const sh = $('.scroll-hint'); sh.style.transition = 'opacity .3s'; sh.style.opacity = p > 0.02 ? 0 : '';
     if (sky) { const top = sky.getBoundingClientRect().top; sky.style.setProperty('--par', Math.max(0, -top) * 0.14 + 'px'); }
     let cur = null; for (const [a, s] of links) { const r = s.getBoundingClientRect(); if (r.top < h * 0.4 && r.bottom > h * 0.4) cur = a; }
     links.forEach(([a]) => a.classList.toggle('here', a === cur));
