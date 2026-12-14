@@ -9,3 +9,13 @@ Tutte le immagini di `img/v2/` sono disegnate dal gioco (repository city-builder
 
 Uso: `NODE_PATH=/opt/npm-tools/node_modules node tools/render/shots.js [nomi]` e `node tools/render/dioramas.js [nomi]`,
 poi conversione e compressione in `img/v2/` (JPEG per le foto, WebP per le isolette).
+
+## Versione 1.2 (img/v4/, 14/12/2026)
+
+- `chains.js` – legge dal gioco ricette, prezzi, negozi e nomi (es/it/en) → `prueba/chains.json` per l'esploratore delle
+  catene di produzione; scrive anche le icone delle merci mancanti in `img/v3/icons/`.
+- `steps.js` – le 4 scene dei passi di "¿Qué es?" (`img/v4/step-*.jpg`, 1100x700 a 1,6x) e `prueba/steps.json` con la
+  posizione delle etichette (in % dell'immagine, trovata disegnando con e senza l'edificio/veicolo).
+- `mobile.js` – immagini nitide per il telefono: copertina `img/v4/hero-mobile.jpg` e fondo alto `img/v4/city-mobile.webp`
+  (poi schiarite come le altre: luminosità 1.07, contrasto 1.04, colore 1.05).
+- `gal2x.js` – foto della galleria a 2x (`img/v4/gal-*.webp` 2400x1500, `gal-*-1200.jpg` e miniature `th-*.jpg`).

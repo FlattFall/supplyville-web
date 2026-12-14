@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@600;700&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="prueba/site.css?v=3">
+<link rel="stylesheet" href="prueba/site.css?v=4">
 </head>
 <body>
 
@@ -54,19 +54,26 @@
   <div class="what-in">
     <img class="what-pic" src="img/v3/dio-livestock.webp" alt="">
     <div class="what-text">
-      <span class="kicker" data-t="what.kick">City builder · Logística · Pixel art</span>
+      <span class="kicker" data-t="what.kick">City builder isométrico · Logística</span>
       <h2 class="pxt" data-t="what.title">¿Qué es Supplyville?</h2>
       <p data-t="what.p">Un juego de construcción y logística donde diseñas una ciudad productiva, conectas recursos, gestionas cadenas de suministro y haces crecer tu economía.</p>
     </div>
   </div>
-  <div class="flow-wrap">
-    <div class="flow-road" aria-hidden="true"><img class="flow-van" src="img/v3/tr-van.webp" alt=""></div>
-    <ul class="what-feats">
-      <li><i class="n">01</i><img src="img/v3/dio-factory.webp" alt=""><b data-t="wf.1">Produce</b><span data-t="wf.1p">Cultiva, extrae y fabrica más de 50 productos.</span></li>
-      <li><i class="n">02</i><img src="img/v3/dio-vehicles.webp" alt=""><b data-t="wf.2">Conecta</b><span data-t="wf.2p">Crea carreteras, vías de tren, puertos y redes de transporte.</span></li>
-      <li><i class="n">03</i><img src="img/v3/dio-supermarket.webp" alt=""><b data-t="wf.3">Distribuye</b><span data-t="wf.3p">Lleva los productos a tiendas y ciudadanos.</span></li>
-      <li><i class="n">04</i><img src="img/v3/dio-city.webp" alt=""><b data-t="wf.4">Haz crecer</b><span data-t="wf.4p">Amplía tu ciudad y desbloquea nuevas industrias.</span></li>
-    </ul>
+  <!-- 1.2 (richiesta dell'utente: le 4 schede ferme non facevano niente): i 4 passi con le scene vere del gioco
+       (tools/render/steps.js → img/v4/step-*.jpg + prueba/steps.json); etichette, frecce e merci che viaggiano in explore.js -->
+  <div class="steps" id="steps">
+    <ol class="steps-list">
+      <li><button type="button" class="xstep on" data-k="0"><i class="n">01</i><span class="st-t"><b data-t="wf.1">Produce</b><span data-t="wf.1p">Cultiva, extrae y fabrica más de 50 productos.</span></span><em class="st-bar"></em></button></li>
+      <li><button type="button" class="xstep" data-k="1"><i class="n">02</i><span class="st-t"><b data-t="wf.2">Conecta</b><span data-t="wf.2p">Crea carreteras, vías de tren, puertos y redes de transporte.</span></span><em class="st-bar"></em></button></li>
+      <li><button type="button" class="xstep" data-k="2"><i class="n">03</i><span class="st-t"><b data-t="wf.3">Distribuye</b><span data-t="wf.3p">Lleva los productos a tiendas y ciudadanos.</span></span><em class="st-bar"></em></button></li>
+      <li><button type="button" class="xstep" data-k="3"><i class="n">04</i><span class="st-t"><b data-t="wf.4">Haz crecer</b><span data-t="wf.4p">Amplía tu ciudad y desbloquea nuevas industrias.</span></span><em class="st-bar"></em></button></li>
+    </ol>
+    <div class="steps-stage">
+      <figure class="on" data-s="produce"><div class="sc"><img src="img/v4/step-produce.jpg" alt="" width="1100" height="700" decoding="async"></div><figcaption data-t="st.1c">El trigo de la granja se convierte en harina en la fábrica y la harina en pan en la panadería.</figcaption></figure>
+      <figure data-s="connect"><div class="sc"><img src="img/v4/step-connect.jpg" alt="" width="1100" height="700" decoding="async" loading="lazy"></div><figcaption data-t="st.2c">Camiones por carreteras y autopistas, barcos de carga en el puerto: cada mercancía llega a donde hace falta.</figcaption></figure>
+      <figure data-s="distribute"><div class="sc"><img src="img/v4/step-distribute.jpg" alt="" width="1100" height="700" decoding="async" loading="lazy"></div><figcaption data-t="st.3c">Los almacenes guardan la mercancía y las tiendas la venden a los ciudadanos de los barrios.</figcaption></figure>
+      <figure data-s="grow"><div class="sc"><img src="img/v4/step-grow.jpg" alt="" width="1100" height="700" decoding="async" loading="lazy"><div class="grow-count"><span data-t="st.pop">Habitantes</span><b>0</b></div></div><figcaption data-t="st.4c">Con trabajo y tiendas llenas llega más gente: escuelas, ayuntamiento y edificios cada vez más altos.</figcaption></figure>
+    </div>
   </div>
 </section>
 
@@ -79,6 +86,11 @@
 </section>
 
 <div class="skyfall">
+<!-- 1.2: fondo fermo sullo schermo (sticky) con la città che sale piano mentre si scorre; sul telefono un'immagine fatta
+     apposta (img/v4/city-mobile.webp, 2,4x): prima la città alta veniva ingrandita 7 volte ed era sgranata -->
+<div class="sf-bg" aria-hidden="true"><div class="sf-stick"><div class="sf-move">
+  <picture><source media="(max-width: 760px)" srcset="img/v4/city-mobile.webp" width="1152" height="3979"><img src="img/v3/city-tall.webp" alt="" width="1920" height="2489" decoding="async"></picture>
+</div></div></div>
 <section class="band" id="catalog">
   <div class="wrap">
     <div class="ttl-box">
@@ -96,11 +108,22 @@
     <div class="ttl-box">
       <span class="kicker" data-t="prod.kick">Cadenas de producción</span>
       <h2 class="ptitle dark-t" data-t="cat.prod">Productos</h2>
-      <p class="sub" data-t="prod.sub">Todo lo que fabrican tus empresas, viaja por tus carreteras y se vende en tus tiendas.</p>
+      <p class="sub" data-t="prod.sub">Elige un producto y mira de dónde sale, qué fábricas lo transforman y dónde lo compran tus ciudadanos.</p>
     </div>
   </div>
-  <div class="marquee" id="product-marquee" aria-hidden="true"></div>
   <div class="wrap">
+    <!-- 1.2: esploratore delle catene (richiesta dell'utente: col nastro che scorreva non si capiva come funziona);
+         dati veri del gioco in prueba/chains.json (tools/render/chains.js), disegnato da explore.js -->
+    <div class="xchain" id="chain">
+      <div class="chain-pick"></div>
+      <div class="chain-box">
+        <div class="chain-head"></div>
+        <div class="chain-cols"></div>
+        <svg class="chain-wires" aria-hidden="true"></svg>
+        <p class="chain-note"></p>
+      </div>
+    </div>
+    <p class="hint prod-hint" data-t="prod.hint">👇 O elige cualquier producto de la lista</p>
     <div class="products">
       <div id="product-list" class="pgrid"></div>
     </div>
@@ -111,23 +134,23 @@
   <div class="wrap">
     <span class="kicker" data-t="gal.kick">Galería</span>
     <h2 class="ptitle" data-t="gal.title">Imágenes del juego</h2>
-    <p class="sub light" data-t="gal.sub">Todo dibujado en código, píxel a píxel, en estilo retro.</p>
+    <p class="sub light" data-t="gal.sub">Capturas reales del juego, tal como lo verás en tu navegador.</p>
     <div class="show">
       <div class="show-stage">
-        <figure class="on"><img src="img/v3/gal-dense.jpg" alt=""><figcaption><i>01</i><span data-t="gal.1">Barrios llenos de casas y tiendas</span></figcaption></figure>
-        <figure><img src="img/v3/gal-farm.jpg" alt="" loading="lazy"><figcaption><i>02</i><span data-t="gal.2">Granjas, campos de cultivo y energía eólica</span></figcaption></figure>
-        <figure><img src="img/v3/gal-industry.jpg" alt="" loading="lazy"><figcaption><i>03</i><span data-t="gal.3">Zona industrial junto a la ciudad</span></figcaption></figure>
-        <figure><img src="img/v3/gal-center.jpg" alt="" loading="lazy"><figcaption><i>04</i><span data-t="gal.4">El centro con los edificios altos</span></figcaption></figure>
-        <figure><img src="img/v3/gal-sea.jpg" alt="" loading="lazy"><figcaption><i>05</i><span data-t="gal.5">El puerto, los barcos y el petróleo en el mar</span></figcaption></figure>
+        <figure class="on"><img src="img/v4/gal-dense-1200.jpg" srcset="img/v4/gal-dense-1200.jpg 1200w, img/v4/gal-dense.webp 2400w" sizes="(max-width: 760px) 140vw, 1100px" alt="" width="1200" height="750" decoding="async"><figcaption><i>01</i><span data-t="gal.1">Barrios llenos de casas y tiendas</span></figcaption></figure>
+        <figure><img src="img/v4/gal-farm-1200.jpg" srcset="img/v4/gal-farm-1200.jpg 1200w, img/v4/gal-farm.webp 2400w" sizes="(max-width: 760px) 140vw, 1100px" alt="" width="1200" height="750" decoding="async" loading="lazy"><figcaption><i>02</i><span data-t="gal.2">Granjas, campos de cultivo y energía eólica</span></figcaption></figure>
+        <figure><img src="img/v4/gal-industry-1200.jpg" srcset="img/v4/gal-industry-1200.jpg 1200w, img/v4/gal-industry.webp 2400w" sizes="(max-width: 760px) 140vw, 1100px" alt="" width="1200" height="750" decoding="async" loading="lazy"><figcaption><i>03</i><span data-t="gal.3">Zona industrial junto a la ciudad</span></figcaption></figure>
+        <figure><img src="img/v4/gal-center-1200.jpg" srcset="img/v4/gal-center-1200.jpg 1200w, img/v4/gal-center.webp 2400w" sizes="(max-width: 760px) 140vw, 1100px" alt="" width="1200" height="750" decoding="async" loading="lazy"><figcaption><i>04</i><span data-t="gal.4">El centro con los edificios altos</span></figcaption></figure>
+        <figure><img src="img/v4/gal-sea-1200.jpg" srcset="img/v4/gal-sea-1200.jpg 1200w, img/v4/gal-sea.webp 2400w" sizes="(max-width: 760px) 140vw, 1100px" alt="" width="1200" height="750" decoding="async" loading="lazy"><figcaption><i>05</i><span data-t="gal.5">El puerto, los barcos y el petróleo en el mar</span></figcaption></figure>
         <button type="button" class="show-nav prev" aria-label="Anterior">‹</button>
         <button type="button" class="show-nav next" aria-label="Siguiente">›</button>
       </div>
       <div class="show-thumbs">
-        <button type="button" class="on" aria-label="1"><img src="img/v3/gal-dense.jpg" alt="" loading="lazy"><span class="bar"></span></button>
-        <button type="button" aria-label="2"><img src="img/v3/gal-farm.jpg" alt="" loading="lazy"><span class="bar"></span></button>
-        <button type="button" aria-label="3"><img src="img/v3/gal-industry.jpg" alt="" loading="lazy"><span class="bar"></span></button>
-        <button type="button" aria-label="4"><img src="img/v3/gal-center.jpg" alt="" loading="lazy"><span class="bar"></span></button>
-        <button type="button" aria-label="5"><img src="img/v3/gal-sea.jpg" alt="" loading="lazy"><span class="bar"></span></button>
+        <button type="button" class="on" aria-label="1"><img src="img/v4/th-dense.jpg" alt="" width="360" height="225" loading="lazy" decoding="async"><span class="bar"></span></button>
+        <button type="button" aria-label="2"><img src="img/v4/th-farm.jpg" alt="" width="360" height="225" loading="lazy" decoding="async"><span class="bar"></span></button>
+        <button type="button" aria-label="3"><img src="img/v4/th-industry.jpg" alt="" width="360" height="225" loading="lazy" decoding="async"><span class="bar"></span></button>
+        <button type="button" aria-label="4"><img src="img/v4/th-center.jpg" alt="" width="360" height="225" loading="lazy" decoding="async"><span class="bar"></span></button>
+        <button type="button" aria-label="5"><img src="img/v4/th-sea.jpg" alt="" width="360" height="225" loading="lazy" decoding="async"><span class="bar"></span></button>
       </div>
     </div>
   </div>
@@ -209,11 +232,13 @@
 </div>
 
 <script src="catalog.js?v=9"></script>
-<script src="prueba/site.js?v=5"></script>
+<script src="prueba/site.js?v=6"></script>
 <!-- Statistiche delle visite (GoatCounter: senza cookie) -->
 <script data-goatcounter="https://supplyville.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<link rel="stylesheet" href="prueba/anim.css?v=6">
-<link rel="stylesheet" href="prueba/look.css?v=3">
-<script src="prueba/anim.js?v=7"></script>
+<link rel="stylesheet" href="prueba/anim.css?v=7">
+<link rel="stylesheet" href="prueba/look.css?v=4">
+<link rel="stylesheet" href="prueba/explore.css?v=1">
+<script src="prueba/anim.js?v=8"></script>
+<script src="prueba/explore.js?v=1"></script>
 </body>
 </html>

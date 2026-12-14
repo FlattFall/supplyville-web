@@ -40,16 +40,16 @@
     const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.textContent = Math.round(n * e); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step); };
 
-  // nuvole che attraversano il cielo
-  const sky = $('.skyfall');
-  if (sky) [[1, 30, 70, 0], [3, 70, 95, -40], [2, 150, 120, -75], [1, 210, 85, -20]].forEach(([n, top, dur, delay]) => {
-    const c = document.createElement('img'); c.src = `img/v3/cloud${n}.png`; c.alt = ''; c.className = 'cloud';
-    c.style.cssText = `top:${top}px;left:0;animation-duration:${dur}s;animation-delay:${delay}s;`; sky.appendChild(c); });
+  // nuvole che attraversano il cielo (1.2: dentro il fondo fermo, sopra la città: salgono con lei e spariscono)
+  const sky = $('.skyfall'), sfMove = $('.sf-move');
+  if (sfMove) [[1, -46, 70, 0], [3, -34, 95, -40], [2, -22, 120, -75], [1, -12, 85, -20]].forEach(([n, top, dur, delay]) => {
+    const c = document.createElement('img'); c.src = `img/v3/cloud${n}.png`; c.alt = ''; c.className = 'cloud'; c.decoding = 'async';
+    c.style.cssText = `top:${top}vh;animation-duration:${dur}s;animation-delay:${delay}s;`; sfMove.appendChild(c); });
 
   // cosa compare allo scorrimento (con ritardo a cascata dentro ogni gruppo)
   const mark = (sel, cls = '', step = 90, max = 900) => $$(sel).forEach((el, i) => { el.classList.add('rv'); if (cls) el.classList.add(...cls.split(' ')); el.style.setProperty('--d', Math.min(i * step, max) + 'ms'); });
   mark('.what-pic', 'rv-l'); mark('.what-text', 'rv-r');
-  mark('.what-feats li', 'rv-pop', 110);
+  mark('.steps-list li', 'rv-l', 110); mark('.steps-stage', 'rv-r', 0);
   mark('.updates .pxt, .transport .pxt'); mark('.up-sub');
   mark('.tl li', '', 130);
   mark('.tr-stage', '', 0);
@@ -58,7 +58,7 @@
   markCats();
   mark('.products', '', 0);
   mark('.pcard', 'rv-pop', 70);
-  mark('.show', '', 0); mark('.marquee', '', 0);
+  mark('.show', '', 0); mark('.xchain', '', 0); mark('.prod-hint', '', 0);
   mark('.play-copy', 'rv-l'); mark('.play-devices', 'rv-r'); mark('.perks li', 'rv-pop', 90); mark('.foot-in > *', '', 100);
   mark('.support-box', '', 0);
   $$('.what-pic, .what-feats img, .tl img').forEach((el, i) => { el.classList.add('float'); el.style.setProperty('--fd', (i * -0.7) + 's'); });
@@ -89,22 +89,34 @@
   // parallasse: copertina, contenuto della copertina, fondo della città
   const inner = $('.hero2-in'), nav = $('.nav');
   const links = $$('.nav .links a[href*="#"]').map(a => [a, $(a.getAttribute('href').replace(/^.*#/, '#'))]).filter(x => x[1]);
-  let ticking = false;
+  let ticking = false, lastP = -1, sfH = 0;
+  const ZOOM = innerWidth <= 760 ? 1.2 : 2.4;
+  const sfSize = () => { sfH = sfMove ? sfMove.offsetHeight : 0; };
+  sfSize(); addEventListener('resize', () => { sfSize(); onScroll(); }); addEventListener('load', () => { sfSize(); onScroll(); });
   const onScroll = () => {
     ticking = false;
     const y = scrollY, h = innerHeight, doc = document.documentElement.scrollHeight - h;
     bar.style.transform = `scaleX(${doc > 0 ? y / doc : 0})`;
     nav.classList.toggle('glass', y > 40);
     if (calm) return;
-    // p = quanto del tuffo è fatto (0 in cima, 1 quando si arriva alla sezione dopo)
+    // p = quanto del tuffo è fatto (0 in cima, 1 quando si arriva alla sezione dopo); finito il tuffo non si ricalcola più
     const pr = pin.getBoundingClientRect(), span = pin.offsetHeight - hero.offsetHeight;
     const p = Math.min(1, Math.max(0, -pr.top / (span || 1)));
+    if (p !== lastP) { lastP = p; diveTo(p); }
+    // fondo della città (1.2): fermo sullo schermo, l'immagine sale piano dal cielo fino al mare mentre si scorre la sezione
+    if (sky && sfMove) { const r = sky.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < h) { const k = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - h))), y0 = h * 0.5, y1 = h - sfH;
+        sfMove.style.transform = `translate3d(0, ${(y0 + (y1 - y0) * k).toFixed(1)}px, 0)`; } }
+    let cur = null; for (const [a, s] of links) { const r = s.getBoundingClientRect(); if (r.top < h * 0.4 && r.bottom > h * 0.4) cur = a; }
+    links.forEach(([a]) => a.classList.toggle('here', a === cur));
+  };
+  function diveTo(p) {
     const ease = t => t * t * (3 - 2 * t), seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
-    hero.style.setProperty('--hs', (1 + 2.4 * Math.pow(p, 1.6)).toFixed(4));
+    hero.style.setProperty('--hs', (1 + ZOOM * Math.pow(p, 1.6)).toFixed(4));
     hero.style.setProperty('--hy', (-p * 6).toFixed(2) + '%');
     const out = ease(seg(p, 0, 0.3));
     inner.style.transform = `translate3d(0, ${-out * 60}px, 0) scale(${1 + out * 0.35})`;
-    inner.style.opacity = 1 - out; inner.style.filter = `blur(${out * 10}px)`;
+    inner.style.opacity = 1 - out;
     hero.style.setProperty('--dark', (1 - ease(seg(p, 0.05, 0.4))).toFixed(3));
     clouds.forEach(c => { const z = +c.dataset.z, i = +c.dataset.i;
       const t = seg(p, 0.12 + i * 0.035, 0.7 + i * 0.02), s = 0.3 + Math.pow(t, 2.4) * 7 * z;
@@ -112,13 +124,10 @@
       c.style.transform = `translate(-50%, -50%) translate(${x}vw, ${yy}vh) scale(${s})`;
       c.style.opacity = Math.min(1, t * 4) * (1 - seg(t, 0.75, 1)); });
     const tw = seg(p, 0.32, 0.5) * (1 - seg(p, 0.62, 0.78));
-    diveT.style.opacity = tw; diveT.style.transform = `translate(-50%, -50%) scale(${0.85 + seg(p, 0.32, 0.78) * 0.4})`; diveT.style.filter = `blur(${(1 - tw) * 8}px)`;
+    diveT.style.opacity = tw; diveT.style.transform = `translate(-50%, -50%) scale(${0.85 + seg(p, 0.32, 0.78) * 0.4})`;
     mist.style.opacity = ease(seg(p, 0.7, 0.97));
     const sh = $('.scroll-hint'); sh.style.transition = 'opacity .3s'; sh.style.opacity = p > 0.02 ? 0 : '';
-    if (sky) { const top = sky.getBoundingClientRect().top; sky.style.setProperty('--par', Math.max(0, -top) * 0.14 + 'px'); }
-    let cur = null; for (const [a, s] of links) { const r = s.getBoundingClientRect(); if (r.top < h * 0.4 && r.bottom > h * 0.4) cur = a; }
-    links.forEach(([a]) => a.classList.toggle('here', a === cur));
-  };
+  }
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
 })();
@@ -226,6 +235,13 @@
   st.addEventListener('touchend', e => { if (sx == null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 40) go(cur + (d < 0 ? 1 : -1), true); });
   // parte quando si vede (prima la barra sarebbe già a metà)
   new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v && !seen) { seen = true; show.classList.add('run'); go(cur); } else if (!v && seen) { clearTimeout(timer); } else if (v) go(cur); }, { threshold: .35 }).observe(show);
+})();
+
+// ===== 1.2: le animazioni CSS delle sezioni che non si vedono stanno ferme (classe .off, vedi explore.css) =====
+(() => {
+  if (!window.IntersectionObserver) return;
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '150px 0px' });
+  document.querySelectorAll('body > section, .skyfall > section, .hero-pin, footer').forEach(el => io.observe(el));
 })();
 
 // ===== Fondo pagina: la freccia in alto compare dopo un po' =====

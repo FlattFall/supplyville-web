@@ -5,8 +5,10 @@ const DONATE_URL = 'https://ko-fi.com/supplyville';
 
 const TEXT = {
   it: {
-    'what.kick': 'City builder · Logistica · Pixel art', 'cat.kick': 'Catalogo', 'prod.kick': 'Filiere produttive', 'gal.kick': 'Galleria',
-    'prod.sub': 'Tutto quello che fabbricano le tue aziende, viaggia sulle tue strade e si vende nei tuoi negozi.',
+    'what.kick': 'City builder isometrico · Logistica', 'cat.kick': 'Catalogo', 'prod.kick': 'Filiere produttive', 'gal.kick': 'Galleria',
+    'prod.sub': 'Scegli un prodotto e guarda da dove arriva, quali fabbriche lo lavorano e dove lo comprano i tuoi cittadini.', 'prod.hint': '👇 Oppure scegli un prodotto qualsiasi dalla lista',
+    'st.1c': 'Il grano della fattoria diventa farina nella fabbrica e la farina diventa pane nel panificio.', 'st.2c': 'Camion su strade e autostrade, navi cargo nel porto: ogni merce arriva dove serve.',
+    'st.3c': 'I magazzini tengono la merce e i negozi la vendono ai cittadini dei quartieri.', 'st.4c': 'Con lavoro e negozi pieni arriva più gente: scuole, municipio ed edifici sempre più alti.', 'st.pop': 'Abitanti',
     'dl.kick': 'Gratis · Senza download', 'dl.title2': 'Pronto a costruire la tua città?',
     'dl.f1': 'Niente da installare', 'dl.f2': 'Computer e telefono', 'dl.f3': 'Partite salvate', 'dl.f4': "Sempre l'ultima versione",
     'foot.tag': 'Il city builder retro dove tutto è collegato.', 'foot.game': 'Il gioco', 'foot.what': "Cos'è", 'foot.more': 'Altro',
@@ -43,7 +45,7 @@ const TEXT = {
     'f6.t': 'Porto, petrolio e navi', 'f6.p': 'Piattaforme in mare, petroliere e portacontainer che viaggiano tra i porti fino alla raffineria.',
     'f7.t': 'Strade come vuoi tu', 'f7.p': 'Autostrade, sensi unici, ponti, tunnel sotto le montagne, autobus... e ogni tanto un incidente.',
     'f8.t': 'Terreno generato', 'f8.p': 'Isole, montagne, boschi e coste diverse in ogni partita, da 128×128 a 1024×1024 caselle.',
-    'gal.title': 'Immagini del gioco', 'gal.sub': 'Tutto disegnato nel codice, pixel per pixel, in stile retro.',
+    'gal.title': 'Immagini del gioco', 'gal.sub': 'Immagini vere del gioco, come lo vedrai nel tuo browser.',
     'gal.1': 'Quartieri pieni di case e negozi', 'gal.2': 'Fattorie, campi coltivati ed energia eolica', 'gal.3': 'Zona industriale accanto alla città',
     'gal.4': 'Il centro con i palazzi alti', 'gal.5': 'Il porto, le navi e il petrolio in mare', 'gal.6': 'Isole, montagne e boschi diversi in ogni partita',
     'dl.title': 'Gioca', 'dl.t': 'Supplyville per PC', 'dl.p': 'Stiamo preparando la versione da scaricare per installare Supplyville sul tuo computer e giocare anche senza internet. Molto presto sarà disponibile qui!', 'dl.b': '⏳ Prossimamente',
@@ -57,8 +59,10 @@ const TEXT = {
     'foot.rights': 'Tutti i diritti riservati.', 'foot.bug': 'Hai trovato un bug? Segnalamelo',
   },
   en: {
-    'what.kick': 'City builder · Logistics · Pixel art', 'cat.kick': 'Catalogue', 'prod.kick': 'Production chains', 'gal.kick': 'Gallery',
-    'prod.sub': 'Everything your companies make, travels along your roads and is sold in your shops.',
+    'what.kick': 'Isometric city builder · Logistics', 'cat.kick': 'Catalogue', 'prod.kick': 'Production chains', 'gal.kick': 'Gallery',
+    'prod.sub': 'Pick a product and see where it comes from, which factories process it and where your citizens buy it.', 'prod.hint': '👇 Or pick any product from the list',
+    'st.1c': 'Wheat from the farm becomes flour in the factory, and flour becomes bread in the bakery.', 'st.2c': 'Trucks on roads and highways, cargo ships in the port: every good gets where it is needed.',
+    'st.3c': 'Warehouses store the goods and shops sell them to the citizens of each neighbourhood.', 'st.4c': 'With jobs and full shops more people arrive: schools, a town hall and ever taller buildings.', 'st.pop': 'Residents',
     'dl.kick': 'Free · No downloads', 'dl.title2': 'Ready to build your city?',
     'dl.f1': 'Nothing to install', 'dl.f2': 'Computer and phone', 'dl.f3': 'Saved games', 'dl.f4': 'Always the latest version',
     'foot.tag': 'The retro city builder where everything is connected.', 'foot.game': 'The game', 'foot.what': 'What it is', 'foot.more': 'More',
@@ -95,7 +99,7 @@ const TEXT = {
     'f6.t': 'Port, oil and ships', 'f6.p': 'Offshore platforms, tankers and container ships sailing between ports all the way to the refinery.',
     'f7.t': 'Roads your way', 'f7.p': 'Highways, one-way streets, bridges, tunnels through mountains, buses... and the occasional crash.',
     'f8.t': 'Generated terrain', 'f8.p': 'Different islands, mountains, forests and coasts every game, from 128×128 to 1024×1024 tiles.',
-    'gal.title': 'Screenshots', 'gal.sub': 'Everything drawn in code, pixel by pixel, in retro style.',
+    'gal.title': 'Screenshots', 'gal.sub': 'Real screenshots of the game, exactly as you will see it in your browser.',
     'gal.1': 'Neighbourhoods packed with houses and shops', 'gal.2': 'Farms, crop fields and wind power', 'gal.3': 'Industrial zone next to the city',
     'gal.4': 'Downtown with the tall buildings', 'gal.5': 'The port, ships and offshore oil', 'gal.6': 'Different islands, mountains and forests every game',
     'dl.title': 'Play', 'dl.t': 'Supplyville for PC', 'dl.p': "We're preparing the downloadable version so you can install Supplyville on your computer and play offline. It will be available here very soon!", 'dl.b': '⏳ Coming soon',
@@ -148,15 +152,11 @@ function renderCatalog(l) {
     (CAT_PIC[i] ? '<img class="cimg" src="img/v3/dio-' + CAT_PIC[i] + '.webp" alt="" loading="lazy">' : '') +
     '<span class="cnum">' + c.items.length + ' ' + ITEM_WORD[l] + '</span></button>').join('');
   // prodotti (1.1): una scheda per tipo di merce con la sua icona e quanti sono
+  // 1.2: i prodotti si aprono nell'esploratore delle catene (explore.js) invece che nella finestra: data-g = chiave del gioco
+  const gkey = i => ((i.icon || '').match(/\/g_(\w+)\.png$/) || [])[1];
   prod.innerHTML = PRODUCTS.map(g => { const ic = (g.items.find(x => x.icon) || {}).icon;
-    return '<div class="pcard"><h4>' + (ic ? '<img src="' + ic + '" alt="">' : '') + '<span>' + esc(g.t[l]) + '</span><small>' + g.items.length + '</small></h4><ul>' + g.items.map(i => chip(i, l)).join('') + '</ul></div>'; }).join('');
-  // nastro che scorre sopra le schede: tutti i prodotti in due file che vanno in versi opposti (si possono premere)
-  const mq = document.getElementById('product-marquee');
-  if (mq) {
-    const all = PRODUCTS.flatMap(g => g.items), half = Math.ceil(all.length / 2);
-    const row = (list, cls) => { const ul = list.map(i => chip(i, l)).join('').replace(/<button /g, '<button tabindex="-1" '); return '<div class="mq-row ' + cls + '"><ul>' + ul + '</ul><ul aria-hidden="true">' + ul + '</ul></div>'; };
-    mq.innerHTML = row(all.slice(0, half), 'go-l') + row(all.slice(half), 'go-r');
-  }
+    return '<div class="pcard"><h4>' + (ic ? '<img src="' + ic + '" alt="">' : '') + '<span>' + esc(g.t[l]) + '</span><small>' + g.items.length + '</small></h4><ul>' +
+      g.items.map(i => { const k = gkey(i); return k ? chip(i, l).replace('<button ', '<button data-g="' + k + '" ') : chip(i, l); }).join('') + '</ul></div>'; }).join('');
 }
 function openCat(i) {
   const l = CUR_LANG, c = CATALOG[i], box = document.getElementById('info');
@@ -181,6 +181,8 @@ function openInfo(item) {
 }
 function closeInfo() { document.getElementById('info').hidden = true; }
 document.addEventListener('click', e => {
+  const pg = e.target.closest('[data-g]');
+  if (pg && window.SV_pick) { SV_pick(pg.dataset.g, !pg.closest('.chain-box')); return; }
   const c = e.target.closest('.chip');
   if (c) { openInfo(ITEMS[+c.dataset.i]); return; }
   const k = e.target.closest('.cat');
