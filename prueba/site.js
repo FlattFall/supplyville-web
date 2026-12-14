@@ -110,6 +110,12 @@ const TEXT = {
   },
 };
 
+// 1.1 (14/12, richiesta dell'utente): immagini e icone degli elementi rifatte con il gioco all'ultima versione
+// (tools/render/items2.js e icons2.js, in img/v3/): catalog.js resta quello della 1.0, qui si cambiano solo i percorsi
+if (typeof CATALOG !== 'undefined') for (const it of CATALOG.flatMap(c => c.items).concat(PRODUCTS.flatMap(g => g.items))) {
+  if (it.img) it.img = it.img.replace('img/items/', 'img/v3/items/');
+  if (it.icon) it.icon = it.icon.replace('img/icons/', 'img/v3/icons/');
+}
 const ES = {};
 document.querySelectorAll('[data-t]').forEach(e => { ES[e.dataset.t] = e.textContent; });
 const DOC_LANG = { es: 'es', it: 'it', en: 'en' };
@@ -124,7 +130,7 @@ function chip(item, l) {
 }
 // categorie del catalogo come schede con l'isoletta vera del gioco (img/v3/dio-*.webp); clic = finestra con gli elementi
 const CAT_PIC = ['vehicles', 'roads', 'crops', 'livestock', 'industry', 'shops', 'city', 'water', 'energy'];
-const CAT_ICON = ['img/icons/busDepot.png', null, null, 'img/icons/livestock.png', 'img/icons/factory.png', null, null, null, null];
+const CAT_ICON = ['img/v3/icons/busDepot.png', null, null, 'img/v3/icons/livestock.png', 'img/v3/icons/factory.png', null, null, null, null];
 function catIcon(c, i) {
   const ic = CAT_ICON[i] || (c.items.find(x => x.icon) || {}).icon;
   return ic ? '<img src="' + ic + '" alt="">' : '<span class="emo">' + c.icon + '</span>';

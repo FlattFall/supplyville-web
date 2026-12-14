@@ -1,9 +1,9 @@
 // Harness comune: apre il gioco vero (city-builder) e prepara gli aiuti SC per costruire scene
 const { chromium } = require('playwright');
 const GAME = 'file:///home/claude/city-builder/index.html';
-async function openGame(W, H) {
+async function openGame(W, H, dpr = 1) {
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: W, height: H } });
+  const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: dpr });
   p.on('pageerror', e => console.log('ERR', e.message));
   p.on('console', m => { if (m.type() === 'log') console.log('LOG', m.text()); });
   await p.addInitScript(() => { localStorage.setItem('citybuilder.lang', 'es'); localStorage.setItem('citybuilder.tutorial', 'off'); });

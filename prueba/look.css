@@ -203,3 +203,7 @@
   .foot-brand { grid-column: 1 / -1; }
   .foot-bottom { padding: 16px 20px 26px; }
 }
+
+/* icone nuove del gioco (img/v3/icons, grandi e dettagliate): rimpicciolite morbide, non a pixel */
+.chip img, .info-head img, .cat h3 img, .pcard h4 img { image-rendering: auto; }
+.info-head img { width: 76px; height: 57px; }
