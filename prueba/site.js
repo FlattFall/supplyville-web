@@ -115,6 +115,11 @@ const TEXT = {
 if (typeof CATALOG !== 'undefined') for (const it of CATALOG.flatMap(c => c.items).concat(PRODUCTS.flatMap(g => g.items))) {
   if (it.img) it.img = it.img.replace('img/items/', 'img/v3/items/');
   if (it.icon) it.icon = it.icon.replace('img/icons/', 'img/v3/icons/');
+  // niente emoji: veicoli con il disegno vero del gioco, sottosuolo e corrente con le icone del gioco
+  const NOEMO = { car: 'img/v3/tr-car1.webp', van: 'img/v3/tr-van.webp', bus: 'img/v3/tr-bus.webp', tanker: 'img/v3/tr-tanker.webp', cargo: 'img/v3/tr-ship.webp',
+    underground: 'img/v3/icons/pipe.png', pylon: 'img/v3/icons/pylon.png' };
+  const key = it.img && it.img.split('/').pop().replace('.jpg', '');
+  if (!it.icon && NOEMO[key]) it.icon = NOEMO[key];
 }
 const ES = {};
 document.querySelectorAll('[data-t]').forEach(e => { ES[e.dataset.t] = e.textContent; });

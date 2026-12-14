@@ -92,13 +92,14 @@ const ONLY = process.argv[2] ? process.argv[2].split(',') : null;
     for (let x = C - 3; x <= C - 1; x++) useTool('pipe', x, C - 2); game.underground = true; SC.finish(); SC.look(C + 0.5, C + 1, 6, 3);`;
   // veicoli
   const line = (y, x0, x1) => { const t = []; for (let x = x0; x <= x1; x++) t.push(`[${x}, ${y}, 0]`); return '[' + t.join(',') + ']'; };
-  scenes.car = `SC.reset(); SC.road('road', C - 8, C, C + 8, C); for (const x of [C - 3, C - 1, C + 1, C + 3]) { SC.house(x, C - 1); SC.house(x, C + 1); }
-    SC.vehicle('car', ${line(C, C - 8, C + 8)}, 0.47, { color: '#d94141' }); SC.vehicle('car', ${line(C, C - 8, C + 8)}.reverse(), 0.4, { color: '#3f6fd9' }); SC.vehicle('car', ${line(C, C - 8, C + 8)}, 0.62, { color: '#e8c23a' });
-    SC.finish(); SC.look(C + 0.5, C + 0.5, 4, 4);`;
-  scenes.van = `SC.reset(); SC.road('road', C - 8, C, C + 8, C); SC.vehicle('van', ${line(C, C - 8, C + 8)}, 0.47, { stripe: '#3fa34d', cargo: { wheat: 10 } }); SC.vehicle('van', ${line(C, C - 8, C + 8)}.reverse(), 0.43, { stripe: '#e07b39', cargo: { flour: 10 } });
-    SC.finish(); SC.look(C + 0.5, C + 0.5, 4, 4);`;
+  // auto (rifatta il 14/12: le case alte nuove coprivano la strada): case solo dietro la strada, davanti giardini; auto da vicino
+  scenes.car = `SC.reset(); SC.road('road', C - 9, C, C + 9, C); for (let x = C - 6; x <= C + 6; x++) SC.house(x, C - 1);
+    SC.vehicle('car', ${line(C, C - 9, C + 9)}, 0.44, { color: '#d94141', model: 0 }); SC.vehicle('car', ${line(C, C - 9, C + 9)}.reverse(), 0.47, { color: '#3f6fd9', model: 1 }); SC.vehicle('car', ${line(C, C - 9, C + 9)}, 0.6, { color: '#e8c23a', model: 2 });
+    SC.finish(); SC.look(C + 0.6, C + 0.3, 10, 5);`;
+  scenes.van = `SC.reset(); SC.road('road', C - 8, C, C + 8, C); for (let x = C - 6; x <= C + 6; x++) SC.house(x, C - 1); SC.vehicle('van', ${line(C, C - 8, C + 8)}, 0.47, { stripe: '#3fa34d', cargo: { wheat: 10 } }); SC.vehicle('van', ${line(C, C - 8, C + 8)}.reverse(), 0.43, { stripe: '#e07b39', cargo: { flour: 10 } });
+    SC.finish(); SC.look(C + 0.5, C + 0.3, 10, 5);`;
   scenes.bus = `SC.reset(); SC.road('road', C - 8, C, C + 8, C); SC.place('busStop', C - 1, C - 1, false); SC.vehicle('bus', ${line(C, C - 8, C + 8)}, 0.5); SC.house(C + 2, C - 1); SC.house(C - 3, C - 1);
-    SC.finish(); SC.look(C + 0.5, C + 0.5, 4, 4);`;
+    SC.finish(); SC.look(C + 0.5, C + 0.2, 10, 5);`;
   for (const [k, type] of [['tanker', 'tanker'], ['cargo', 'cargo']]) scenes[k] = `SC.reset(false); SC.water(0, 0, 127, 127); const tl = []; for (let x = C - 10; x <= C + 10; x++) tl.push([x, C]);
     SC.vehicle('ship', tl, 0.5, { shipType: '${type}' }); SC.finish(); for (let i = 0; i < 4; i++) { animT += 0.1; } SC.look(C + 0.5, C + 0.5, 8, 4);`;
 
