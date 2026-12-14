@@ -5,6 +5,11 @@ const DONATE_URL = 'https://ko-fi.com/supplyville';
 
 const TEXT = {
   it: {
+    'what.kick': 'City builder · Logistica · Pixel art', 'cat.kick': 'Catalogo', 'prod.kick': 'Filiere produttive', 'gal.kick': 'Galleria',
+    'prod.sub': 'Tutto quello che fabbricano le tue aziende, viaggia sulle tue strade e si vende nei tuoi negozi.',
+    'dl.kick': 'Gratis · Senza download', 'dl.title2': 'Pronto a costruire la tua città?',
+    'dl.f1': 'Niente da installare', 'dl.f2': 'Computer e telefono', 'dl.f3': 'Partite salvate', 'dl.f4': "Sempre l'ultima versione",
+    'foot.tag': 'Il city builder retro dove tutto è collegato.', 'foot.game': 'Il gioco', 'foot.what': "Cos'è", 'foot.more': 'Altro',
     'nav.transport': 'Trasporti', 'tr.title': 'Mezzi di trasporto', 'tr.sub': 'Persone e merci si muovono su strada, rotaia, mare e aria.',
     'tr.car': 'Auto', 'tr.carp': 'Gli abitanti arrivano in auto e girano per le tue strade; in autostrada vanno più del doppio più veloci.',
     'tr.bus': 'Autobus', 'tr.busp': 'Fanno il giro delle fermate delle loro linee: così la gente può lavorare lontano da casa.',
@@ -52,6 +57,11 @@ const TEXT = {
     'foot.rights': 'Tutti i diritti riservati.', 'foot.bug': 'Hai trovato un bug? Segnalamelo',
   },
   en: {
+    'what.kick': 'City builder · Logistics · Pixel art', 'cat.kick': 'Catalogue', 'prod.kick': 'Production chains', 'gal.kick': 'Gallery',
+    'prod.sub': 'Everything your companies make, travels along your roads and is sold in your shops.',
+    'dl.kick': 'Free · No downloads', 'dl.title2': 'Ready to build your city?',
+    'dl.f1': 'Nothing to install', 'dl.f2': 'Computer and phone', 'dl.f3': 'Saved games', 'dl.f4': 'Always the latest version',
+    'foot.tag': 'The retro city builder where everything is connected.', 'foot.game': 'The game', 'foot.what': 'What it is', 'foot.more': 'More',
     'nav.transport': 'Transport', 'tr.title': 'Means of transport', 'tr.sub': 'People and goods move by road, rail, sea and air.',
     'tr.car': 'Cars', 'tr.carp': 'Residents drive in and travel your roads; on highways they go more than twice as fast.',
     'tr.bus': 'Buses', 'tr.busp': 'They tour the stops of their lines, so people can work far from home.',
@@ -126,7 +136,16 @@ function renderCatalog(l) {
   list.innerHTML = CATALOG.map((c, i) => '<button type="button" class="cat" data-cat="' + i + '"><h3>' + catIcon(c, i) + esc(c.t[l]) + '</h3>' +
     (CAT_PIC[i] ? '<img class="cimg" src="img/v3/dio-' + CAT_PIC[i] + '.webp" alt="" loading="lazy">' : '') +
     '<span class="cnum">' + c.items.length + ' ' + ITEM_WORD[l] + '</span></button>').join('');
-  prod.innerHTML = PRODUCTS.map(g => '<div class="prow"><b>' + esc(g.t[l]) + '</b><ul>' + g.items.map(i => chip(i, l)).join('') + '</ul></div>').join('');
+  // prodotti (1.1): una scheda per tipo di merce con la sua icona e quanti sono
+  prod.innerHTML = PRODUCTS.map(g => { const ic = (g.items.find(x => x.icon) || {}).icon;
+    return '<div class="pcard"><h4>' + (ic ? '<img src="' + ic + '" alt="">' : '') + '<span>' + esc(g.t[l]) + '</span><small>' + g.items.length + '</small></h4><ul>' + g.items.map(i => chip(i, l)).join('') + '</ul></div>'; }).join('');
+  // nastro che scorre sopra le schede: tutti i prodotti in due file che vanno in versi opposti (si possono premere)
+  const mq = document.getElementById('product-marquee');
+  if (mq) {
+    const all = PRODUCTS.flatMap(g => g.items), half = Math.ceil(all.length / 2);
+    const row = (list, cls) => { const ul = list.map(i => chip(i, l)).join('').replace(/<button /g, '<button tabindex="-1" '); return '<div class="mq-row ' + cls + '"><ul>' + ul + '</ul><ul aria-hidden="true">' + ul + '</ul></div>'; };
+    mq.innerHTML = row(all.slice(0, half), 'go-l') + row(all.slice(half), 'go-r');
+  }
 }
 function openCat(i) {
   const l = CUR_LANG, c = CATALOG[i], box = document.getElementById('info');

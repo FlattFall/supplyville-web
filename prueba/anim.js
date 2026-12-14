@@ -53,13 +53,13 @@
   mark('.updates .pxt, .transport .pxt'); mark('.up-sub');
   mark('.tl li', '', 130);
   mark('.tr-stage', '', 0);
-  $$('.ptitle, .band .sub, .band .hint').forEach(el => el.classList.add('rv'));
+  $$('.ptitle, .band .sub, .band .hint, .kicker').forEach(el => el.classList.add('rv'));
   const markCats = () => mark('#catalog .cat', 'tilt', 80);
   markCats();
   mark('.products', '', 0);
-  $$('.products .prow').forEach(row => $$('.chip', row).forEach((c, i) => { c.classList.add('rv'); c.style.setProperty('--d', Math.min(i * 45, 500) + 'ms'); }));
-  mark('.carousel', '', 0);
-  mark('.play-box', '', 0); mark('.play-text', 'rv-r');
+  mark('.pcard', 'rv-pop', 70);
+  mark('.show', '', 0); mark('.marquee', '', 0);
+  mark('.play-copy', 'rv-l'); mark('.play-devices', 'rv-r'); mark('.perks li', 'rv-pop', 90); mark('.foot-in > *', '', 100);
   mark('.support-box', '', 0);
   $$('.what-pic, .what-feats img, .tl img').forEach((el, i) => { el.classList.add('float'); el.style.setProperty('--fd', (i * -0.7) + 's'); });
 
@@ -197,3 +197,36 @@
   }); };
   new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); start(); } }, { rootMargin: '1200px' }).observe(stage);
 })();
+
+
+// ===== Galleria (1.1): foto grande che cambia da sola con uno zoom lento, miniature con la barra del tempo =====
+(() => {
+  const show = document.querySelector('.show'); if (!show) return;
+  const figs = [...show.querySelectorAll('.show-stage figure')], th = [...show.querySelectorAll('.show-thumbs button')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, DUR = 5200;
+  let cur = 0, timer = 0, seen = false, hold = false;
+  const go = (k, user) => {
+    cur = (k + figs.length) % figs.length;
+    figs.forEach((f, i) => f.classList.toggle('on', i === cur));
+    th.forEach((b, i) => { b.classList.toggle('on', i === cur); b.classList.toggle('done', i < cur); });
+    const bar = th[cur].querySelector('.bar'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';   // ricomincia la barra
+    th[cur].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    clearTimeout(timer); if (!calm && seen && !hold) timer = setTimeout(() => go(cur + 1), DUR);
+    if (user) show.classList.add('touched');
+  };
+  th.forEach((b, i) => b.addEventListener('click', () => go(i, true)));
+  show.querySelector('.show-nav.prev').addEventListener('click', () => go(cur - 1, true));
+  show.querySelector('.show-nav.next').addEventListener('click', () => go(cur + 1, true));
+  // in pausa col mouse sopra (la barra si ferma)
+  show.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; hold = true; show.classList.add('hold'); clearTimeout(timer); });
+  show.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse') return; hold = false; show.classList.remove('hold'); go(cur); });
+  let sx = null;
+  const st = show.querySelector('.show-stage');
+  st.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  st.addEventListener('touchend', e => { if (sx == null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 40) go(cur + (d < 0 ? 1 : -1), true); });
+  // parte quando si vede (prima la barra sarebbe già a metà)
+  new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v && !seen) { seen = true; show.classList.add('run'); go(cur); } else if (!v && seen) { clearTimeout(timer); } else if (v) go(cur); }, { threshold: .35 }).observe(show);
+})();
+
+// ===== Fondo pagina: la freccia in alto compare dopo un po' =====
+(() => { const t = document.querySelector('.to-top'); if (!t) return; t.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); }); })();
