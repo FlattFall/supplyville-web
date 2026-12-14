@@ -71,8 +71,11 @@ async function openGame(W, H) {
     // acqua di un colore pieno (per scontornare le isolette): niente increspature né schiuma
     window.MATTE = col => {
       if (!window.__origWater) { window.__origWater = COLORS[T.WATER].slice(); window.__wd = waterDetail; window.__ds = drawStain; window.__al = aline; window.__poly = poly; window.__shadeC = shadeC; }
-      if (!col) { COLORS[T.WATER] = __origWater.slice(); tintCache.clear(); waterDetail = __wd; drawStain = __ds; aline = __al; poly = __poly; return; }
+      if (!col) { if (window.__wt) { waterTone = __wt; shadeC = __sc2; } COLORS[T.WATER] = __origWater.slice(); tintCache.clear(); waterDetail = __wd; drawStain = __ds; aline = __al; poly = __poly; return; }
       COLORS[T.WATER] = [col, col, col]; tintCache.clear();
+      // gioco 0.26: l'acqua cambia tono con la profondità e a onde: nella foto per lo scontorno resta del colore pieno
+      if (!window.__wt) { window.__wt = waterTone; window.__sc2 = shadeC; }
+      waterTone = (x, y, b) => b; shadeC = (h, k) => (h === col ? h : __sc2(h, k));
       let skip = false;
       waterDetail = () => {}; drawStain = () => { skip = true; };
       aline = function () { if (skip) return; return __al.apply(this, arguments); };
