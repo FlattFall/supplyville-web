@@ -5,11 +5,32 @@ const DONATE_URL = 'https://ko-fi.com/supplyville';
 
 const TEXT = {
   it: {
+    'what.kick': 'City builder · Logistica · Pixel art', 'cat.kick': 'Catalogo', 'prod.kick': 'Filiere produttive', 'gal.kick': 'Galleria',
+    'prod.sub': 'Tutto quello che fabbricano le tue aziende, viaggia sulle tue strade e si vende nei tuoi negozi.',
+    'dl.kick': 'Gratis · Senza download', 'dl.title2': 'Pronto a costruire la tua città?',
+    'dl.f1': 'Niente da installare', 'dl.f2': 'Computer e telefono', 'dl.f3': 'Partite salvate', 'dl.f4': "Sempre l'ultima versione",
+    'foot.tag': 'Il city builder retro dove tutto è collegato.', 'foot.game': 'Il gioco', 'foot.what': "Cos'è", 'foot.more': 'Altro',
+    'nav.transport': 'Trasporti', 'tr.title': 'Mezzi di trasporto', 'tr.sub': 'Persone e merci si muovono su strada, rotaia, mare e aria.',
+    'tr.car': 'Auto', 'tr.carp': 'Gli abitanti arrivano in auto e girano per le tue strade; in autostrada vanno più del doppio più veloci.',
+    'tr.bus': 'Autobus', 'tr.busp': 'Fanno il giro delle fermate delle loro linee: così la gente può lavorare lontano da casa.',
+    'tr.van': 'Furgoni', 'tr.vanp': 'Ogni attività ha i suoi e consegna la merce dove scegli tu.',
+    'tr.train': 'Treni', 'tr.trainp': 'Vapore, diesel e alta velocità, con vagoni merci e passeggeri.',
+    'tr.tram': 'Tram', 'tr.tramp': 'Elettrico, con la linea aerea, per muoversi in città.',
+    'tr.ship': 'Navi', 'tr.shipp': 'Portacontainer tra i porti e petroliere dalle piattaforme in mare.',
+    'tr.plane': 'Aerei', 'tr.planep': "Aeroporto con aerei passeggeri e cargo che volano tra i tuoi aeroporti.",
+    'nav.game': 'Il gioco', 'nav.updates': 'Aggiornamenti', 'nav.cta': 'Gioca ora ▶', 'hero.more': 'Scopri il gioco',
+    'what.title': "Cos'è Supplyville?", 'what.p': 'Un gioco di costruzione e logistica in cui progetti una città produttiva, colleghi le risorse, gestisci le filiere e fai crescere la tua economia.',
+    'wf.1': 'Produci', 'wf.1p': 'Coltiva, estrai e fabbrica più di 50 prodotti.', 'wf.2': 'Collega', 'wf.2p': 'Crea strade, binari, porti e reti di trasporto.',
+    'wf.3': 'Distribuisci', 'wf.3p': 'Porta i prodotti ai negozi e ai cittadini.', 'wf.4': 'Fai crescere', 'wf.4p': 'Allarga la città e sblocca nuove industrie.',
+    'up.title': 'Evoluzione e aggiornamenti', 'up.sub': 'Segui lo sviluppo di Supplyville e scopri tutto quello che abbiamo aggiunto.',
+    'up.1': 'Fondazione', 'up.1p': 'Fattorie, fabbriche, energia, porto e più di 50 prodotti.', 'up.2': 'Treni', 'up.2p': 'Treni e tram, anche su ponti e salite.',
+    'up.3': 'Servizi', 'up.3p': 'Pompieri, ambulanze e campetti da calcio di quartiere.', 'up.4': 'Più dettagli', 'up.4p': 'Fattorie, animali, legno e auto molto più dettagliati.',
+    'up.5': 'Strade', 'up.5p': 'Curve, uscite e svincoli autostradali.',
     'nav.features': 'Caratteristiche', 'nav.gallery': 'Immagini', 'nav.download': 'Scarica', 'nav.play': 'Gioca',
     'hero.badge': 'In sviluppo · novità ogni settimana',
-    'hero.tagline': 'Costruisci la città. Gestisci la filiera.',
-    'hero.lead': "Un city builder isometrico retro dove ogni pagnotta del supermercato è partita come grano in una fattoria. Strade, fabbriche, furgoni, navi, corrente e acqua: decidi tu come funziona tutto.",
-    'hero.play': '▶ Gioca gratis nel browser', 'hero.download': '⏳ Versione per PC a breve',
+    'hero.tagline': 'Costruisci, gestisci e collega la tua città della filiera.',
+    'hero.lead': "Un city builder isometrico retro dove ogni prodotto fa la sua strada: dal campo alla fabbrica, dalla fabbrica al negozio e da lì alla tua città.",
+    'hero.play': '▶ Gioca gratis', 'hero.download': '⏳ Versione per PC a breve',
     'hero.mobile': 'Anche sul telefono: meglio in orizzontale.',
     'feat.title': 'Tutto è collegato',
     'feat.sub': 'Niente spunta dal nulla: ogni prodotto viaggia sulle tue strade, dalla materia prima al negozio.',
@@ -23,8 +44,8 @@ const TEXT = {
     'f7.t': 'Strade come vuoi tu', 'f7.p': 'Autostrade, sensi unici, ponti, tunnel sotto le montagne, autobus... e ogni tanto un incidente.',
     'f8.t': 'Terreno generato', 'f8.p': 'Isole, montagne, boschi e coste diverse in ogni partita, da 128×128 a 1024×1024 caselle.',
     'gal.title': 'Immagini del gioco', 'gal.sub': 'Tutto disegnato nel codice, pixel per pixel, in stile retro.',
-    'gal.1': 'Quartieri, negozi e case di tutti gli stili', 'gal.2': 'Fattorie, campi coltivati e furgoni', 'gal.3': 'Zona industriale ed energia',
-    'gal.4': 'Il centro con i palazzi alti', 'gal.5': 'La costa: navi e piattaforme petrolifere', 'gal.6': 'Isole, montagne e boschi diversi in ogni partita',
+    'gal.1': 'Quartieri pieni di case e negozi', 'gal.2': 'Fattorie, campi coltivati ed energia eolica', 'gal.3': 'Zona industriale accanto alla città',
+    'gal.4': 'Il centro con i palazzi alti', 'gal.5': 'Il porto, le navi e il petrolio in mare', 'gal.6': 'Isole, montagne e boschi diversi in ogni partita',
     'dl.title': 'Gioca', 'dl.t': 'Supplyville per PC', 'dl.p': 'Stiamo preparando la versione da scaricare per installare Supplyville sul tuo computer e giocare anche senza internet. Molto presto sarà disponibile qui!', 'dl.b': '⏳ Prossimamente',
     'dl.web.t': 'Nel browser', 'dl.web.p': 'Senza installare niente e sempre l\'ultima versione. Funziona sul computer e sul telefono (meglio in orizzontale). Le partite si salvano nel browser.', 'dl.web.b': '▶ Gioca ora',
     'dl.win.t': 'Versione per PC', 'dl.win.p': 'Presto potrai scaricare Supplyville e installarlo sul tuo computer. Nel frattempo gioca gratis nel browser.', 'dl.win.b': '⏳ Prossimamente',
@@ -36,11 +57,32 @@ const TEXT = {
     'foot.rights': 'Tutti i diritti riservati.', 'foot.bug': 'Hai trovato un bug? Segnalamelo',
   },
   en: {
+    'what.kick': 'City builder · Logistics · Pixel art', 'cat.kick': 'Catalogue', 'prod.kick': 'Production chains', 'gal.kick': 'Gallery',
+    'prod.sub': 'Everything your companies make, travels along your roads and is sold in your shops.',
+    'dl.kick': 'Free · No downloads', 'dl.title2': 'Ready to build your city?',
+    'dl.f1': 'Nothing to install', 'dl.f2': 'Computer and phone', 'dl.f3': 'Saved games', 'dl.f4': 'Always the latest version',
+    'foot.tag': 'The retro city builder where everything is connected.', 'foot.game': 'The game', 'foot.what': 'What it is', 'foot.more': 'More',
+    'nav.transport': 'Transport', 'tr.title': 'Means of transport', 'tr.sub': 'People and goods move by road, rail, sea and air.',
+    'tr.car': 'Cars', 'tr.carp': 'Residents drive in and travel your roads; on highways they go more than twice as fast.',
+    'tr.bus': 'Buses', 'tr.busp': 'They tour the stops of their lines, so people can work far from home.',
+    'tr.van': 'Vans', 'tr.vanp': 'Every business has its own and delivers goods wherever you choose.',
+    'tr.train': 'Trains', 'tr.trainp': 'Steam, diesel and high-speed, with freight and passenger wagons.',
+    'tr.tram': 'Tram', 'tr.tramp': 'Electric, with overhead wires, to get around the city.',
+    'tr.ship': 'Ships', 'tr.shipp': 'Container ships between ports and tankers from offshore platforms.',
+    'tr.plane': 'Planes', 'tr.planep': 'An airport with passenger and cargo planes flying between your airports.',
+    'nav.game': 'The game', 'nav.updates': 'Updates', 'nav.cta': 'Play now ▶', 'hero.more': 'Discover the game',
+    'what.title': 'What is Supplyville?', 'what.p': 'A building and logistics game where you design a productive city, connect resources, run supply chains and grow your economy.',
+    'wf.1': 'Produce', 'wf.1p': 'Farm, extract and manufacture over 50 products.', 'wf.2': 'Connect', 'wf.2p': 'Build roads, railways, ports and transport networks.',
+    'wf.3': 'Distribute', 'wf.3p': 'Deliver products to shops and citizens.', 'wf.4': 'Grow', 'wf.4p': 'Expand your city and unlock new industries.',
+    'up.title': 'Evolution and updates', 'up.sub': "Follow Supplyville's development and see everything we've added along the way.",
+    'up.1': 'Foundation', 'up.1p': 'Farms, factories, power, a port and over 50 products.', 'up.2': 'Trains', 'up.2p': 'Trains and trams, even over bridges and slopes.',
+    'up.3': 'Services', 'up.3p': 'Fire trucks, ambulances and neighbourhood football pitches.', 'up.4': 'More detail', 'up.4p': 'Farms, animals, wood and cars with far more detail.',
+    'up.5': 'Roads', 'up.5p': 'Curves, exits and highway interchanges.',
     'nav.features': 'Features', 'nav.gallery': 'Screenshots', 'nav.download': 'Download', 'nav.play': 'Play',
     'hero.badge': 'In development · new features every week',
-    'hero.tagline': 'Build the city. Run the supply chain.',
-    'hero.lead': 'A retro isometric city builder where every loaf of bread in the supermarket started as wheat on a farm. Roads, factories, vans, ships, power and water: you decide how it all works.',
-    'hero.play': '▶ Play free in your browser', 'hero.download': '⏳ PC version coming soon',
+    'hero.tagline': 'Build, manage and connect your own supply city.',
+    'hero.lead': 'A retro isometric city builder where every product finds its way: from the field to the factory, from the factory to the shop, and on to your city.',
+    'hero.play': '▶ Play for free', 'hero.download': '⏳ PC version coming soon',
     'hero.mobile': 'Also on your phone: best in landscape.',
     'feat.title': 'Everything is connected',
     'feat.sub': 'Nothing appears out of thin air: every product travels on your roads, from raw material to the shop.',
@@ -54,8 +96,8 @@ const TEXT = {
     'f7.t': 'Roads your way', 'f7.p': 'Highways, one-way streets, bridges, tunnels through mountains, buses... and the occasional crash.',
     'f8.t': 'Generated terrain', 'f8.p': 'Different islands, mountains, forests and coasts every game, from 128×128 to 1024×1024 tiles.',
     'gal.title': 'Screenshots', 'gal.sub': 'Everything drawn in code, pixel by pixel, in retro style.',
-    'gal.1': 'Neighbourhoods, shops and houses of every style', 'gal.2': 'Farms, crop fields and vans', 'gal.3': 'Industrial zone and power',
-    'gal.4': 'Downtown with the tall buildings', 'gal.5': 'The coast: ships and oil platforms', 'gal.6': 'Different islands, mountains and forests every game',
+    'gal.1': 'Neighbourhoods packed with houses and shops', 'gal.2': 'Farms, crop fields and wind power', 'gal.3': 'Industrial zone next to the city',
+    'gal.4': 'Downtown with the tall buildings', 'gal.5': 'The port, ships and offshore oil', 'gal.6': 'Different islands, mountains and forests every game',
     'dl.title': 'Play', 'dl.t': 'Supplyville for PC', 'dl.p': "We're preparing the downloadable version so you can install Supplyville on your computer and play offline. It will be available here very soon!", 'dl.b': '⏳ Coming soon',
     'dl.web.t': 'In your browser', 'dl.web.p': 'Nothing to install and always the latest version. Works on computers and phones (best in landscape). Games are saved in your browser.', 'dl.web.b': '▶ Play now',
     'dl.win.t': 'PC version', 'dl.win.p': 'Soon you will be able to download Supplyville and install it on your computer. In the meantime, play free in your browser.', 'dl.win.b': '⏳ Coming soon',
@@ -68,6 +110,17 @@ const TEXT = {
   },
 };
 
+// 1.1 (14/12, richiesta dell'utente): immagini e icone degli elementi rifatte con il gioco all'ultima versione
+// (tools/render/items2.js e icons2.js, in img/v3/): catalog.js resta quello della 1.0, qui si cambiano solo i percorsi
+if (typeof CATALOG !== 'undefined') for (const it of CATALOG.flatMap(c => c.items).concat(PRODUCTS.flatMap(g => g.items))) {
+  if (it.img) it.img = it.img.replace('img/items/', 'img/v3/items/');
+  if (it.icon) it.icon = it.icon.replace('img/icons/', 'img/v3/icons/');
+  // niente emoji: veicoli con il disegno vero del gioco, sottosuolo e corrente con le icone del gioco
+  const NOEMO = { car: 'img/v3/tr-car1.webp', van: 'img/v3/tr-van.webp', bus: 'img/v3/tr-bus.webp', tanker: 'img/v3/tr-tanker.webp', cargo: 'img/v3/tr-ship.webp',
+    underground: 'img/v3/icons/pipe.png', pylon: 'img/v3/icons/pylon.png' };
+  const key = it.img && it.img.split('/').pop().replace('.jpg', '');
+  if (!it.icon && NOEMO[key]) it.icon = NOEMO[key];
+}
 const ES = {};
 document.querySelectorAll('[data-t]').forEach(e => { ES[e.dataset.t] = e.textContent; });
 const DOC_LANG = { es: 'es', it: 'it', en: 'en' };
@@ -80,9 +133,9 @@ function chip(item, l) {
   const ic = item.icon ? '<img src="' + item.icon + '" alt="">' : '<span class="emo">' + (item.emoji || '') + '</span>';
   return '<li><button type="button" class="chip" data-i="' + i + '">' + ic + esc(item.name[l]) + '</button></li>';
 }
-// categorie del catalogo come schede con l'isoletta vera del gioco (img/v2/dio-*.webp); clic = finestra con gli elementi
+// categorie del catalogo come schede con l'isoletta vera del gioco (img/v3/dio-*.webp); clic = finestra con gli elementi
 const CAT_PIC = ['vehicles', 'roads', 'crops', 'livestock', 'industry', 'shops', 'city', 'water', 'energy'];
-const CAT_ICON = ['img/icons/busDepot.png', null, null, 'img/icons/livestock.png', 'img/icons/factory.png', null, null, null, null];
+const CAT_ICON = ['img/v3/icons/busDepot.png', null, null, 'img/v3/icons/livestock.png', 'img/v3/icons/factory.png', null, null, null, null];
 function catIcon(c, i) {
   const ic = CAT_ICON[i] || (c.items.find(x => x.icon) || {}).icon;
   return ic ? '<img src="' + ic + '" alt="">' : '<span class="emo">' + c.icon + '</span>';
@@ -92,13 +145,22 @@ function renderCatalog(l) {
   const list = document.getElementById('catalog-list'), prod = document.getElementById('product-list');
   if (!list || typeof CATALOG === 'undefined') return;
   list.innerHTML = CATALOG.map((c, i) => '<button type="button" class="cat" data-cat="' + i + '"><h3>' + catIcon(c, i) + esc(c.t[l]) + '</h3>' +
-    (CAT_PIC[i] ? '<img class="cimg" src="img/v2/dio-' + CAT_PIC[i] + '.webp" alt="" loading="lazy">' : '') +
+    (CAT_PIC[i] ? '<img class="cimg" src="img/v3/dio-' + CAT_PIC[i] + '.webp" alt="" loading="lazy">' : '') +
     '<span class="cnum">' + c.items.length + ' ' + ITEM_WORD[l] + '</span></button>').join('');
-  prod.innerHTML = PRODUCTS.map(g => '<div class="prow"><b>' + esc(g.t[l]) + '</b><ul>' + g.items.map(i => chip(i, l)).join('') + '</ul></div>').join('');
+  // prodotti (1.1): una scheda per tipo di merce con la sua icona e quanti sono
+  prod.innerHTML = PRODUCTS.map(g => { const ic = (g.items.find(x => x.icon) || {}).icon;
+    return '<div class="pcard"><h4>' + (ic ? '<img src="' + ic + '" alt="">' : '') + '<span>' + esc(g.t[l]) + '</span><small>' + g.items.length + '</small></h4><ul>' + g.items.map(i => chip(i, l)).join('') + '</ul></div>'; }).join('');
+  // nastro che scorre sopra le schede: tutti i prodotti in due file che vanno in versi opposti (si possono premere)
+  const mq = document.getElementById('product-marquee');
+  if (mq) {
+    const all = PRODUCTS.flatMap(g => g.items), half = Math.ceil(all.length / 2);
+    const row = (list, cls) => { const ul = list.map(i => chip(i, l)).join('').replace(/<button /g, '<button tabindex="-1" '); return '<div class="mq-row ' + cls + '"><ul>' + ul + '</ul><ul aria-hidden="true">' + ul + '</ul></div>'; };
+    mq.innerHTML = row(all.slice(0, half), 'go-l') + row(all.slice(half), 'go-r');
+  }
 }
 function openCat(i) {
   const l = CUR_LANG, c = CATALOG[i], box = document.getElementById('info');
-  const pic = CAT_PIC[i] ? '<img class="info-cat-pic" src="img/v2/dio-' + CAT_PIC[i] + '.webp" alt="">' : '';
+  const pic = CAT_PIC[i] ? '<img class="info-cat-pic" src="img/v3/dio-' + CAT_PIC[i] + '.webp" alt="">' : '';
   box.querySelector('.info-body').innerHTML = pic + '<div class="info-head">' + catIcon(c, i) + '<h3>' + esc(c.t[l]) + '</h3></div>' +
     '<p class="hint" style="margin:0 0 10px;text-align:left">' + esc(document.querySelector('[data-t="cat.hint"]').textContent) + '</p>' +
     '<div class="info-chips"><ul>' + c.items.map(it => chip(it, l)).join('') + '</ul></div>';

@@ -16,8 +16,8 @@
 <link rel="apple-touch-icon" href="img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=13">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@600;700&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=20">
 </head>
 <body>
 
@@ -25,45 +25,62 @@
   <a class="brand" href="#top"><img src="img/icon.png" alt="" width="36" height="36"><span>SUPPLYVILLE</span></a>
   <nav class="links">
     <a href="jugar/" class="nav-play" data-t="nav.play">Jugar</a>
-    <a href="#features" data-t="nav.features">Características</a>
+    <a href="#que-es" data-t="nav.game">El juego</a>
+    <a href="#transporte" data-t="nav.transport">Transporte</a>
     <a href="#gallery" data-t="nav.gallery">Imágenes</a>
   </nav>
   <div class="langs" role="group" aria-label="Idioma">
     <button data-lang="es">ES</button><button data-lang="it">IT</button><button data-lang="en">EN</button>
   </div>
+  <a class="btn btn-small nav-cta" href="jugar/" data-t="nav.cta">Jugar ahora ▶</a>
 </header>
 
 <!-- Tutte le immagini sono prese dal gioco vero (render con Playwright: tools/render/) -->
-<section class="hero" id="top">
-  <div class="hero-inner">
-    <span class="badge" data-t="hero.badge">En desarrollo · nuevas funciones cada semana</span>
-    <h1 class="logo">SUPPLYVILLE</h1>
-    <p class="tagline" data-t="hero.tagline">Construye la ciudad. Gestiona la cadena de suministro.</p>
-    <p class="lead" data-t="hero.lead">Un city builder isométrico retro donde cada pan del supermercado empezó como trigo en una granja. Carreteras, fábricas, furgonetas, barcos, electricidad y agua: tú decides cómo funciona todo.</p>
-    <div class="cta"><a class="btn btn-big" href="jugar/" data-t="hero.play">▶ Juega gratis en el navegador</a></div>
-    <p class="hero-note" data-t="hero.mobile">También en el móvil: mejor en horizontal.</p>
-  </div>
-</section>
-
-<section class="band band-country" id="features">
-  <div class="wrap">
-    <h2 class="ptitle" data-t="feat.title">Todo está conectado</h2>
-    <p class="sub" data-t="feat.sub">Nada aparece de la nada: cada producto viaja por tus carreteras, desde la materia prima hasta la tienda.</p>
-    <div class="chain" aria-label="Cadena de producción">
-      <div class="step"><img src="img/v2/dio-farm.webp" alt=""><span data-t="chain.1">Granja</span><small data-t="chain.1s">trigo</small></div>
-      <i class="arrow" aria-hidden="true"></i>
-      <div class="step"><img src="img/v2/dio-factory.webp" alt=""><span data-t="chain.2">Fábrica</span><small data-t="chain.2s">harina</small></div>
-      <i class="arrow" aria-hidden="true"></i>
-      <div class="step"><img src="img/v2/dio-bakery.webp" alt=""><span data-t="chain.3">Panadería</span><small data-t="chain.3s">pan y tartas</small></div>
-      <i class="arrow" aria-hidden="true"></i>
-      <div class="step"><img src="img/v2/dio-supermarket.webp" alt=""><span data-t="chain.4">Supermercado</span><small data-t="chain.4s">impuestos = dinero</small></div>
+<section class="hero2" id="top">
+  <div class="hero2-in">
+    <h1 class="logo">SUPPL<span class="ky">Y</span>VILLE</h1>
+    <p class="h2-tag" data-t="hero.tagline">Construye, gestiona y conecta tu propia ciudad de suministro.</p>
+    <p class="h2-lead" data-t="hero.lead">Un city builder isométrico retro donde cada producto sigue su camino: del campo a la fábrica, de la fábrica a la tienda y de ahí a tu ciudad.</p>
+    <div class="h2-cta">
+      <a class="btn btn-big" href="jugar/" data-t="hero.play">▶ Jugar gratis</a>
+      <a class="btn-ghost" href="#que-es" data-t="hero.more">Descubre el juego</a>
     </div>
   </div>
 </section>
 
-<section class="band band-nature" id="catalog">
+<section class="what" id="que-es">
+  <div class="what-in">
+    <img class="what-pic" src="img/v3/dio-livestock.webp" alt="">
+    <div class="what-text">
+      <span class="kicker" data-t="what.kick">City builder · Logística · Pixel art</span>
+      <h2 class="pxt" data-t="what.title">¿Qué es Supplyville?</h2>
+      <p data-t="what.p">Un juego de construcción y logística donde diseñas una ciudad productiva, conectas recursos, gestionas cadenas de suministro y haces crecer tu economía.</p>
+    </div>
+  </div>
+  <div class="flow-wrap">
+    <div class="flow-road" aria-hidden="true"><img class="flow-van" src="img/v3/tr-van.webp" alt=""></div>
+    <ul class="what-feats">
+      <li><i class="n">01</i><img src="img/v3/dio-factory.webp" alt=""><b data-t="wf.1">Produce</b><span data-t="wf.1p">Cultiva, extrae y fabrica más de 50 productos.</span></li>
+      <li><i class="n">02</i><img src="img/v3/dio-vehicles.webp" alt=""><b data-t="wf.2">Conecta</b><span data-t="wf.2p">Crea carreteras, vías de tren, puertos y redes de transporte.</span></li>
+      <li><i class="n">03</i><img src="img/v3/dio-supermarket.webp" alt=""><b data-t="wf.3">Distribuye</b><span data-t="wf.3p">Lleva los productos a tiendas y ciudadanos.</span></li>
+      <li><i class="n">04</i><img src="img/v3/dio-city.webp" alt=""><b data-t="wf.4">Haz crecer</b><span data-t="wf.4p">Amplía tu ciudad y desbloquea nuevas industrias.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- Medios de transporte (14/12, richiesta dell'utente: al posto degli aggiornamenti). Scena e veicoli VERI del gioco
+     (tools/render/transport.js): i veicoli si muovono sopra la scena con anim.js usando transport.json -->
+<section class="transport" id="transporte">
+  <h2 class="pxt" data-t="tr.title">Medios de transporte</h2>
+  <p class="up-sub" data-t="tr.sub">Personas y mercancías se mueven por carretera, tren, mar y aire.</p>
+  <div class="tr-stage" aria-hidden="true"><div class="tr-world"></div></div>
+</section>
+
+<div class="skyfall">
+<section class="band" id="catalog">
   <div class="wrap">
     <div class="ttl-box">
+      <span class="kicker" data-t="cat.kick">Catálogo</span>
       <h2 class="ptitle dark-t" data-t="cat.title">Todo lo que hay en Supplyville</h2>
       <p class="sub" data-t="cat.sub">Vehículos, carreteras, cultivos, tiendas, agua, energía... y más de 50 productos que viajan por tu ciudad.</p>
       <p class="hint" data-t="cat.hint">👆 Toca un elemento para ver para qué sirve</p>
@@ -72,51 +89,73 @@
   </div>
 </section>
 
-<section class="band band-town" id="products">
+<section class="band" id="products">
+  <div class="wrap">
+    <div class="ttl-box">
+      <span class="kicker" data-t="prod.kick">Cadenas de producción</span>
+      <h2 class="ptitle dark-t" data-t="cat.prod">Productos</h2>
+      <p class="sub" data-t="prod.sub">Todo lo que fabrican tus empresas, viaja por tus carreteras y se vende en tus tiendas.</p>
+    </div>
+  </div>
+  <div class="marquee" id="product-marquee" aria-hidden="true"></div>
   <div class="wrap">
     <div class="products">
-      <h3 data-t="cat.prod">Productos</h3>
-      <div id="product-list"></div>
+      <div id="product-list" class="pgrid"></div>
     </div>
   </div>
 </section>
 
 <section class="band band-gallery" id="gallery">
   <div class="wrap">
+    <span class="kicker" data-t="gal.kick">Galería</span>
     <h2 class="ptitle" data-t="gal.title">Imágenes del juego</h2>
     <p class="sub light" data-t="gal.sub">Todo dibujado en código, píxel a píxel, en estilo retro.</p>
-    <div class="carousel">
-      <button type="button" class="car-btn prev" aria-label="Anterior">‹</button>
-      <div class="car-view"><div class="car-track">
-        <figure><img src="img/v2/gal-city.jpg" alt="" loading="lazy"><figcaption data-t="gal.1">Barrios, tiendas y casas de todos los estilos</figcaption></figure>
-        <figure><img src="img/v2/gal-farm.jpg" alt="" loading="lazy"><figcaption data-t="gal.2">Granjas, campos de cultivo y furgonetas</figcaption></figure>
-        <figure><img src="img/v2/gal-industry.jpg" alt="" loading="lazy"><figcaption data-t="gal.3">Zona industrial y energía</figcaption></figure>
-        <figure><img src="img/v2/gal-center.jpg" alt="" loading="lazy"><figcaption data-t="gal.4">El centro con los edificios altos</figcaption></figure>
-        <figure><img src="img/v2/gal-sea.jpg" alt="" loading="lazy"><figcaption data-t="gal.5">La costa: barcos y plataformas petrolíferas</figcaption></figure>
-        <figure><img src="img/v2/gal-nature.jpg" alt="" loading="lazy"><figcaption data-t="gal.6">Islas, montañas y bosques distintos en cada partida</figcaption></figure>
-      </div></div>
-      <button type="button" class="car-btn next" aria-label="Siguiente">›</button>
+    <div class="show">
+      <div class="show-stage">
+        <figure class="on"><img src="img/v3/gal-dense.jpg" alt=""><figcaption><i>01</i><span data-t="gal.1">Barrios llenos de casas y tiendas</span></figcaption></figure>
+        <figure><img src="img/v3/gal-farm.jpg" alt="" loading="lazy"><figcaption><i>02</i><span data-t="gal.2">Granjas, campos de cultivo y energía eólica</span></figcaption></figure>
+        <figure><img src="img/v3/gal-industry.jpg" alt="" loading="lazy"><figcaption><i>03</i><span data-t="gal.3">Zona industrial junto a la ciudad</span></figcaption></figure>
+        <figure><img src="img/v3/gal-center.jpg" alt="" loading="lazy"><figcaption><i>04</i><span data-t="gal.4">El centro con los edificios altos</span></figcaption></figure>
+        <figure><img src="img/v3/gal-sea.jpg" alt="" loading="lazy"><figcaption><i>05</i><span data-t="gal.5">El puerto, los barcos y el petróleo en el mar</span></figcaption></figure>
+        <button type="button" class="show-nav prev" aria-label="Anterior">‹</button>
+        <button type="button" class="show-nav next" aria-label="Siguiente">›</button>
+      </div>
+      <div class="show-thumbs">
+        <button type="button" class="on" aria-label="1"><img src="img/v3/gal-dense.jpg" alt="" loading="lazy"><span class="bar"></span></button>
+        <button type="button" aria-label="2"><img src="img/v3/gal-farm.jpg" alt="" loading="lazy"><span class="bar"></span></button>
+        <button type="button" aria-label="3"><img src="img/v3/gal-industry.jpg" alt="" loading="lazy"><span class="bar"></span></button>
+        <button type="button" aria-label="4"><img src="img/v3/gal-center.jpg" alt="" loading="lazy"><span class="bar"></span></button>
+        <button type="button" aria-label="5"><img src="img/v3/gal-sea.jpg" alt="" loading="lazy"><span class="bar"></span></button>
+      </div>
     </div>
-    <div class="car-dots" role="tablist"></div>
   </div>
 </section>
+</div>
 
-<section class="band band-play" id="download">
-  <div class="wrap">
-    <h2 class="ptitle" data-t="dl.title">Jugar</h2>
-    <div class="play-box">
-      <div class="laptop" aria-hidden="true"><div class="lap-screen"><img src="img/v2/play-screen.jpg" alt=""></div><div class="lap-base"></div></div>
-      <div class="play-text">
-        <h3 data-t="dl.web.t">En el navegador</h3>
-        <p data-t="dl.web.p">Sin instalar nada y siempre la última versión. Funciona en el ordenador y en el móvil (mejor en horizontal). Las partidas se guardan en el navegador.</p>
-        <a class="btn btn-big" href="jugar/" data-t="dl.web.b">▶ Jugar ahora</a>
-      </div>
+<section class="band band-dark play2" id="download">
+  <div class="wrap play-grid">
+    <div class="play-copy">
+      <span class="kicker" data-t="dl.kick">Gratis · Sin descargas</span>
+      <h2 class="pxt" data-t="dl.title2">¿Listo para construir tu ciudad?</h2>
+      <p data-t="dl.web.p">Sin instalar nada y siempre la última versión. Funciona en el ordenador y en el móvil (mejor en horizontal). Las partidas se guardan en el navegador.</p>
+      <ul class="perks">
+        <li data-t="dl.f1">Sin instalar nada</li>
+        <li data-t="dl.f2">Ordenador y móvil</li>
+        <li data-t="dl.f3">Partidas guardadas</li>
+        <li data-t="dl.f4">Siempre la última versión</li>
+      </ul>
+      <a class="btn btn-big" href="jugar/" data-t="dl.web.b">▶ Jugar ahora</a>
+    </div>
+    <div class="play-devices">
+      <div class="lap-wrap"><svg class="lap-svg" viewBox="0 0 600 422" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Supplyville"><defs><linearGradient id="lid2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d4462"/><stop offset="1" stop-color="#232739"/></linearGradient><linearGradient id="deck2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd4df"/><stop offset="1" stop-color="#eef0f5"/></linearGradient><linearGradient id="glare2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".03"/></linearGradient></defs><ellipse cx="300" cy="402" rx="270" ry="16" fill="rgba(0,0,0,.28)"/><g class="lap-lid"><rect x="78" y="8" width="444" height="288" rx="18" fill="url(#lid2)" stroke="#14161f" stroke-width="5"/><rect x="84" y="14" width="432" height="276" rx="13" fill="none" stroke="#4a5070" stroke-width="2"/><rect x="95" y="27" width="410" height="258" fill="#0b0d16"/><g class="lap-on"><image href="img/v3/play-screen.jpg" x="98" y="30" width="404" height="252" preserveAspectRatio="xMidYMid slice"/><polygon points="98,30 348,30 219,282 98,282" fill="url(#glare2)"/></g><circle cx="300" cy="20" r="3" fill="#5f6788"/></g><rect x="70" y="294" width="460" height="10" rx="3" fill="#30354a" stroke="#14161f" stroke-width="4"/><polygon points="70,304 530,304 586,374 14,374" fill="url(#deck2)" stroke="#14161f" stroke-width="5" stroke-linejoin="round"/><path d="M14 374 L586 374 L578 388 Q300 390 22 388 Z" fill="#9aa1b4" stroke="#14161f" stroke-width="5" stroke-linejoin="round"/><path d="M262 375 Q300 382 338 375" fill="none" stroke="#6d7389" stroke-width="3"/><polygon points="102.1,311.0 497.9,311.0 520.5,344.6 79.5,344.6" fill="#2a2e40" stroke="#14161f" stroke-width="2.5" stroke-linejoin="round"/><polygon points="112.1,313.1 135.4,313.1 132.7,318.0 109.0,318.0" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="112.1,313.1 135.4,313.1 134.7,314.4 111.3,314.4" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="139.2,313.1 162.5,313.1 160.2,318.0 136.5,318.0" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="139.2,313.1 162.5,313.1 161.9,314.4 138.5,314.4" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="166.3,313.1 189.6,313.1 187.8,318.0 164.1,318.0" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="166.3,313.1 189.6,313.1 189.2,314.4 165.7,314.4" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="193.4,313.1 216.7,313.1 215.4,318.0 191.7,318.0" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="193.4,313.1 216.7,313.1 216.4,314.4 193.0,314.4" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="220.5,313.1 243.9,313.1 242.9,318.0 219.2,318.0" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="220.5,313.1 243.9,313.1 243.6,314.4 220.2,314.4" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="247.7,313.1 271.0,313.1 270.5,318.0 246.8,318.0" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="247.7,313.1 271.0,313.1 270.9,314.4 247.4,314.4" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="274.8,313.1 298.1,313.1 298.1,318.0 274.4,318.0" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="274.8,313.1 298.1,313.1 298.1,314.4 274.7,314.4" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="301.9,313.1 325.2,313.1 325.6,318.0 301.9,318.0" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="301.9,313.1 325.2,313.1 325.3,314.4 301.9,314.4" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="329.0,313.1 352.3,313.1 353.2,318.0 329.5,318.0" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="329.0,313.1 352.3,313.1 352.6,314.4 329.1,314.4" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="356.1,313.1 379.5,313.1 380.8,318.0 357.1,318.0" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="356.1,313.1 379.5,313.1 379.8,314.4 356.4,314.4" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="383.3,313.1 406.6,313.1 408.3,318.0 384.6,318.0" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="383.3,313.1 406.6,313.1 407.0,314.4 383.6,314.4" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="410.4,313.1 433.7,313.1 435.9,318.0 412.2,318.0" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="410.4,313.1 433.7,313.1 434.3,314.4 410.8,314.4" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="437.5,313.1 460.8,313.1 463.5,318.0 439.8,318.0" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="437.5,313.1 460.8,313.1 461.5,314.4 438.1,314.4" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="464.6,313.1 487.9,313.1 491.0,318.0 467.3,318.0" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="464.6,313.1 487.9,313.1 488.7,314.4 465.3,314.4" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="108.2,319.3 132.0,319.3 129.3,324.2 105.1,324.2" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="108.2,319.3 132.0,319.3 131.3,320.5 107.4,320.5" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="135.9,319.3 159.7,319.3 157.4,324.2 133.2,324.2" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="135.9,319.3 159.7,319.3 159.1,320.5 135.2,320.5" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="163.5,319.3 187.3,319.3 185.5,324.2 161.3,324.2" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="163.5,319.3 187.3,319.3 186.9,320.5 163.0,320.5" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="191.2,319.3 215.0,319.3 213.6,324.2 189.5,324.2" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="191.2,319.3 215.0,319.3 214.7,320.5 190.8,320.5" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="218.9,319.3 242.7,319.3 241.8,324.2 217.6,324.2" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="218.9,319.3 242.7,319.3 242.5,320.5 218.6,320.5" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="246.6,319.3 270.4,319.3 269.9,324.2 245.7,324.2" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="246.6,319.3 270.4,319.3 270.3,320.5 246.4,320.5" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="274.3,319.3 298.1,319.3 298.0,324.2 273.8,324.2" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="274.3,319.3 298.1,319.3 298.1,320.5 274.1,320.5" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="301.9,319.3 325.7,319.3 326.2,324.2 302.0,324.2" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="301.9,319.3 325.7,319.3 325.9,320.5 301.9,320.5" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="329.6,319.3 353.4,319.3 354.3,324.2 330.1,324.2" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="329.6,319.3 353.4,319.3 353.6,320.5 329.7,320.5" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="357.3,319.3 381.1,319.3 382.4,324.2 358.2,324.2" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="357.3,319.3 381.1,319.3 381.4,320.5 357.5,320.5" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="385.0,319.3 408.8,319.3 410.5,324.2 386.4,324.2" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="385.0,319.3 408.8,319.3 409.2,320.5 385.3,320.5" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="412.7,319.3 436.5,319.3 438.7,324.2 414.5,324.2" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="412.7,319.3 436.5,319.3 437.0,320.5 413.1,320.5" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="440.3,319.3 464.1,319.3 466.8,324.2 442.6,324.2" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="440.3,319.3 464.1,319.3 464.8,320.5 440.9,320.5" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="468.0,319.3 491.8,319.3 494.9,324.2 470.7,324.2" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="468.0,319.3 491.8,319.3 492.6,320.5 468.7,320.5" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="104.3,325.4 130.7,325.4 128.0,330.3 101.2,330.3" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="104.3,325.4 130.7,325.4 130.0,326.7 103.5,326.7" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="134.7,325.4 161.1,325.4 158.9,330.3 132.1,330.3" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="134.7,325.4 161.1,325.4 160.6,326.7 134.0,326.7" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="165.1,325.4 191.6,325.4 189.8,330.3 163.0,330.3" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="165.1,325.4 191.6,325.4 191.1,326.7 164.6,326.7" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="195.5,325.4 222.0,325.4 220.7,330.3 193.9,330.3" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="195.5,325.4 222.0,325.4 221.7,326.7 195.1,326.7" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="225.9,325.4 252.4,325.4 251.6,330.3 224.8,330.3" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="225.9,325.4 252.4,325.4 252.2,326.7 225.6,326.7" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="256.4,325.4 282.8,325.4 282.5,330.3 255.7,330.3" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="256.4,325.4 282.8,325.4 282.7,326.7 256.2,326.7" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="286.8,325.4 313.2,325.4 313.4,330.3 286.6,330.3" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="286.8,325.4 313.2,325.4 313.3,326.7 286.7,326.7" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="317.2,325.4 343.6,325.4 344.3,330.3 317.5,330.3" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="317.2,325.4 343.6,325.4 343.8,326.7 317.3,326.7" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="347.6,325.4 374.1,325.4 375.2,330.3 348.4,330.3" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="347.6,325.4 374.1,325.4 374.4,326.7 347.8,326.7" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="378.0,325.4 404.5,325.4 406.1,330.3 379.3,330.3" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="378.0,325.4 404.5,325.4 404.9,326.7 378.3,326.7" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="408.4,325.4 434.9,325.4 437.0,330.3 410.2,330.3" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="408.4,325.4 434.9,325.4 435.4,326.7 408.9,326.7" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="438.9,325.4 465.3,325.4 467.9,330.3 441.1,330.3" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="438.9,325.4 465.3,325.4 466.0,326.7 439.4,326.7" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="469.3,325.4 495.7,325.4 498.8,330.3 472.0,330.3" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="469.3,325.4 495.7,325.4 496.5,326.7 470.0,326.7" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="100.4,331.6 129.9,331.6 127.3,336.5 97.3,336.5" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="100.4,331.6 129.9,331.6 129.3,332.8 99.6,332.8" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="134.0,331.6 163.5,331.6 161.4,336.5 131.4,336.5" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="134.0,331.6 163.5,331.6 163.0,332.8 133.3,332.8" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="167.6,331.6 197.2,331.6 195.6,336.5 165.5,336.5" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="167.6,331.6 197.2,331.6 196.7,332.8 167.1,332.8" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="201.2,331.6 230.8,331.6 229.7,336.5 199.7,336.5" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="201.2,331.6 230.8,331.6 230.5,332.8 200.8,332.8" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="234.8,331.6 264.4,331.6 263.8,336.5 233.8,336.5" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="234.8,331.6 264.4,331.6 264.2,332.8 234.5,332.8" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="268.4,331.6 298.0,331.6 298.0,336.5 267.9,336.5" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="268.4,331.6 298.0,331.6 298.0,332.8 268.3,332.8" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="302.0,331.6 331.6,331.6 332.1,336.5 302.0,336.5" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="302.0,331.6 331.6,331.6 331.7,332.8 302.0,332.8" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="335.6,331.6 365.2,331.6 366.2,336.5 336.2,336.5" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="335.6,331.6 365.2,331.6 365.5,332.8 335.8,332.8" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="369.2,331.6 398.8,331.6 400.3,336.5 370.3,336.5" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="369.2,331.6 398.8,331.6 399.2,332.8 369.5,332.8" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="402.8,331.6 432.4,331.6 434.5,336.5 404.4,336.5" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="402.8,331.6 432.4,331.6 432.9,332.8 403.3,332.8" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="436.5,331.6 466.0,331.6 468.6,336.5 438.6,336.5" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="436.5,331.6 466.0,331.6 466.7,332.8 437.0,332.8" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="470.1,331.6 499.6,331.6 502.7,336.5 472.7,336.5" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="470.1,331.6 499.6,331.6 500.4,332.8 470.7,332.8" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="96.5,337.7 138.0,337.7 135.6,342.6 93.4,342.6" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="96.5,337.7 138.0,337.7 137.4,339.0 95.7,339.0" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="142.1,337.7 183.7,337.7 182.0,342.6 139.7,342.6" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="142.1,337.7 183.7,337.7 183.3,339.0 141.5,339.0" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="187.8,337.7 229.4,337.7 228.3,342.6 186.1,342.6" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="187.8,337.7 229.4,337.7 229.1,339.0 187.4,339.0" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="233.5,337.7 389.3,337.7 390.7,342.6 232.5,342.6" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="233.5,337.7 389.3,337.7 389.7,339.0 233.3,339.0" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="393.4,337.7 435.0,337.7 437.1,342.6 394.9,342.6" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="393.4,337.7 435.0,337.7 435.5,339.0 393.8,339.0" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="439.1,337.7 480.7,337.7 483.5,342.6 441.2,342.6" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="439.1,337.7 480.7,337.7 481.4,339.0 439.7,339.0" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="484.8,337.7 503.5,337.7 506.6,342.6 487.6,342.6" fill="#5a6180" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="484.8,337.7 503.5,337.7 504.3,339.0 485.5,339.0" fill="#6e76a0" stroke="none" stroke-width="0" stroke-linejoin="round"/><polygon points="225.3,350.2 374.7,350.2 379.0,369.1 221.0,369.1" fill="#c9ced9" stroke="#8d93a6" stroke-width="2.5" stroke-linejoin="round"/><rect x="540" y="362" width="10" height="4" rx="2" fill="#5ee06e"/></svg></div>
+      <div class="phone" aria-hidden="true"><div class="phone-in"><img src="img/v3/play-screen.jpg" alt=""></div></div>
     </div>
   </div>
 </section>
 
 <section class="section support" id="support" hidden>
   <div class="support-box">
+    <svg class="heart" viewBox="-1 -1 9 8" aria-hidden="true"><g fill="#111" transform="translate(.35 .35)"><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/></g><g fill="#e2332e"><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/></g><g fill="#ff8a80"><rect x="1" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/></g></svg>
     <h2 data-t="don.title">Apoya el desarrollo</h2>
     <p data-t="don.p1">Supplyville lo estoy creando yo solo, en mi tiempo libre. Si te gusta el proyecto y quieres verlo crecer más rápido, una pequeña donación me ayuda muchísimo a dedicarle más horas y añadir nuevas funciones.</p>
     <p class="support-small" data-t="don.p2">Es totalmente voluntario: el juego seguirá avanzando igual. ¡Gracias por estar aquí!</p>
@@ -124,9 +163,32 @@
   </div>
 </section>
 
-<footer class="foot">
-  <p>© 2026 <b>SUPPLYVILLE</b> · <span data-t="foot.rights">Todos los derechos reservados.</span></p>
-  <p><button type="button" class="linkbtn" id="cookie-open" data-t="ck.settings">Configuración de cookies</button></p>
+<footer class="foot foot2">
+  <div class="foot-sky" aria-hidden="true"></div>
+  <div class="foot-in">
+    <div class="foot-brand">
+      <a class="brand" href="#top"><img src="img/icon.png" alt="" width="40" height="40"><span>SUPPLYVILLE</span></a>
+      <p data-t="foot.tag">El city builder retro donde todo está conectado.</p>
+      <a class="btn btn-small" href="jugar/" data-t="nav.cta">Jugar ahora ▶</a>
+    </div>
+    <nav class="foot-col">
+      <b data-t="foot.game">El juego</b>
+      <a href="#que-es" data-t="foot.what">Qué es</a>
+      <a href="#transporte" data-t="nav.transport">Transporte</a>
+      <a href="#catalog" data-t="cat.kick">Catálogo</a>
+      <a href="#gallery" data-t="nav.gallery">Imágenes</a>
+    </nav>
+    <div class="foot-col">
+      <b data-t="foot.more">Más</b>
+      <a href="jugar/" data-t="nav.play">Jugar</a>
+      <a href="#support" data-t="don.title">Apoya el desarrollo</a>
+      <button type="button" class="linkbtn" id="cookie-open" data-t="ck.settings">Configuración de cookies</button>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <p>© 2026 <b>SUPPLYVILLE</b> · <span data-t="foot.rights">Todos los derechos reservados.</span></p>
+    <a class="to-top" href="#top" aria-label="Arriba">↑</a>
+  </div>
 </footer>
 
 <div id="cookies" class="cookies" hidden role="dialog" aria-live="polite">
@@ -145,8 +207,11 @@
 </div>
 
 <script src="catalog.js?v=9"></script>
-<script src="site.js?v=13"></script>
+<script src="site.js?v=20"></script>
 <!-- Statistiche delle visite (GoatCounter: senza cookie) -->
 <script data-goatcounter="https://supplyville.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="anim.css?v=20">
+<link rel="stylesheet" href="look.css?v=20">
+<script src="anim.js?v=20"></script>
 </body>
 </html>
