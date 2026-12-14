@@ -5,6 +5,14 @@ const DONATE_URL = 'https://ko-fi.com/supplyville';
 
 const TEXT = {
   it: {
+    'nav.transport': 'Trasporti', 'tr.title': 'Mezzi di trasporto', 'tr.sub': 'Persone e merci si muovono su strada, rotaia, mare e aria.',
+    'tr.car': 'Auto', 'tr.carp': 'Gli abitanti arrivano in auto e girano per le tue strade; in autostrada vanno più del doppio più veloci.',
+    'tr.bus': 'Autobus', 'tr.busp': 'Fanno il giro delle fermate delle loro linee: così la gente può lavorare lontano da casa.',
+    'tr.van': 'Furgoni', 'tr.vanp': 'Ogni attività ha i suoi e consegna la merce dove scegli tu.',
+    'tr.train': 'Treni', 'tr.trainp': 'Vapore, diesel e alta velocità, con vagoni merci e passeggeri.',
+    'tr.tram': 'Tram', 'tr.tramp': 'Elettrico, con la linea aerea, per muoversi in città.',
+    'tr.ship': 'Navi', 'tr.shipp': 'Portacontainer tra i porti e petroliere dalle piattaforme in mare.',
+    'tr.plane': 'Aerei', 'tr.planep': "Aeroporto con aerei passeggeri e cargo che volano tra i tuoi aeroporti.",
     'nav.game': 'Il gioco', 'nav.updates': 'Aggiornamenti', 'nav.cta': 'Gioca ora ▶', 'hero.more': 'Scopri il gioco',
     'what.title': "Cos'è Supplyville?", 'what.p': 'Un gioco di costruzione e logistica in cui progetti una città produttiva, colleghi le risorse, gestisci le filiere e fai crescere la tua economia.',
     'wf.1': 'Produci', 'wf.1p': 'Coltiva, estrai e fabbrica più di 50 prodotti.', 'wf.2': 'Collega', 'wf.2p': 'Crea strade, binari, porti e reti di trasporto.',
@@ -44,6 +52,14 @@ const TEXT = {
     'foot.rights': 'Tutti i diritti riservati.', 'foot.bug': 'Hai trovato un bug? Segnalamelo',
   },
   en: {
+    'nav.transport': 'Transport', 'tr.title': 'Means of transport', 'tr.sub': 'People and goods move by road, rail, sea and air.',
+    'tr.car': 'Cars', 'tr.carp': 'Residents drive in and travel your roads; on highways they go more than twice as fast.',
+    'tr.bus': 'Buses', 'tr.busp': 'They tour the stops of their lines, so people can work far from home.',
+    'tr.van': 'Vans', 'tr.vanp': 'Every business has its own and delivers goods wherever you choose.',
+    'tr.train': 'Trains', 'tr.trainp': 'Steam, diesel and high-speed, with freight and passenger wagons.',
+    'tr.tram': 'Tram', 'tr.tramp': 'Electric, with overhead wires, to get around the city.',
+    'tr.ship': 'Ships', 'tr.shipp': 'Container ships between ports and tankers from offshore platforms.',
+    'tr.plane': 'Planes', 'tr.planep': 'An airport with passenger and cargo planes flying between your airports.',
     'nav.game': 'The game', 'nav.updates': 'Updates', 'nav.cta': 'Play now ▶', 'hero.more': 'Discover the game',
     'what.title': 'What is Supplyville?', 'what.p': 'A building and logistics game where you design a productive city, connect resources, run supply chains and grow your economy.',
     'wf.1': 'Produce', 'wf.1p': 'Farm, extract and manufacture over 50 products.', 'wf.2': 'Connect', 'wf.2p': 'Build roads, railways, ports and transport networks.',

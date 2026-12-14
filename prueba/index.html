@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@600;700&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="prueba/site.css?v=2">
+<link rel="stylesheet" href="prueba/site.css?v=3">
 </head>
 <body>
 
@@ -28,7 +28,7 @@
   <nav class="links">
     <a href="jugar/" class="nav-play" data-t="nav.play">Jugar</a>
     <a href="prueba/#que-es" data-t="nav.game">El juego</a>
-    <a href="prueba/#updates" data-t="nav.updates">Actualizaciones</a>
+    <a href="prueba/#transporte" data-t="nav.transport">Transporte</a>
     <a href="prueba/#gallery" data-t="nav.gallery">Imágenes</a>
   </nav>
   <div class="langs" role="group" aria-label="Idioma">
@@ -66,17 +66,21 @@
   </div>
 </section>
 
-<!-- Linea delle versioni: numeri e contenuti VERI dai commit di city-builder (0.4 = prima versione numerata, con tutto il gioco base) -->
-<section class="updates" id="updates">
-  <h2 class="pxt" data-t="up.title">Evolución y actualizaciones</h2>
-  <p class="up-sub" data-t="up.sub">Sigue el desarrollo de Supplyville y descubre todo lo que hemos ido añadiendo.</p>
-  <ol class="tl">
-    <li><img src="img/v3/dio-crops.webp" alt=""><div><i>v0.4</i><b data-t="up.1">Fundación</b><span data-t="up.1p">Granjas, fábricas, energía, puerto y más de 50 productos.</span></div></li>
-    <li><img src="img/v3/dio-trains.webp" alt=""><div><i>v0.6</i><b data-t="up.2">Trenes</b><span data-t="up.2p">Trenes y tranvías, también por puentes y cuestas.</span></div></li>
-    <li><img src="img/v3/dio-services.webp" alt=""><div><i>v0.7</i><b data-t="up.3">Servicios</b><span data-t="up.3p">Bomberos, ambulancias y campos de fútbol de barrio.</span></div></li>
-    <li><img src="img/v3/dio-farm.webp" alt=""><div><i>v0.9</i><b data-t="up.4">Más detalle</b><span data-t="up.4p">Granjas, animales, madera y coches mucho más detallados.</span></div></li>
-    <li><img src="img/v3/dio-roads.webp" alt=""><div><i>v0.22</i><b data-t="up.5">Carreteras</b><span data-t="up.5p">Curvas, salidas y enlaces de autopista.</span></div></li>
-  </ol>
+<!-- Medios de transporte (14/12, richiesta dell'utente: al posto degli aggiornamenti). Scena e veicoli VERI del gioco
+     (tools/render/transport.js): i veicoli si muovono sopra la scena con anim.js usando prueba/transport.json -->
+<section class="transport" id="transporte">
+  <h2 class="pxt" data-t="tr.title">Medios de transporte</h2>
+  <p class="up-sub" data-t="tr.sub">Personas y mercancías se mueven por carretera, tren, mar y aire.</p>
+  <div class="tr-stage" aria-hidden="true"><div class="tr-world"></div></div>
+  <ul class="tr-cards">
+    <li><img src="img/v3/tr-car1.png" alt=""><b data-t="tr.car">Coches</b><span data-t="tr.carp">Los habitantes llegan en coche y circulan por tus carreteras; en autopista van más del doble de rápido.</span></li>
+    <li><img src="img/v3/tr-bus.png" alt=""><b data-t="tr.bus">Autobuses</b><span data-t="tr.busp">Recorren las paradas de sus líneas: así la gente puede trabajar lejos de casa.</span></li>
+    <li><img src="img/v3/tr-van.png" alt=""><b data-t="tr.van">Furgonetas</b><span data-t="tr.vanp">Cada empresa tiene las suyas y reparte la mercancía donde tú elijas.</span></li>
+    <li><img src="img/v3/tr-freight.png" alt=""><b data-t="tr.train">Trenes</b><span data-t="tr.trainp">Vapor, diésel y alta velocidad, con vagones de mercancías y de pasajeros.</span></li>
+    <li><img src="img/v3/tr-tram.png" alt=""><b data-t="tr.tram">Tranvía</b><span data-t="tr.tramp">Eléctrico, con catenaria, para moverse por la ciudad.</span></li>
+    <li><img src="img/v3/tr-ship.png" alt=""><b data-t="tr.ship">Barcos</b><span data-t="tr.shipp">Portacontenedores entre puertos y petroleros desde las plataformas en el mar.</span></li>
+    <li><img src="img/v3/tr-plane.png" alt=""><b data-t="tr.plane">Aviones</b><span data-t="tr.planep">Aeropuerto con aviones de pasajeros y de carga que vuelan entre tus aeropuertos.</span></li>
+  </ul>
 </section>
 
 <div class="skyfall">
@@ -164,10 +168,10 @@
 </div>
 
 <script src="catalog.js?v=9"></script>
-<script src="prueba/site.js?v=1"></script>
+<script src="prueba/site.js?v=2"></script>
 <!-- Statistiche delle visite (GoatCounter: senza cookie) -->
 <script data-goatcounter="https://supplyville.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<link rel="stylesheet" href="prueba/anim.css?v=2">
-<script src="prueba/anim.js?v=2"></script>
+<link rel="stylesheet" href="prueba/anim.css?v=4">
+<script src="prueba/anim.js?v=4"></script>
 </body>
 </html>

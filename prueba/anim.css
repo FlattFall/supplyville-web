@@ -128,7 +128,7 @@ html { scroll-behavior: smooth; }
 }
 
 /* logo: SUPPLY|VILLE una parola sola, la Y un po' più vicina alla L e un filo di aria prima della V */
-.logo .ky { margin-left: -0.07em; margin-right: 0.09em; }
+.logo .ky { margin-left: -0.2em; margin-right: 0.24em; }
 
 /* tuffo nella città (copertina → sezione dopo): la copertina resta ferma 2,2 schermi mentre si scorre */
 .hero-pin { position: relative; height: 230vh; height: 230svh; }
@@ -142,3 +142,24 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   .hero-pin { height: auto; } .hero-pin .hero2 { position: relative; height: auto; min-height: clamp(440px, 58vh, 620px); } .dive { display: none; }
 }
+
+/* ===== Medios de transporte: la scena del gioco con i veicoli che si muovono ===== */
+.transport { background: var(--navy); color: #e8ecf5; border-bottom: 4px solid var(--ink); padding: 40px 24px 50px; text-align: center; }
+.transport h2 { color: var(--yellow); font-size: clamp(26px, 3vw, 38px); margin: 0 0 6px; text-shadow: 3px 3px 0 var(--ink); }
+.tr-stage { position: relative; max-width: 1240px; margin: 22px auto 0; aspect-ratio: 16 / 8; border: 4px solid var(--ink); border-radius: 16px; overflow: hidden;
+  box-shadow: 6px 6px 0 #000, 0 30px 60px rgba(0,0,0,.35); background: #3a7fd0 url(../img/v3/tr-scene.jpg) center / cover; }
+.tr-stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 60px rgba(10,20,40,.25); }
+.tr-world { position: absolute; inset: 0; }
+.tr-world img { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+.tr-world img.shadow { filter: brightness(0) blur(3px); opacity: .22; }
+.tr-cards { list-style: none; margin: 26px auto 0; padding: 0; max-width: 1240px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; text-align: left; }
+.tr-cards li { background: var(--paper); color: var(--text); border: 3px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 #000; padding: 12px 12px 14px; display: flex; flex-direction: column; }
+.tr-cards img { height: 74px; width: 100%; object-fit: contain; margin-bottom: 8px; transition: transform .6s var(--ease); filter: drop-shadow(0 4px 0 rgba(0,0,0,.12)); }
+.tr-cards li:hover img { transform: translate(10px, 5px) scale(1.06); }
+.tr-cards b { font-family: 'Pixelify Sans', monospace; font-size: 19px; color: var(--ink); }
+.tr-cards span { font-size: 13px; line-height: 1.4; margin-top: 4px; }
+@media (max-width: 1100px) { .tr-cards { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 760px) { .tr-stage { aspect-ratio: 4 / 3; } .tr-cards { grid-template-columns: 1fr 1fr; } .transport { padding: 34px 14px 40px; } }
+
+/* niente scorrimento di lato sul telefono per gli elementi che entrano da destra (clip non rompe lo sticky del tuffo) */
+html, body { overflow-x: clip; }
