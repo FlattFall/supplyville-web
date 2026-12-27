@@ -1,3 +1,7 @@
+/* caratteri nel nostro sito (27/12): prima arrivavano da Google e la pagina li aspettava per mostrarsi. Licenza OFL. */
+@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url(../fonts/inter.woff2) format('woff2'); }
+@font-face { font-family: 'Press Start 2P'; font-display: swap; src: url(../fonts/press.woff2) format('woff2'); }
+@font-face { font-family: 'Pixelify Sans'; font-weight: 400 700; font-display: swap; src: url(../fonts/pixelify.woff2) format('woff2'); }
 :root {
   --ink: #111;
   --navy: #1a1c2c;
@@ -340,13 +344,13 @@ img { max-width: 100%; display: block; }
 
 /* ===== 1.1: stile della maqueta in tutta la pagina (cielo con nuvole pixel, città fitta in fondo, colori più luminosi) ===== */
 .sky { background-color: #7cc4f2;
-  background-image: url(../img/v3/cloud1.png), url(../img/v3/cloud3.png), url(../img/v3/cloud2.png), url(../img/v3/bg-city-near.webp), linear-gradient(180deg, #4aa6ea 0%, #86cbf5 40%, #b8e3fa 100%);
+  background-image: url(../img/v3/cloud1.png), url(../img/v3/cloud3.png), url(../img/v3/cloud2.png), url(../img/v5/bg-city-near.webp), linear-gradient(180deg, #4aa6ea 0%, #86cbf5 40%, #b8e3fa 100%);
   background-position: 3% 34px, 96% 60px, 24% 150px, center bottom, center;
   background-size: auto, auto, auto, auto min(70%, 620px), cover;
   background-repeat: no-repeat, no-repeat, no-repeat, repeat-x, no-repeat; }
 .sky.alt { background-image: url(../img/v3/cloud3.png), url(../img/v3/cloud1.png), url(../img/v3/cloud2.png), url(../img/v3/bg-city-near2.webp), linear-gradient(180deg, #4aa6ea 0%, #86cbf5 40%, #b8e3fa 100%);
   background-position: 2% 22px, 94% 40px, 80% 170px, center bottom, center; }
-.sky.night { background-image: url(../img/v3/cloud1.png), url(../img/v3/cloud3.png), url(../img/v3/cloud2.png), linear-gradient(180deg, rgba(28,44,92,.25), rgba(28,44,92,.45)), url(../img/v3/bg-city-near.webp), linear-gradient(180deg, #2f5fa8 0%, #4d86cf 45%, #79b2e6 100%);
+.sky.night { background-image: url(../img/v3/cloud1.png), url(../img/v3/cloud3.png), url(../img/v3/cloud2.png), linear-gradient(180deg, rgba(28,44,92,.25), rgba(28,44,92,.45)), url(../img/v5/bg-city-near.webp), linear-gradient(180deg, #2f5fa8 0%, #4d86cf 45%, #79b2e6 100%);
   background-position: 4% 30px, 95% 54px, 20% 140px, center, center bottom, center;
   background-size: auto, auto, auto, cover, auto min(62%, 520px), cover;
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat-x, no-repeat; }
@@ -382,20 +386,15 @@ img { max-width: 100%; display: block; }
 .band.sky { overflow-x: clip; }
 
 /* 1.1: un solo fondo da "Todo lo que hay" fino alla galleria: cielo con nuvole, poi la città che scende (casas, supermercados, campos, granjas) */
-.skyfall { position: relative; isolation: isolate; border-bottom: 4px solid var(--ink);
-  background-image: url(../img/v3/cloud1.png), url(../img/v3/cloud3.png), url(../img/v3/cloud2.png), linear-gradient(180deg, #4aa6ea 0px, #86cbf5 200px, #b8e3fa 380px);
-  background-position: 3% 34px, 96% 60px, 24% 150px, center; background-size: auto, auto, auto, 100% 100%; background-repeat: no-repeat; }
-/* la città alta riempie tutto da 300px in giù (cover, ancorata in alto: si vede la fila di alberi contro il cielo) */
-.skyfall::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 300px; bottom: 0; background: url(../img/v3/city-tall.webp) center top / cover no-repeat; }
+.skyfall { position: relative; isolation: isolate; border-bottom: 4px solid var(--ink); }
+/* il fondo (cielo e città) è .sf-bg, in explore.css */
 @media (max-width: 760px) {
-  .skyfall { background-size: 34%, 30%, 0, 100% 100%; background-position: -4% 6px, 104% 10px, 0 0, center; }
-  .skyfall::before { top: 250px; background-size: auto 100%; }
   .lap-svg { max-width: 300px; }
 }
 .skyfall > .band { background: none; border-bottom: 0; }
 .skyfall #products { padding-top: 10px; }
 /* Jugar: la città dietro con una sfumatura quasi nera */
-.band-dark { background: linear-gradient(180deg, rgba(14,16,26,.94) 0%, rgba(14,16,26,.78) 45%, rgba(14,16,26,.5) 100%), url(../img/v3/bg-city-near.webp) center bottom / auto 100% repeat-x, #151826; }
+.band-dark { background: linear-gradient(180deg, rgba(14,16,26,.94) 0%, rgba(14,16,26,.78) 45%, rgba(14,16,26,.5) 100%), url(../img/v5/bg-city-near.webp) center bottom / auto 100% repeat-x, #151826; }
 .band-dark .ptitle { color: var(--yellow); }
 /* portatile disegnato in SVG, più piccolo */
 .play-box { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 26px 34px; max-width: 940px; }

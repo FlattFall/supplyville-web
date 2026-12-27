@@ -54,7 +54,7 @@ const TEXT = {
     'dl.versions': 'Guarda tutte le versioni dello sviluppo →',
     'don.title': 'Sostieni lo sviluppo', 'don.p1': 'Supplyville lo sto creando da solo, nel tempo libero. Se il progetto ti piace e vuoi vederlo crescere più in fretta, una piccola donazione mi aiuta tantissimo a dedicarci più ore e ad aggiungere nuove funzioni.',
     'don.p2': 'È del tutto volontario: il gioco andrà avanti comunque. Grazie di essere qui!', 'don.btn': '☕ Sostienimi su Ko-fi',
-    'cat.title': 'Tutto quello che c\'è in Supplyville', 'cat.sub': 'Veicoli, strade, colture, negozi, acqua, energia... e più di 50 prodotti che viaggiano per la tua città.', 'cat.prod': 'Prodotti', 'cat.hint': '👆 Tocca un elemento per vedere a cosa serve',
+    'cat.title': 'Tutto quello che c\'è in Supplyville', 'cat.sub': 'Case, treni, montagne russe, centrali nucleari... Scegli una categoria e scopri più di 160 elementi del gioco.', 'cat.prod': 'Prodotti',
     'ck.settings': 'Impostazioni dei cookie', 'ck.title': '🍪 Accetti i cookie?', 'ck.text': 'Usiamo Google Analytics per sapere quante persone visitano la pagina e da dove arrivano. Si attiva solo se accetti. Puoi cambiare idea quando vuoi dal link in fondo alla pagina.', 'ck.yes': 'Accetta', 'ck.no': 'Rifiuta',
     'foot.rights': 'Tutti i diritti riservati.', 'foot.bug': 'Hai trovato un bug? Segnalamelo',
   },
@@ -108,93 +108,24 @@ const TEXT = {
     'dl.versions': 'See every development version →',
     'don.title': 'Support development', 'don.p1': "I'm building Supplyville on my own, in my spare time. If you like the project and want to see it grow faster, a small donation helps me a lot to spend more hours on it and add new features.",
     'don.p2': "It's completely optional: the game will keep moving forward anyway. Thanks for being here!", 'don.btn': '☕ Support me on Ko-fi',
-    'cat.title': 'Everything in Supplyville', 'cat.sub': 'Vehicles, roads, crops, shops, water, power... and over 50 products travelling around your city.', 'cat.prod': 'Products', 'cat.hint': '👆 Tap any item to see what it does',
+    'cat.title': 'Everything in Supplyville', 'cat.sub': 'Homes, trains, roller coasters, nuclear plants... Pick a category and discover over 160 things from the game.', 'cat.prod': 'Products',
     'ck.settings': 'Cookie settings', 'ck.title': '🍪 Do you accept cookies?', 'ck.text': 'We use Google Analytics to know how many people visit the page and where they come from. It is only turned on if you accept. You can change your mind at any time from the link at the bottom of the page.', 'ck.yes': 'Accept', 'ck.no': 'Decline',
     'foot.rights': 'All rights reserved.', 'foot.bug': 'Found a bug? Let me know',
   },
 };
 
-// 1.1 (14/12, richiesta dell'utente): immagini e icone degli elementi rifatte con il gioco all'ultima versione
-// (tools/render/items2.js e icons2.js, in img/v3/): catalog.js resta quello della 1.0, qui si cambiano solo i percorsi
-if (typeof CATALOG !== 'undefined') for (const it of CATALOG.flatMap(c => c.items).concat(PRODUCTS.flatMap(g => g.items))) {
-  if (it.img) it.img = it.img.replace('img/items/', 'img/v3/items/');
-  if (it.icon) it.icon = it.icon.replace('img/icons/', 'img/v3/icons/');
-  // niente emoji: veicoli con il disegno vero del gioco, sottosuolo e corrente con le icone del gioco
-  const NOEMO = { car: 'img/v3/tr-car1.webp', van: 'img/v3/tr-van.webp', bus: 'img/v3/tr-bus.webp', tanker: 'img/v3/tr-tanker.webp', cargo: 'img/v3/tr-ship.webp',
-    underground: 'img/v3/icons/pipe.png', pylon: 'img/v3/icons/pylon.png' };
-  const key = it.img && it.img.split('/').pop().replace('.jpg', '');
-  if (!it.icon && NOEMO[key]) it.icon = NOEMO[key];
-}
 const ES = {};
 document.querySelectorAll('[data-t]').forEach(e => { ES[e.dataset.t] = e.textContent; });
 const DOC_LANG = { es: 'es', it: 'it', en: 'en' };
 
 function esc(t) { const d = document.createElement('span'); d.textContent = t; return d.innerHTML; }
 let CUR_LANG = 'es';
-const ITEMS = [];   // tutti gli elementi cliccabili (catalogo + prodotti), indice = data-i
-function chip(item, l) {
-  let i = ITEMS.indexOf(item); if (i < 0) { ITEMS.push(item); i = ITEMS.length - 1; }
-  const ic = item.icon ? '<img src="' + item.icon + '" alt="">' : '<span class="emo">' + (item.emoji || '') + '</span>';
-  return '<li><button type="button" class="chip" data-i="' + i + '">' + ic + esc(item.name[l]) + '</button></li>';
-}
-// categorie del catalogo come schede con l'isoletta vera del gioco (img/v3/dio-*.webp); clic = finestra con gli elementi
-const CAT_PIC = ['vehicles', 'roads', 'crops', 'livestock', 'industry', 'shops', 'city', 'water', 'energy'];
-const CAT_ICON = ['img/v3/icons/busDepot.png', null, null, 'img/v3/icons/livestock.png', 'img/v3/icons/factory.png', null, null, null, null];
-function catIcon(c, i) {
-  const ic = CAT_ICON[i] || (c.items.find(x => x.icon) || {}).icon;
-  return ic ? '<img src="' + ic + '" alt="">' : '<span class="emo">' + c.icon + '</span>';
-}
-const ITEM_WORD = { es: 'elementos', it: 'elementi', en: 'items' };
-function renderCatalog(l) {
-  const list = document.getElementById('catalog-list'), prod = document.getElementById('product-list');
-  if (!list || typeof CATALOG === 'undefined') return;
-  list.innerHTML = CATALOG.map((c, i) => '<button type="button" class="cat" data-cat="' + i + '"><h3>' + catIcon(c, i) + esc(c.t[l]) + '</h3>' +
-    (CAT_PIC[i] ? '<img class="cimg" src="img/v3/dio-' + CAT_PIC[i] + '.webp" alt="" loading="lazy">' : '') +
-    '<span class="cnum">' + c.items.length + ' ' + ITEM_WORD[l] + '</span></button>').join('');
-  // prodotti (1.1): una scheda per tipo di merce con la sua icona e quanti sono
-  // 1.2: i prodotti si aprono nell'esploratore delle catene (explore.js) invece che nella finestra: data-g = chiave del gioco
-  const gkey = i => ((i.icon || '').match(/\/g_(\w+)\.png$/) || [])[1];
-  prod.innerHTML = PRODUCTS.map(g => { const ic = (g.items.find(x => x.icon) || {}).icon;
-    return '<div class="pcard"><h4>' + (ic ? '<img src="' + ic + '" alt="">' : '') + '<span>' + esc(g.t[l]) + '</span><small>' + g.items.length + '</small></h4><ul>' +
-      g.items.map(i => { const k = gkey(i); return k ? chip(i, l).replace('<button ', '<button data-g="' + k + '" ') : chip(i, l); }).join('') + '</ul></div>'; }).join('');
-}
-function openCat(i) {
-  const l = CUR_LANG, c = CATALOG[i], box = document.getElementById('info');
-  const pic = CAT_PIC[i] ? '<img class="info-cat-pic" src="img/v3/dio-' + CAT_PIC[i] + '.webp" alt="">' : '';
-  box.querySelector('.info-body').innerHTML = pic + '<div class="info-head">' + catIcon(c, i) + '<h3>' + esc(c.t[l]) + '</h3></div>' +
-    '<p class="hint" style="margin:0 0 10px;text-align:left">' + esc(document.querySelector('[data-t="cat.hint"]').textContent) + '</p>' +
-    '<div class="info-chips"><ul>' + c.items.map(it => chip(it, l)).join('') + '</ul></div>';
-  box.hidden = false;
-  box.querySelector('.info-close').focus();
-}
-
-// finestra con le informazioni di un elemento
-function openInfo(item) {
-  const l = CUR_LANG, box = document.getElementById('info');
-  const ic = item.icon ? '<img src="' + item.icon + '" alt="">' : '<span class="emo">' + (item.emoji || '') + '</span>';
-  const desc = item.desc && item.desc[l] ? '<p>' + esc(item.desc[l]) + '</p>' : '';
-  const lines = item.lines && item.lines[l] && item.lines[l].length ? '<ul>' + item.lines[l].map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
-  const pic = item.img ? '<img class="info-pic" src="' + item.img + '" alt="">' : '';
-  box.querySelector('.info-body').innerHTML = pic + '<div class="info-head">' + ic + '<h3>' + esc(item.name[l]) + '</h3></div>' + desc + lines;
-  box.hidden = false;
-  box.querySelector('.info-close').focus();
-}
-function closeInfo() { document.getElementById('info').hidden = true; }
-document.addEventListener('click', e => {
-  const pg = e.target.closest('[data-g]');
-  if (pg && window.SV_pick) { SV_pick(pg.dataset.g, !pg.closest('.chain-box')); return; }
-  const c = e.target.closest('.chip');
-  if (c) { openInfo(ITEMS[+c.dataset.i]); return; }
-  const k = e.target.closest('.cat');
-  if (k) { openCat(+k.dataset.cat); return; }
-  if (e.target.id === 'info' || e.target.closest('.info-close')) closeInfo();
-});
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInfo(); });
+// clic su un prodotto (schede, merci dentro la catena, "Produce" nel catalogo) → esploratore delle catene (explore.js)
+document.addEventListener('click', e => { const g = e.target.closest('[data-g]'); if (g && window.SV_pick) SV_pick(g.dataset.g, !g.closest('.chain-box')); });
 
 function setLang(l) {
   if (!DOC_LANG[l]) l = 'es';
   CUR_LANG = l;
-  renderCatalog(l);
   const d = l === 'es' ? ES : TEXT[l];
   document.querySelectorAll('[data-t]').forEach(e => { const k = e.dataset.t; if (d[k] != null) e.textContent = d[k]; });
   document.documentElement.lang = l;
@@ -238,27 +169,3 @@ document.getElementById('ck-no').addEventListener('click', () => {
 });
 document.getElementById('cookie-open').addEventListener('click', () => showCookies(true));
 if (ckGet() === 'yes') loadGA(); else if (ckGet() !== 'no') showCookies(true);
-
-// ---------- galleria a carosello (3 immagini alla volta sul computer, 2 sul tablet, 1 sul telefono) ----------
-(function () {
-  const track = document.querySelector('.car-track'), dots = document.querySelector('.car-dots');
-  if (!track) return;
-  const n = track.children.length;
-  let pos = 0;
-  const per = () => innerWidth <= 760 ? 1 : innerWidth <= 900 ? 2 : 3;
-  const pages = () => Math.max(1, n - per() + 1);
-  function show() {
-    pos = Math.max(0, Math.min(pages() - 1, pos));
-    const f = track.children[0], step = f.getBoundingClientRect().width + 18;
-    track.style.transform = 'translateX(' + (-pos * step) + 'px)';
-    dots.innerHTML = Array.from({ length: pages() }, (_, i) => '<button type="button" aria-label="' + (i + 1) + '"' + (i === pos ? ' class="on"' : '') + '></button>').join('');
-  }
-  document.querySelector('.car-btn.prev').addEventListener('click', () => { pos = pos > 0 ? pos - 1 : pages() - 1; show(); });
-  document.querySelector('.car-btn.next').addEventListener('click', () => { pos = pos < pages() - 1 ? pos + 1 : 0; show(); });
-  dots.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pos = [...dots.children].indexOf(b); show(); } });
-  let sx = null;   // scorrimento con il dito
-  track.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
-  track.addEventListener('touchend', e => { if (sx == null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 40) { pos += d < 0 ? 1 : -1; if (pos < 0) pos = 0; show(); } });
-  addEventListener('resize', show);
-  show();
-})();

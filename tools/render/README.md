@@ -19,3 +19,10 @@ poi conversione e compressione in `img/v2/` (JPEG per le foto, WebP per le isole
 - `mobile.js` – immagini nitide per il telefono: copertina `img/v4/hero-mobile.jpg` e fondo alto `img/v4/city-mobile.webp`
   (poi schiarite come le altre: luminosità 1.07, contrasto 1.04, colore 1.05).
 - `gal2x.js` – foto della galleria a 2x (`img/v4/gal-*.webp` 2400x1500, `gal-*-1200.jpg` e miniature `th-*.jpg`).
+
+## Catalogo (img/v5/, 27/12/2026)
+
+- `catalog3-data.js` → nomi, descrizioni, misure, prezzi dal gioco (/tmp/cat/names.json e `catalog3-dims.json`)
+- `catalog3.js` + `catalog3-scenes.js` → un'isoletta trasparente per ogni elemento (PNG in /tmp/cat): disegna solo i tile
+  dell'isoletta su una tela trasparente, quindi non serve lo scontorno
+- `catalog3_post.py` → ritaglio, WebP grandi e miniature in `img/v5/`, `prueba/catalogo.json`; `--testi` stampa i testi

@@ -24,6 +24,8 @@ const ROOT = __dirname + '/../../';
     for (const [ak, o] of Object.entries(LIVESTOCK)) for (const g of Object.keys(o.out)) if (!prod[g]) prod[g] = { b: 'livestock', animal: ak, in: {} };
     for (const [bk, o] of Object.entries(FORESTRY)) for (const g of Object.keys(o.out)) if (!prod[g]) prod[g] = { b: bk, in: {} };
     for (const [bk, o] of Object.entries(OIL)) for (const g of Object.keys(o.out)) if (!prod[g]) prod[g] = { b: bk, in: {} };
+    if (!prod.fish) prod.fish = { b: 'fishery', in: {} };   // pesca e miniera non sono ricette (fishing.js, heavy.js)
+    if (!prod.ironOre) prod.ironOre = { b: 'mine', in: {} };
     const goods = {};
     for (const k of Object.keys(names.g)) goods[k] = { name: names.g[k], price: GOODS[k] ? GOODS[k].price || null : null, shop: GOODS[k] ? shopOf(k) : null, cat: GOODS[k] ? GOODS[k].cat : 'crop' };
     // icone di tutte le merci, nitide
