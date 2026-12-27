@@ -21,21 +21,7 @@
 .stats b { color: var(--yellow); font-size: clamp(28px, 4vw, 46px); text-shadow: 3px 3px 0 #000; }
 .stats span { color: #c9cfdf; font-size: 15px; display: block; margin-top: 8px; }
 
-/* ===== Prodotti: schede per tipo ===== */
 #products { padding-top: 40px; }
-.products { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; max-width: 1180px !important; }
-/* colonne riempite dall'alto: schede di altezze diverse senza buchi */
-.pgrid { columns: 4 250px; column-gap: 20px; }
-.pgrid .pcard { break-inside: avoid; margin-bottom: 24px; }
-.pcard { background: var(--paper); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 6px 6px 0 var(--ink); padding: 14px 16px 16px;
-  transition: transform .5s var(--ease), opacity .6s var(--ease); }
-.pcard.in:hover { transform: translateY(-5px); box-shadow: 8px 11px 0 var(--ink); }
-.pcard h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 3px dashed #eadfc4; }
-.pcard h4 img { width: 34px; height: 34px; object-fit: contain; }
-.pcard h4 span { font-size: 17px; line-height: 1.15; font-weight: 900; color: var(--ink); }
-.pcard h4 small { margin-left: auto; font: 400 10px 'Press Start 2P', monospace; background: var(--ink); color: var(--yellow); border-radius: 999px; padding: 6px 9px 5px; }
-.pcard ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; }
-.pcard .chip { background: #fff; }
 
 /* ===== Galleria ===== */
 #gallery { padding-bottom: 90px; }

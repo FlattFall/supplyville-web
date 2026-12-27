@@ -100,23 +100,52 @@ figure.on .grow-count { opacity: 1; transform: none; }
   .pin .tag b { max-width: 118px; overflow: hidden; text-overflow: ellipsis; }
 }
 
-/* ===== Productos: esploratore delle catene ===== */
-.xchain { max-width: 1180px; margin: 18px auto 22px; }
-.chain-pick { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 0 auto 16px; }
-.chain-pick > span { font: 800 14px Inter, sans-serif; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 6px 12px; }
-.fp { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; font: 800 14px Inter, sans-serif; color: var(--ink); cursor: pointer;
-  background: #fff; border: 2px solid var(--ink); border-radius: 999px; box-shadow: 2px 2px 0 var(--ink); padding: 4px 14px 4px 6px; transition: transform .15s, background-color .2s; }
-.fp:hover { transform: translateY(-2px); }
-.fp img { width: 24px; height: 24px; }
-.fp.on { background: var(--yellow); }
-.fp em { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; }
-.fp.on em { animation: stBar 6.5s linear forwards; }
-.xchain.hold .fp.on em { animation-play-state: paused; }
-.xchain.touched .fp em { display: none; }
+/* ===== Productos: il negozio (27/12). Reparti in alto, scaffale col tendone, sotto la catena del prodotto scelto ===== */
+.xchain { max-width: 1180px; margin: 0 auto; background: var(--paper); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 9px 9px 0 var(--ink); overflow: hidden; contain: layout paint style; }
+.px-tabs { position: relative; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; padding: 10px; background: var(--navy); border-bottom: 4px solid var(--ink); }
+.px-tab { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 7px 2px 8px; font: 800 12px/1.12 Inter, sans-serif; color: #e8ecf5; text-align: center; cursor: pointer;
+  background: rgba(255, 255, 255, .07); border: 2px solid transparent; border-radius: 11px; transition: background-color .2s, color .2s; }
+.px-tab img { width: 42px; height: 42px; object-fit: contain; transition: transform .35s var(--ease2); }
+.px-tab:hover { background: rgba(255, 255, 255, .16); } .px-tab:hover img { transform: scale(1.12) rotate(-4deg); }
+.px-tab.on { background: var(--yellow); color: var(--ink); border-color: var(--ink); } .px-tab.on img { transform: scale(1.12); }
 
-.chain-box { position: relative; background: var(--paper); border: 4px solid var(--ink); border-radius: 20px; box-shadow: 8px 8px 0 var(--ink); padding: 22px 24px 26px; }
+.px-shelf { --tag: 56px; position: relative; height: 270px; padding: 34px 18px 14px; display: flex; flex-direction: column; gap: 10px; border-bottom: 4px solid var(--ink);
+  background: repeating-linear-gradient(90deg, rgba(150, 96, 40, .07) 0 2px, transparent 2px 46px), linear-gradient(180deg, #f7cf8f 0, #ffe6b8 45%, #fff0d2 100%); }
+/* tendone a strisce con il bordo a onde (disegno fermo) */
+.awning { position: absolute; left: 0; right: 0; top: 0; height: 31px; z-index: 2; pointer-events: none; }
+.awning::before, .awning::after { content: ''; position: absolute; left: 0; right: 0; top: 0; --r: 20px;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--r)) no-repeat, radial-gradient(circle var(--r) at 50% 0, #000 97%, transparent) left bottom / 40px var(--r) repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--r)) no-repeat, radial-gradient(circle var(--r) at 50% 0, #000 97%, transparent) left bottom / 40px var(--r) repeat-x; }
+.awning::before { height: 100%; background: var(--ink); }
+.awning::after { height: calc(100% - 3px); --r: 18px; background: linear-gradient(180deg, rgba(0, 0, 0, .16), transparent 55%), repeating-linear-gradient(90deg, #e5483f 0 40px, #fffaf0 40px 80px);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--r)) no-repeat, radial-gradient(circle var(--r) at 50% 0, #000 97%, transparent) left bottom / 40px var(--r) repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--r)) no-repeat, radial-gradient(circle var(--r) at 50% 0, #000 97%, transparent) left bottom / 40px var(--r) repeat-x; }
+.px-row { position: relative; flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 150px)); justify-content: center; gap: 8px; }
+/* la mensola di legno, da un lato all'altro */
+.px-row::before { content: ''; position: absolute; left: -18px; right: -18px; bottom: calc(var(--tag) - 9px); height: 17px; background: linear-gradient(180deg, #dca468 0 5px, #b0733c 5px 14px, #83502a 14px); border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); box-shadow: 0 7px 0 rgba(120, 70, 20, .16); box-sizing: border-box; }
+.px-it { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 6px 2px 0; background: none; border: 0; cursor: pointer; font: inherit; color: var(--ink);
+  animation: cxIn .4s var(--ease) both; animation-delay: var(--d); }
+.px-it::before { content: ''; position: absolute; left: 50%; bottom: calc(var(--tag) - 26px); width: 150px; height: 150px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(255, 210, 63, .95), rgba(255, 210, 63, .5) 55%, rgba(255, 210, 63, 0)); opacity: 0; transition: opacity .3s; }
+.px-it.on::before { opacity: 1; }
+.px-it > .gd { position: relative; flex: 0 1 112px; min-height: 0; width: 100%; max-width: 112px; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; margin-bottom: 1px; transition: transform .4s var(--ease2); }
+.px-it:hover > .gd { transform: translateY(-5px) rotate(-3deg); } .px-it.on > .gd { transform: scale(1.13); }
+/* altri pezzi dello stesso prodotto dietro (reparti con pochi prodotti, sul computer) */
+.px-row.few { grid-template-columns: repeat(var(--n), minmax(0, 208px)); }
+.px-it > .stk { position: absolute; left: 50%; bottom: calc(var(--tag) + 7px); width: 82px; height: 82px; margin-left: -96px; object-fit: contain; object-position: 50% 100%; filter: brightness(.74) saturate(.85); } .px-it > .stk.r { margin-left: 14px; }
+/* insegna del reparto appesa sotto il tendone (telefono, reparti con una fila sola) */
+.px-sign { flex: none; align-self: center; position: relative; margin-top: 16px; padding: 11px 20px 10px; background: linear-gradient(180deg, #8a5a32, #6e4424); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 0 4px 0 rgba(120, 70, 20, .25), inset 0 2px 0 rgba(255, 255, 255, .18); }
+.px-sign::before, .px-sign::after { content: ''; position: absolute; bottom: 100%; width: 3px; height: 26px; background: var(--ink); left: 22px; } .px-sign::after { left: auto; right: 22px; }
+.px-sign span { font: 400 14px/1.2 'Press Start 2P', monospace; color: var(--yellow); text-shadow: 2px 2px 0 rgba(0, 0, 0, .55); }
+/* cartellino del prezzo attaccato alla mensola */
+.px-tag { position: relative; flex: none; width: 100%; max-width: 136px; height: var(--tag); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: #fff; border: 2px solid var(--ink); border-radius: 8px; padding: 2px 5px; box-shadow: 2px 2px 0 rgba(17, 17, 17, .85); transition: background-color .2s; }
+.px-tag b { font: 800 12.5px/1.08 Inter, sans-serif; text-align: center; text-wrap: balance; }
+.px-tag i { font: 900 14px/1.1 Inter, sans-serif; color: #d3322a; } .px-tag i.mat { font: 700 11.5px/1.2 Inter, sans-serif; color: #5b6b8c; }
+.px-it.on .px-tag { background: var(--yellow); }
+.xchain button:focus-visible { outline: 3px solid #2d69bd; outline-offset: 2px; }
+
+.chain-box { position: relative; background: var(--paper); padding: 24px 24px 28px; }
 .chain-head { display: flex; align-items: center; gap: 16px; padding-bottom: 16px; margin-bottom: 22px; border-bottom: 3px dashed #eadfc4; transition: opacity .17s; }
-.ch-ic { flex: none; width: 70px; height: 70px; background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 7px; box-shadow: 3px 3px 0 var(--ink); }
+.ch-ic { flex: none; width: 92px; height: 92px; object-fit: contain; }
 .ch-t { min-width: 0; }
 .ch-t small { font: 800 12px Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #8a7a52; }
 .ch-t h3 { font: 900 32px/1.05 Inter, sans-serif; letter-spacing: -.02em; margin: 3px 0 8px; color: var(--ink); }
@@ -158,13 +187,11 @@ figure.on .grow-count { opacity: 1; transform: none; }
 .chain-note { margin: 20px 0 0; padding-top: 14px; border-top: 3px dashed #eadfc4; font-size: 14px; font-weight: 600; color: #4a4a58; line-height: 1.9; }
 .chain-note b { color: var(--ink); }
 .cg.mini { font-size: 12px; padding: 1px 7px 1px 3px; } .cg.mini img { width: 18px; height: 18px; }
-.prod-hint { display: table; margin: 0 auto 16px !important; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 6px 16px; box-shadow: 2px 2px 0 var(--ink); }
-#product-list .chip.on { background: var(--yellow); box-shadow: 3px 3px 0 var(--ink); }
 
 @media (max-width: 900px) {
-  .chain-box { padding: 16px 14px 20px; border-radius: 16px; box-shadow: 5px 5px 0 var(--ink); }
+  .chain-box { padding: 16px 14px 20px; }
   .chain-head { flex-wrap: wrap; gap: 12px; }
-  .ch-ic { width: 56px; height: 56px; }
+  .ch-ic { width: 74px; height: 74px; }
   .ch-t { flex: 1; }
   .ch-t h3 { font-size: 26px; }
   .ch-price { margin-left: 0; width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; }
@@ -186,10 +213,21 @@ figure.on .grow-count { opacity: 1; transform: none; }
   .cc-n.multi .cn { display: block; text-align: center; max-width: none; padding: 7px 6px 9px; }
   .cc-n.multi .cn .cb { margin: 0 auto 2px; }
   .cc-n.multi .cgs { justify-content: center; }
-  .chain-pick { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px 14px; padding: 2px 14px 6px; scrollbar-width: none; }
-  .chain-pick::-webkit-scrollbar { display: none; }
-  .fp { flex: none; }
-  .chain-pick > span { flex: none; }
+}
+
+@media (max-width: 1060px) { .px-tabs { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  #products { padding-left: 10px; padding-right: 10px; }
+  .xchain { border-radius: 18px; box-shadow: 5px 5px 0 var(--ink); }
+  .px-tabs { display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; padding: 9px 10px; scrollbar-width: none; } .px-tabs::-webkit-scrollbar { display: none; }
+  .px-tab { flex: 0 0 76px; font-size: 11.5px; }
+  .px-shelf { --tag: 50px; height: 330px; padding: 32px 10px 11px; gap: 6px; }
+  .px-row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
+  .px-row::before { left: -10px; right: -10px; }
+  .px-it { padding-top: 11px; } .px-it > .gd { flex-basis: 128px; max-width: 128px; } .px-it.on > .gd { transform: scale(1.09); }
+  .px-tag { padding: 1px 3px; gap: 0; } .px-tag b { font-size: 11.5px; line-height: 1.04; letter-spacing: -.015em; } .px-tag i { font-size: 13.5px; }
+  .px-it::before { width: 116px; height: 116px; }
+  .cg { font-size: 13px; padding: 3px 9px 3px 4px; } .cg img { width: 22px; height: 22px; }
 }
 
 /* ===== Fondo della città fermo sullo schermo (prima: un'immagine enorme ingrandita, sgranata e pesante) ===== */
@@ -202,7 +240,7 @@ figure.on .grow-count { opacity: 1; transform: none; }
 /* ===== Animazioni senza fine ferme quando la sezione non si vede (anim.js mette .off). Solo questi elementi: con ".off *"
    il browser ricontrollava tutta la sezione a ogni entrata e uscita ===== */
 .off .btn::after, .off .scroll-hint i::after, .off .float, .off .stats li::after, .off .lap-svg, .off.play2 .play-devices::before, .off .phone, .off .heart, .off .cx-img,
-.off .xstep .st-bar, .off .fp em, .off .show-stage img, .off .show-thumbs .bar, .noclouds .cloud { animation-play-state: paused !important; }
+.off .xstep .st-bar, .off .show-stage img, .off .show-thumbs .bar, .noclouds .cloud { animation-play-state: paused !important; }
 /* sezioni in fondo: il browser le prepara solo quando ci si avvicina */
 #download, #support, .foot2 { content-visibility: auto; contain-intrinsic-size: auto 720px; }
 .foot2 { contain-intrinsic-size: auto 460px; }

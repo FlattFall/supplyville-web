@@ -100,7 +100,7 @@ const SV = window.SV = (() => {
   mark('.what-pic', 'rv-l'); mark('.what-text', 'rv-r'); mark('.steps-list li', 'rv-l', 90); mark('.steps-stage', 'rv-r', 0);
   mark('.transport .pxt'); mark('.up-sub'); mark('.tr-stage', '', 0);
   $$('.ptitle, .band .sub, .band .hint, .kicker').forEach(el => el.classList.add('rv'));
-  mark('.cx', '', 0); mark('.pcard', '', 50, 300); mark('.show', '', 0); mark('.xchain', '', 0);
+  mark('.cx', '', 0); mark('.show', '', 0); mark('.xchain', '', 0);
   mark('.play-copy', 'rv-l'); mark('.play-devices', 'rv-r'); mark('.perks li', '', 70); mark('.foot-in > *', '', 80); mark('.support-box', '', 0);
   $('.what-pic').classList.add('float');
   const io = new IntersectionObserver(es => es.forEach(e => {

@@ -32,7 +32,7 @@
     const goods = (x.g || []).filter(g => G.goods[g] && G.prod[g]);
     info.innerHTML = `<div class="cx-txt"><small>${esc(W(c.t))}</small><h3>${esc(W(x.n))}</h3><p>${esc(W(x.d))}</p>` +
       (f.length ? `<dl>${f.map(([a, b]) => `<div><dt>${W(a)}</dt><dd>${b}</dd></div>`).join('')}</dl>` : '') +
-      (goods.length ? `<div class="cx-goods"><b>${W(T.makes)}</b>${goods.map(g => `<button type="button" class="chip" data-g="${g}" title="${W(T.more)}"><img src="img/v3/icons/g_${g}.png" alt="">${esc(W(G.goods[g].name))}</button>`).join('')}</div>` : '') + '</div>';
+      (goods.length ? `<div class="cx-goods"><b>${W(T.makes)}</b>${goods.map(g => `<button type="button" class="chip" data-g="${g}" title="${W(T.more)}"><img src="img/v5/g/s/${g}.webp" alt="">${esc(W(G.goods[g].name))}</button>`).join('')}</div>` : '') + '</div>';
     num.textContent = `${it + 1} / ${c.i.length}`;
     // il riquadro della spiegazione cresce se serve ma non si restringe: la pagina sotto non salta a ogni cambio
     if (infoW !== innerWidth) { infoW = innerWidth; infoH = 0; info.style.minHeight = ''; } const h = info.offsetHeight; if (h > infoH && getComputedStyle(info).order === '3') { infoH = h; info.style.minHeight = h + 'px'; } };

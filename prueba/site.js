@@ -6,7 +6,7 @@ const DONATE_URL = 'https://ko-fi.com/supplyville';
 const TEXT = {
   it: {
     'what.kick': 'City builder isometrico · Logistica', 'cat.kick': 'Catalogo', 'prod.kick': 'Filiere produttive', 'gal.kick': 'Galleria',
-    'prod.sub': 'Scegli un prodotto e guarda da dove arriva, quali fabbriche lo lavorano e dove lo comprano i tuoi cittadini.', 'prod.hint': '👇 Oppure scegli un prodotto qualsiasi dalla lista',
+    'prod.sub': 'Prendi un prodotto dallo scaffale e guarda da dove arriva, quali fabbriche lo lavorano e chi lo compra.',
     'st.1c': 'Il grano della fattoria diventa farina nella fabbrica e la farina diventa pane nel panificio.', 'st.2c': 'Camion su strade e autostrade, navi cargo nel porto: ogni merce arriva dove serve.',
     'st.3c': 'I magazzini tengono la merce e i negozi la vendono ai cittadini dei quartieri.', 'st.4c': 'Con lavoro e negozi pieni arriva più gente: scuole, municipio ed edifici sempre più alti.', 'st.pop': 'Abitanti',
     'dl.kick': 'Gratis · Senza download', 'dl.title2': 'Pronto a costruire la tua città?',
@@ -60,7 +60,7 @@ const TEXT = {
   },
   en: {
     'what.kick': 'Isometric city builder · Logistics', 'cat.kick': 'Catalogue', 'prod.kick': 'Production chains', 'gal.kick': 'Gallery',
-    'prod.sub': 'Pick a product and see where it comes from, which factories process it and where your citizens buy it.', 'prod.hint': '👇 Or pick any product from the list',
+    'prod.sub': 'Take a product off the shelf and see where it comes from, which factories make it and who buys it.',
     'st.1c': 'Wheat from the farm becomes flour in the factory, and flour becomes bread in the bakery.', 'st.2c': 'Trucks on roads and highways, cargo ships in the port: every good gets where it is needed.',
     'st.3c': 'Warehouses store the goods and shops sell them to the citizens of each neighbourhood.', 'st.4c': 'With jobs and full shops more people arrive: schools, a town hall and ever taller buildings.', 'st.pop': 'Residents',
     'dl.kick': 'Free · No downloads', 'dl.title2': 'Ready to build your city?',

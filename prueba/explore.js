@@ -11,7 +11,7 @@
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // disegni degli edifici: le miniature del catalogo (img/v5/t, tools/render/catalog3.js)
   const bIcon = b => `img/v5/t/${b}.webp`;
-  const gIcon = g => `img/v3/icons/g_${g}.png`;
+  const gIcon = g => `img/v5/g/s/${g}.webp`, gBig = g => `img/v5/g/${g}.webp`;   // merci con contorno e volume (tools/render/goods.js + goods_post.py)
   const onLang = f => $$('.langs button').forEach(b => b.addEventListener('click', () => setTimeout(f)));
   const DATA = fetch('prueba/chains.json').then(r => r.json());
   // merce che viaggia lungo una freccia: un dischetto con l'icona mosso da SV.along (anim.js), un'animazione di solo transform
@@ -96,7 +96,7 @@
   (() => {
     const root = $('#chain'); if (!root) return;
     const box = $('.chain-box', root), head = $('.chain-head', root), cols = $('.chain-cols', root), svg = $('.chain-wires', root),
-      note = $('.chain-note', root), pick = $('.chain-pick', root);
+      note = $('.chain-note', root), tabs = $('.px-tabs', root), shelf = $('.px-shelf', root);
     const FEAT = ['bread', 'shirts', 'cars', 'wardrobes', 'wine', 'gasoline'];
     const T = {
       raw: { es: 'Materia prima', it: 'Materia prima', en: 'Raw material' }, make: { es: 'Fábrica', it: 'Fabbrica', en: 'Factory' },
@@ -107,25 +107,32 @@
       also: { es: 'También se usa en', it: 'Si usa anche in', en: 'Also used in' },
       notsold: { es: 'No se vende en tiendas: lo usan otras fábricas', it: 'Non si vende nei negozi: lo usano altre fabbriche', en: 'Not sold in shops: other factories use it' },
       power: { es: 'Electricidad para la ciudad', it: 'Elettricità per la città', en: 'Power for the city' },
-      feat: { es: 'Prueba con:', it: 'Prova con:', en: 'Try:' }, price: { es: 'Precio', it: 'Prezzo', en: 'Price' },
+      mat: { es: 'Material', it: 'Materiale', en: 'Material' }, price: { es: 'Precio', it: 'Prezzo', en: 'Price' },
     };
     const DUR = 6500, EXTRA = { crude: ['oilPlatform'], coal: ['mine'] };
     let C = null, sel = null, vis = false, user = false, hold = false, timer = 0, chain = null;
     const bName = b => W(C.buildings[b]) || b, gName = g => W((C.goods[g] || {}).name) || g;
-    // gruppo del prodotto (Alimentos, Madera...): stessi gruppi delle schede sotto
+    // reparti del negozio: categorie delle merci del gioco (cat), copertina e nome
     const GR = [
-      ['raw animal fiber', { es: 'Del campo', it: 'Dalla campagna', en: 'From the farm' }], ['food', { es: 'Alimentos envasados', it: 'Alimenti confezionati', en: 'Packaged food' }],
-      ['bakery', { es: 'Panadería', it: 'Panificio', en: 'Bakery' }], ['dairy', { es: 'Lácteos', it: 'Latticini', en: 'Dairy' }], ['meat', { es: 'Carne', it: 'Carne', en: 'Meat' }],
-      ['fish', { es: 'Pescado', it: 'Pesce', en: 'Fish' }], ['drink', { es: 'Bebidas', it: 'Bevande', en: 'Drinks' }], ['wood lumber', { es: 'Madera', it: 'Legno', en: 'Wood' }],
-      ['furniture', { es: 'Muebles', it: 'Mobili', en: 'Furniture' }], ['textile', { es: 'Telas', it: 'Tessuti', en: 'Textiles' }], ['clothing', { es: 'Ropa', it: 'Vestiti', en: 'Clothes' }],
-      ['metal vehicle', { es: 'Metal y coches', it: 'Metallo e auto', en: 'Metal and cars' }], ['energy fuel', { es: 'Energía y combustible', it: 'Energia e carburante', en: 'Energy and fuel' }]].map(([c, t]) => ({ c: c.split(' '), t }));
-    const group = g => { const x = GR.find(r => r.c.includes(C.goods[g].cat)); return x ? W(x.t) : ''; };
-    // schede dei prodotti sotto l'esploratore, dai dati veri del gioco (prima da catalog.js)
-    const drawList = () => { const L = $('#product-list'); if (!L) return; const all = Object.keys(C.goods).filter(g => C.prod[g]);
-      L.innerHTML = GR.map((r, i) => { const gs = all.filter(g => r.c.includes(C.goods[g].cat)); if (!gs.length) return '';
-        return `<div class="pcard${L.dataset.on ? '' : ' rv'}" style="--d:${Math.min(i * 50, 300)}ms"><h4><img src="${gIcon(gs[0])}" alt=""><span>${esc(W(r.t))}</span><small>${gs.length}</small></h4><ul>` +
-          gs.map(g => `<li><button type="button" class="chip" data-g="${g}"><img src="${gIcon(g)}" alt="" loading="lazy">${esc(gName(g))}</button></li>`).join('') + '</ul></div>'; }).join('');
-      if (!L.dataset.on) { L.dataset.on = 1; const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .08 }); $$('.pcard', L).forEach(e => io.observe(e)); } };
+      ['raw', 'wheat', { es: 'Cultivos', it: 'Colture', en: 'Crops' }], ['animal', 'eggs', { es: 'Granja', it: 'Fattoria', en: 'Farm' }], ['food', 'sauce', { es: 'Alimentos', it: 'Alimentari', en: 'Food' }],
+      ['bakery', 'bread', { es: 'Panadería', it: 'Panificio', en: 'Bakery' }], ['dairy', 'cheese', { es: 'Lácteos', it: 'Latticini', en: 'Dairy' }], ['meat', 'ham', { es: 'Carne', it: 'Carne', en: 'Meat' }],
+      ['fish', 'fish', { es: 'Pescado', it: 'Pesce', en: 'Fish' }], ['drink', 'wine', { es: 'Bebidas', it: 'Bevande', en: 'Drinks' }], ['wood lumber', 'logs', { es: 'Madera', it: 'Legno', en: 'Wood' }],
+      ['furniture', 'chairs', { es: 'Muebles', it: 'Mobili', en: 'Furniture' }], ['textile', 'fabric', { es: 'Telas', it: 'Tessuti', en: 'Textiles' }], ['clothing', 'shirts', { es: 'Ropa', it: 'Vestiti', en: 'Clothes' }],
+      ['metal vehicle', 'cars', { es: 'Metal y coches', it: 'Metallo e auto', en: 'Metal and cars' }], ['energy fuel', 'gasoline', { es: 'Energía', it: 'Energia', en: 'Energy' }]].map(([c, ic, t]) => ({ c: c.split(' '), ic, t }));
+    const catOf = g => (g === 'cotton' ? 'raw' : g === 'wool' ? 'animal' : C.goods[g].cat), grOf = g => GR.findIndex(r => r.c.includes(catOf(g)));
+    const group = g => { const x = GR[grOf(g)]; return x ? W(x.t) : ''; };
+    const phone = matchMedia('(max-width: 760px)'); let dep = -1;
+    // striscia dei reparti (telefono): porta al centro quello scelto senza muovere la pagina
+    const center = el => { if (el && tabs.scrollWidth > tabs.clientWidth + 4) tabs.scrollTo({ left: el.offsetLeft - (tabs.clientWidth - el.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); };
+    const drawTabs = () => { tabs.innerHTML = GR.map((r, i) => `<button type="button" class="px-tab" data-d="${i}"><img src="${gIcon(r.ic)}" alt="" width="42" height="42" decoding="async"><span>${esc(W(r.t))}</span></button>`).join(''); };
+    // scaffale: tutti i prodotti del reparto si vedono insieme, senza scorrere; stessa altezza per tutti i reparti
+    const drawShelf = () => { const gs = Object.keys(C.goods).filter(g => C.prod[g] && grOf(g) === dep), n = gs.length, per = !phone.matches ? 8 : n <= 3 ? n : n === 4 ? 2 : n <= 6 ? 3 : 4, rows = [];
+      for (let i = 0; i < n; i += per) rows.push(gs.slice(i, i + per));
+      // pochi prodotti: sul telefono l'insegna del reparto riempie la parete, sul computer altri pezzi uguali dietro a ognuno
+      const few = n <= 5 && !phone.matches, sign = phone.matches && rows.length === 1;
+      shelf.innerHTML = '<div class="awning" aria-hidden="true"></div>' + (sign ? `<div class="px-sign" aria-hidden="true"><span>${esc(W(GR[dep].t))}</span></div>` : '') + rows.map((r, y) => `<div class="px-row${few ? ' few' : ''}" style="--n:${phone.matches ? per : r.length}">` + r.map((g, x) => { const G = C.goods[g];
+        return `<button type="button" class="px-it" data-g="${g}" style="--d:${(y * per + x) * 35}ms">${few ? `<img class="stk" src="${gBig(g)}" alt=""><img class="stk r" src="${gBig(g)}" alt="">` : ''}<img class="gd" src="${gBig(g)}" alt="" width="120" height="120" decoding="async"><span class="px-tag"><b>${esc(gName(g))}</b><i${G.shop ? '' : ' class="mat"'}>${G.shop ? G.price + ' €' : W(T.mat)}</i></span></button>`; }).join('') + '</div>').join(''); };
+    const openDep = d => { if (d === dep) return; dep = d; drawShelf(); $$('.px-tab', tabs).forEach((b, i) => { b.classList.toggle('on', i === d); b.setAttribute('aria-pressed', i === d); }); center(tabs.children[d]); };
     const consumers = g => {
       const m = new Map();
       for (const [k, p] of Object.entries(C.prod)) if (p.in[g]) { if (!m.has(p.b)) m.set(p.b, []); m.get(p.b).push(k); }
@@ -171,7 +178,7 @@
       const br = box.getBoundingClientRect(); if (!br.width) return;
       svg.setAttribute('viewBox', `0 0 ${br.width.toFixed(1)} ${br.height.toFixed(1)}`);
       const R = id => { const e = cols.querySelector(`[data-id="${id}"]`); if (!e) return null; const r = e.getBoundingClientRect();
-        return { l: r.left - br.left, r: r.right - br.left, t: r.top - br.top, b: r.bottom - br.top, cx: (r.left + r.right) / 2 - br.left, cy: (r.top + r.bottom) / 2 - br.top }; };
+        return { m: !!e.closest('.multi'), l: r.left - br.left, r: r.right - br.left, t: r.top - br.top, b: r.bottom - br.top, cx: (r.left + r.right) / 2 - br.left, cy: (r.top + r.bottom) / 2 - br.top }; };
       let o = ''; const paths = [];
       // più merci tra gli stessi due edifici (es. tela e hilo): fili affiancati, non uno sopra l'altro
       const pair = {}; chain.edges.forEach(([a, b]) => { pair[a + b] = (pair[a + b] || 0) + 1; });
@@ -182,7 +189,7 @@
         let d;
         if (B.l >= A.r - 4) { const x1 = A.r, y1 = A.cy + off, x2 = B.l, y2 = B.cy + off, m = (x2 - x1) / 2; d = `M${x1},${y1} C${x1 + m},${y1} ${x2 - m},${y2} ${x2},${y2}`; }
         else {   // telefono: le colonne sono una sotto l'altra, il filo scende accanto alle icone (non sopra i nomi)
-          const bw = br.width * 0.6, xa = (A.r - A.l) < bw ? A.cx : A.l + 34, xb = (B.r - B.l) < bw ? B.cx : B.l + 34;
+          const xa = A.m ? A.cx : A.l + 34, xb = B.m ? B.cx : B.l + 34;
           const x1 = xa + off, y1 = A.b, x2 = xb + off, y2 = B.t, m = (y2 - y1) / 2; d = `M${x1},${y1} C${x1},${y1 + m} ${x2},${y2 - m} ${x2},${y2}`; }
         o += `<path class="w" d="${d}"/>`; paths.push([d, g, i]);
       });
@@ -194,7 +201,7 @@
       chain = chainOf(g);
       const recipe = ins.length ? `${W(T.made)}: ` + ins.map(([k, q]) => `<span class="ri">${q > 1 ? `<i>${q}×</i>` : ''}<img src="${gIcon(k)}" alt="">${esc(gName(k))}</span>`).join('<span class="plus">+</span>')
         : `${W(T.rawp)}: ` + [p.b, ...(EXTRA[g] || [])].map(x => `<span class="ri">${bIcon(x) ? `<img src="${bIcon(x)}" alt="" class="rb">` : ''}${esc(bName(x))}${p.animal ? ' · ' + esc(W(C.animals[p.animal])) : ''}</span>`).join('');
-      head.innerHTML = `<img class="ch-ic" src="${gIcon(g)}" alt=""><div class="ch-t"><small>${esc(group(g))}</small><h3>${esc(gName(g))}</h3><p>${recipe}</p></div>` +
+      head.innerHTML = `<img class="ch-ic" src="${gBig(g)}" alt=""><div class="ch-t"><small>${esc(group(g))}</small><h3>${esc(gName(g))}</h3><p>${recipe}</p></div>` +
         (G.shop ? `<div class="ch-price"><small>${W(T.price)}</small><b>${G.price} €</b></div>` : `<div class="ch-price no"><small>${W(T.notsold)}</small></div>`);
       const label = { raw: T.raw, make: T.make, shop: T.shop, city: T.city, used: T.used };
       let n = 0;
@@ -208,11 +215,6 @@
         // il riquadro non si restringe più passando a un prodotto con meno passaggi: il resto della pagina non salta
         if (minW !== innerWidth) { minW = innerWidth; minH = 0; box.style.minHeight = ''; } const h = box.offsetHeight; if (h > minH) { minH = h; box.style.minHeight = h + 'px'; }
         wire(); setTimeout(() => svg.classList.add('in'), calm ? 0 : 260); });
-      // prodotto scelto evidenziato anche nelle schede sotto e nei suggerimenti
-      $$('#product-list [data-g], .chain-pick [data-g]').forEach(b => b.classList.toggle('on', b.dataset.g === g));
-    };
-    const drawPick = () => {
-      pick.innerHTML = `<span>${W(T.feat)}</span>` + FEAT.map(k => `<button type="button" class="fp" data-g="${k}"><img src="${gIcon(k)}" alt="">${esc(gName(k))}<em></em></button>`).join('');
     };
     const run = () => {
       clearTimeout(timer);
@@ -224,26 +226,30 @@
       if (!C || !C.prod[g] || !C.goods[g]) return;
       if (byUser) { user = true; root.classList.add('touched'); }
       const first = sel == null; sel = g;
+      openDep(grOf(g)); $$('.px-it', shelf).forEach(b => { b.classList.toggle('on', b.dataset.g === g); b.setAttribute('aria-pressed', b.dataset.g === g); });
       if (first || calm) render(); else { box.classList.add('swap'); setTimeout(render, 170); }
-      // la barra del tempo sul suggerimento scelto ricomincia
-      const fp = pick.querySelector(`[data-g="${g}"] em`); if (fp) { fp.style.animation = 'none'; void fp.offsetWidth; fp.style.animation = ''; }
       run();
     };
-    // site.js manda qui i clic sui prodotti (schede sotto e bottoni dentro l'esploratore)
+    // site.js manda qui i clic sui prodotti (scaffale, merci dentro la catena, "Produce" del catalogo)
     window.SV_pick = (g, from) => {
       choose(g, true);
-      const r = box.getBoundingClientRect();
-      if (from && (r.top < 64 || r.top > innerHeight * 0.7)) scrollTo({ top: scrollY + r.top - 90, behavior: calm ? 'auto' : 'smooth' });
+      // dal catalogo, o se la catena resta sotto lo schermo: si porta su il negozio intero (scaffale e catena insieme)
+      const y = box.getBoundingClientRect().top;
+      if (from && (y < 64 || y > innerHeight * 0.68)) scrollTo({ top: scrollY + root.getBoundingClientRect().top - 72, behavior: calm ? 'auto' : 'smooth' });
     };
+    // un reparto: si apre con il suo primo prodotto, così la catena sotto è sempre quella di quello che si vede
+    tabs.addEventListener('click', e => { const b = e.target.closest('.px-tab'); if (!b) return; const d = +b.dataset.d; choose(Object.keys(C.goods).find(g => C.prod[g] && grOf(g) === d), true); });
+    tabs.addEventListener('touchstart', () => { user = true; clearTimeout(timer); }, { passive: true });
+    phone.addEventListener('change', () => { if (C) { drawShelf(); choose(sel); } });
     root.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hold = true; run(); } });
     root.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hold = false; run(); } });
     let rw = 0;
     const reflow = () => { cancelAnimationFrame(rw); rw = requestAnimationFrame(wire); };
     if (window.ResizeObserver) new ResizeObserver(reflow).observe(box); else addEventListener('resize', reflow);
     DATA.then(c => {
-      C = c; drawPick(); drawList(); choose(FEAT[0]);
+      C = c; drawTabs(); choose(FEAT[0]);
       new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v !== vis) { vis = v; run(); } }, { threshold: 0.25 }).observe(box);
-      onLang(() => { drawPick(); drawList(); render(); });
+      onLang(() => { const l = tabs.scrollLeft; drawTabs(); const d = dep; dep = -1; openDep(d); tabs.scrollLeft = l; $$('.px-it', shelf).forEach(b => b.classList.toggle('on', b.dataset.g === sel)); render(); });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(reflow);
     });
   })();

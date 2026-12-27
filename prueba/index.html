@@ -20,8 +20,8 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/press.woff2" crossorigin>
 <link rel="stylesheet" href="prueba/site.css?v=5">
 <link rel="stylesheet" href="prueba/anim.css?v=8">
-<link rel="stylesheet" href="prueba/look.css?v=5">
-<link rel="stylesheet" href="prueba/explore.css?v=2">
+<link rel="stylesheet" href="prueba/look.css?v=6">
+<link rel="stylesheet" href="prueba/explore.css?v=4">
 <link rel="stylesheet" href="prueba/catalogo.css?v=1">
 </head>
 <body>
@@ -121,24 +121,21 @@
     <div class="ttl-box">
       <span class="kicker" data-t="prod.kick">Cadenas de producción</span>
       <h2 class="ptitle dark-t" data-t="cat.prod">Productos</h2>
-      <p class="sub" data-t="prod.sub">Elige un producto y mira de dónde sale, qué fábricas lo transforman y dónde lo compran tus ciudadanos.</p>
+      <p class="sub" data-t="prod.sub">Coge un producto de la estantería y mira de dónde sale, qué fábricas lo transforman y quién lo compra.</p>
     </div>
   </div>
   <div class="wrap">
-    <!-- 1.2: esploratore delle catene (richiesta dell'utente: col nastro che scorreva non si capiva come funziona);
-         dati veri del gioco in prueba/chains.json (tools/render/chains.js), disegnato da explore.js -->
+    <!-- 27/12: un negozio (richiesta dell'utente: la lista delle etichette sotto era lunghissima e brutta): reparti, scaffale
+         con i prodotti in grande e il prezzo, e subito sotto la catena di quello scelto. Dati veri: prueba/chains.json, explore.js -->
     <div class="xchain" id="chain">
-      <div class="chain-pick"></div>
+      <div class="px-tabs"></div>
+      <div class="px-shelf"></div>
       <div class="chain-box">
         <div class="chain-head"></div>
         <div class="chain-cols"></div>
         <svg class="chain-wires" aria-hidden="true"></svg>
         <p class="chain-note"></p>
       </div>
-    </div>
-    <p class="hint prod-hint" data-t="prod.hint">👇 O elige cualquier producto de la lista</p>
-    <div class="products">
-      <div id="product-list" class="pgrid"></div>
     </div>
   </div>
 </section>
@@ -240,11 +237,11 @@
   </div>
 </div>
 
-<script src="prueba/site.js?v=7"></script>
+<script src="prueba/site.js?v=8"></script>
 <!-- Statistiche delle visite (GoatCounter: senza cookie) -->
 <script data-goatcounter="https://supplyville.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="prueba/anim.js?v=10"></script>
-<script src="prueba/catalogo.js?v=1"></script>
-<script src="prueba/explore.js?v=2"></script>
+<script src="prueba/anim.js?v=11"></script>
+<script src="prueba/catalogo.js?v=2"></script>
+<script src="prueba/explore.js?v=4"></script>
 </body>
 </html>
