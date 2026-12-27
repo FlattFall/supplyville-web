@@ -18,5 +18,5 @@ for f in FILES:
     if f.endswith('.css'): s = s.replace('../img/', 'img/').replace('../fonts/', 'fonts/'); assert '../' not in s, f
     (R / f).write_text(s, encoding='utf-8')
 html = (R / 'index.html').read_text()
-assert 'prueba' not in html.lower() and html.count('?v=1') >= 8
+assert 'prueba/' not in html and 'PRUEBA' not in html and html.count('?v=1') >= 8
 print('ok', len(FILES), 'file')

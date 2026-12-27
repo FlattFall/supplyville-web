@@ -244,5 +244,5 @@ figure.on .grow-count { opacity: 1; transform: none; }
 /* sezioni in fondo: il browser le prepara solo quando ci si avvicina */
 /* misure del solo contenuto (senza il padding): se sono sbagliate i link del menu si fermano nel punto sbagliato */
 #download, #support, .foot2 { content-visibility: auto; }
-#download { contain-intrinsic-size: auto 515px; } #support { contain-intrinsic-size: auto 447px; } .foot2 { contain-intrinsic-size: auto 460px; }
-@media (max-width: 760px) { #download { contain-intrinsic-size: auto 812px; } #support { contain-intrinsic-size: auto 545px; } }
+#download { contain-intrinsic-size: auto 544px; } #support { contain-intrinsic-size: auto 447px; } .foot2 { contain-intrinsic-size: auto 460px; }
+@media (max-width: 760px) { #download { contain-intrinsic-size: auto 870px; } #support { contain-intrinsic-size: auto 545px; } }

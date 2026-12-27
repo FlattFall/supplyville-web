@@ -15,9 +15,9 @@ html { scroll-behavior: smooth; }
 
 /* copertina: gli strati sono in look.css, qui come entrano i testi */
 .hero2-in { will-change: transform, opacity; }
-.hero2 .h2-tag, .hero2 .h2-lead, .hero2 .h2-cta { opacity: 0; transform: translateY(26px); transition: opacity 1s var(--ease), transform 1.2s var(--ease); }
-.hero2.boot .h2-tag { transition-delay: .45s; } .hero2.boot .h2-lead { transition-delay: .55s; } .hero2.boot .h2-cta { transition-delay: .65s; }
-.hero2.boot .h2-tag, .hero2.boot .h2-lead, .hero2.boot .h2-cta { opacity: 1; transform: none; }
+.hero2 .h2-tag, .hero2 .h2-lead, .hero2 .h2-demo, .hero2 .h2-cta { opacity: 0; transform: translateY(26px); transition: opacity 1s var(--ease), transform 1.2s var(--ease); }
+.hero2.boot .h2-tag { transition-delay: .45s; } .hero2.boot .h2-lead, .hero2.boot .h2-demo { transition-delay: .55s; } .hero2.boot .h2-cta { transition-delay: .65s; }
+.hero2.boot .h2-tag, .hero2.boot .h2-lead, .hero2.boot .h2-demo, .hero2.boot .h2-cta { opacity: 1; transform: none; }
 .scroll-hint { position: absolute; left: 50%; bottom: 18px; width: 26px; height: 42px; margin-left: -13px; opacity: 0; transition: opacity 1s 2s; }
 .hero2.boot .scroll-hint { opacity: 1; }
 .scroll-hint i { position: absolute; inset: -2px; border: 2px solid rgba(255,255,255,.8); border-radius: 14px; }
@@ -71,7 +71,7 @@ html { scroll-behavior: smooth; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .rv, .h-logo, .h-town picture, .hero2 .h2-tag, .hero2 .h2-lead, .hero2 .h2-cta { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .rv, .h-logo, .h-town picture, .hero2 .h2-tag, .hero2 .h2-lead, .hero2 .h2-demo, .hero2 .h2-cta { opacity: 1 !important; transform: none !important; filter: none !important; }
   .lap-svg .lap-lid { transform: none; } .lap-svg .lap-on { opacity: 1; }
 }
 

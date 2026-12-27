@@ -1,6 +1,6 @@
 # Pubblica il sito su GitHub Pages (www.supplyville.com) ad ogni modifica del ramo main.
-# Il gioco giocabile sta in jugar/ (richiesta dell'utente): sono i file del repository FlattFall/city-builder,
-# copiati DENTRO questo repository (Pages qui pubblica anche direttamente dal ramo main, quindi jugar/ deve
+# In jugar/ c'è SOLO LA DEMO di 60 minuti (richiesta dell'utente del 27/12/2026; prima c'era il gioco completo):
+# la costruisce tools/build-demo.js del repository FlattFall/city-builder, e i file stanno DENTRO questo repository (Pages qui pubblica anche direttamente dal ramo main, quindi jugar/ deve
 # esserci nel ramo). Il job "gioco" li aggiorna ogni 3 ore (o a mano) e fa un commit se sono cambiati.
 # Prende il ramo `sito` di city-builder, NON main (richiesta dell'utente: le prove solo su flattfall.github.io).
 # Per pubblicare qui una versione: git push origin <commit>:sito nel repository city-builder, poi lanciare questo workflow.
@@ -35,17 +35,27 @@ jobs:
           repository: FlattFall/city-builder
           ref: sito      # SOLO il ramo "sito": le modifiche su main restano su flattfall.github.io finché l'utente non dice di metterle qui
           path: game
-      - name: Copia il gioco in jugar/
+      # jugar/commit.txt = da quale commit di city-builder è fatta la demo che c'è adesso: se è lo stesso non si rifà niente
+      - id: nuova
+        name: Il ramo sito è cambiato?
         run: |
-          rm -rf jugar && mkdir jugar
-          cp -r game/index.html game/style.css game/js game/manifest.json game/icons jugar/
-          rm -rf game
+          C=$(git -C game rev-parse HEAD); echo "commit=$C" >> "$GITHUB_OUTPUT"
+          if [ "$(cat jugar/commit.txt 2>/dev/null)" = "$C" ]; then echo "si=no" >> "$GITHUB_OUTPUT"; else echo "si=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Costruisce la demo in jugar/
+        if: steps.nuova.outputs.si == 'yes'
+        run: |
+          npm install --prefix /tmp/esbuild --no-audit --no-fund esbuild@0.28.2
+          NODE_PATH=/tmp/esbuild/node_modules node game/tools/build-demo.js /tmp/demo
+          grep -q 'SUPPLY_DEMO = true' /tmp/demo/index.html      # mai il gioco completo sul sito
+          rm -rf jugar && cp -r /tmp/demo jugar && echo "${{ steps.nuova.outputs.commit }}" > jugar/commit.txt
+      - name: Via la copia del gioco
+        run: rm -rf game
       - id: commit
-        name: Commit se il gioco è cambiato
+        name: Commit se la demo è cambiata
         run: |
           git add jugar
           if git diff --cached --quiet; then echo "changed=no" >> "$GITHUB_OUTPUT"; exit 0; fi
-          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -m "Gioco aggiornato in jugar/ (dal repository city-builder)"
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -m "Demo aggiornata in jugar/ (dal repository city-builder)"
           git push
           echo "changed=yes" >> "$GITHUB_OUTPUT"
       - name: Ricostruisce Pages dal ramo
