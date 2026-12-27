@@ -152,7 +152,7 @@
   }
   // Stazione della metro tagliata (rifatta il 27/12: la galleria scura con tre vagoni bianchi "non si capiva"): una sala chiara
   // in vera profondità: davanti la banchina con la gente, dietro il treno rosso e bianco con il muso, in fondo il muro coi
-  // manifesti, appeso il cartello M METRO; a destra la scala mobile che sale all'ingresso con la M (metroStation in superficie, scena town: x 12-13, y 14).
+  // manifesti, appeso il cartello M METRO. Niente scale (l'utente le ha fatte togliere); in superficie c'è l'ingresso con la M (metroStation, scena town: x 12-13, y 14).
   // Coordinate: u = px lungo il bordo (16 per casella), v = px sotto quota 0, d = caselle verso l'interno.
   function metroHall(c, N) {
     const hw = TW / 2, hh = TH / 2, q = (u, v, d = 0) => [u - (N - d) * hw, u * hh / hw + (N - d) * hh + v];
@@ -160,8 +160,7 @@
     const on = (d, f) => { c.save(); const o = q(0, 0, d); c.transform(1, hh / hw, 0, 1, o[0], o[1]); f(); c.restore(); };   // disegna in piano su una parete parallela al taglio
     const R = (x, y, w, h, col, r = 0) => { c.fillStyle = col; c.beginPath(); r ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); c.fill(); };
     const RED = '#dc3b34', RED2 = '#b32a26', U0 = 12, U1 = 246, V0 = 15, V1 = 77, PF = 68;   // sala; PF = piano della banchina
-    const sc = { u0: 172, v0: PF, u1: 233, v1: -7 }, stp = v => sc.u0 + (sc.v0 - v) / (sc.v0 - sc.v1) * (sc.u1 - sc.u0);   // scala mobile
-    const hole = () => { c.beginPath(); c.roundRect(U0, V0, U1 - U0, V1 - V0, 4); c.moveTo(stp(V0 + 25), V0 + 2); c.lineTo(stp(-7 + 25), -7); c.lineTo(sc.u1 + 2, -7); c.lineTo(stp(V0) + 2, V0 + 2); c.closePath(); };
+    const hole = () => { c.beginPath(); c.roundRect(U0, V0, U1 - U0, V1 - V0, 4); };
     // bordo di cemento attorno al buco
     on(0, () => { hole(); c.lineJoin = 'round'; c.strokeStyle = '#8f887b'; c.lineWidth = 6.4; c.stroke(); c.strokeStyle = '#d9d3c7'; c.lineWidth = 4.6; c.stroke(); });
     c.save(); on(0, hole); { const o = q(0, 0, 0); c.save(); c.transform(1, hh / hw, 0, 1, o[0], o[1]); hole(); c.restore(); } c.clip('nonzero');
@@ -172,7 +171,6 @@
       R(-60, 32.5, 340, 10.6, RED); R(-60, 31.6, 340, 0.9, '#fff'); R(-60, 43.1, 340, 0.9, '#fff');
       for (const [x, a, b] of [[166, '#2f78d8', '#ffd23f'], [188, '#2fa84f', '#fff'], [210, '#f2a81e', '#7a2a5a']]) { R(x - 0.8, 48.2, 15.6, 20.6, '#5b6472', 0.6); R(x, 49, 14, 19, a); c.fillStyle = b; c.beginPath(); c.arc(x + 7, 56, 3.4, 0, 7); c.fill(); R(x + 2.4, 62, 9.2, 1.4, b); R(x + 3.6, 64.6, 6.8, 1.2, b); }
     });
-    on(0, () => { const g = c.createLinearGradient(0, -8, 0, V0 + 6); g.addColorStop(0, '#dff4ff'); g.addColorStop(1, '#f3ecdc'); c.fillStyle = g; c.beginPath(); c.moveTo(stp(V0 + 27), V0 + 2); c.lineTo(stp(-9 + 27), -9); c.lineTo(sc.u1 + 6, -9); c.lineTo(stp(V0) + 6, V0 + 2); c.closePath(); c.fill(); });
     // ---- parete di sinistra (guarda a destra) con la bocca della galleria da cui esce il treno
     pg([[U0, V0 - 4, 0], [U0, V0 - 4, DB], [U0, V1, DB], [U0, V1, 0]], '#dccfb4');
     pg([[U0, 34, 0], [U0, 34, DB], [U0, 42, DB], [U0, 42, 0]], RED2);
@@ -221,20 +219,14 @@
     man(76, 0.62, '#a84fb0', '#2b3040', '#2e2a34', { bag: '#3d7f8c' }); man(92, 0.62, '#f2f2f2', '#33507a', '#7a4b32'); man(104, 0.28, '#dd5a4a', '#2b3040', '#e0c060', { case: '#2f78d8' });
     man(126, 0.5, '#2f9aa0', '#5b4632', '#2e2a34'); man(143, 0.34, '#4a5fd0', '#2b3040', '#8a5230', { bag: '#d8b13a' });
     // distributore dei biglietti
-    pg([[206, PF - 16, 0.35], [215, PF - 16, 0.35], [215, PF - 16, 0.65], [206, PF - 16, 0.65]], '#e8564e'); pg([[215, PF - 16, 0.35], [215, PF - 16, 0.65], [215, PF, 0.65], [215, PF, 0.35]], '#8e1f1c');
-    on(0.35, () => { R(206, PF - 16, 9, 16, RED); R(207.2, PF - 14.4, 6.6, 5.4, '#bfe9ff', 0.5); R(207.2, PF - 7.4, 3, 1.4, '#ffd23f'); R(211, PF - 7.4, 2.8, 3.4, '#5b1714'); });
-    man(222, 0.4, '#5fa8e0', '#4a3b33', '#2e2a34');
-    // ---- scala mobile: dalla banchina all'uscita, con la gente che sale
-    const E0 = 0.1, E1 = 0.42;
-    { const p = q(sc.u1 - 6, -4, 0.2), g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], 34); g.addColorStop(0, 'rgba(190,232,255,.95)'); g.addColorStop(1, 'rgba(190,232,255,0)'); c.fillStyle = g; c.fillRect(p[0] - 36, p[1] - 36, 72, 72); }   // luce del giorno
-    pg([[sc.u0 - 1, PF, E1], [sc.u1, sc.v1, E1], [sc.u1, sc.v1 - 7, E1], [sc.u0 - 3, PF - 7, E1]], 'rgba(160,215,240,.55)');   // vetro dietro
-    pg([[sc.u0 + 2, PF, E0], [sc.u1 + 6, sc.v1, E0], [sc.u1 + 6, sc.v1 + 7, E0], [sc.u0 + 10, PF, E0]], '#5c6475');   // trave sotto
-    const ST = 15; for (let i = 0; i < ST; i++) { const a = i / ST, b = (i + 1) / ST, ua = sc.u0 + (sc.u1 - sc.u0) * a, ub = sc.u0 + (sc.u1 - sc.u0) * b, va = PF + (sc.v1 - PF) * b; pg([[ua, va, E0], [ub + 1, va, E0], [ub + 1, va, E1], [ua, va, E1]], '#dfe3ea'); pg([[ua, va, E0], [ub + 1, va, E0], [ub + 1, va + 6, E0], [ua, va + 6, E0]], '#79829a'); pg([[ua, va, E0], [ub + 1, va, E0], [ub + 1, va + 0.7, E0], [ua, va + 0.7, E0]], '#ffd23f'); }
-    const up = (t, ...a) => man(sc.u0 + (sc.u1 - sc.u0) * t, 0.26, a[0], a[1], a[2], { v: PF + (sc.v1 - PF) * t - 1.5, k: 0.95, bag: a[3] });
-    up(0.62, '#3f78d0', '#2b3040', '#c98a3a', '#b0413a'); up(0.28, '#d86a9a', '#4a3b33', '#5a3524');
-    pg([[sc.u0 - 1, PF, E0], [sc.u1, sc.v1, E0], [sc.u1, sc.v1 - 6.4, E0], [sc.u0 - 3, PF - 6.4, E0]], 'rgba(190,232,250,.34)'); { c.strokeStyle = '#23252f'; c.lineWidth = 1.7; c.lineCap = 'round'; c.beginPath(); const a = q(sc.u0 - 3, PF - 6.4, E0), b = q(sc.u1 + 1, sc.v1 - 6.4, E0); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+    const box = 226;
+    pg([[box, PF - 16, 0.35], [box + 9, PF - 16, 0.35], [box + 9, PF - 16, 0.65], [box, PF - 16, 0.65]], '#e8564e'); pg([[box + 9, PF - 16, 0.35], [box + 9, PF - 16, 0.65], [box + 9, PF, 0.65], [box + 9, PF, 0.35]], '#8e1f1c');
+    on(0.35, () => { R(box, PF - 16, 9, 16, RED); R(box + 1.2, PF - 14.4, 6.6, 5.4, '#bfe9ff', 0.5); R(box + 1.2, PF - 7.4, 3, 1.4, '#ffd23f'); R(box + 5, PF - 7.4, 2.8, 3.4, '#5b1714'); });
+    // panchina
+    { const b0 = 190, b1 = 208; pg([[b0, PF - 4.6, 0.3], [b1, PF - 4.6, 0.3], [b1, PF - 4.6, 0.46], [b0, PF - 4.6, 0.46]], '#d79a5c'); on(0.46, () => { R(b0, PF - 10, b1 - b0, 1.8, '#c98a4c', 0.4); R(b0, PF - 7.2, b1 - b0, 1.4, '#c98a4c', 0.4); }); on(0.3, () => { R(b0, PF - 4.6, b1 - b0, 1.2, '#a86f38'); R(b0 + 2, PF - 3.6, 1.2, 3.8, '#4b4f60'); R(b1 - 3.2, PF - 3.6, 1.2, 3.8, '#4b4f60'); }); }
+    man(179, 0.62, '#d86a9a', '#33507a', '#5a3524'); man(218, 0.3, '#5fa8e0', '#4a3b33', '#2e2a34'); man(163, 0.22, '#e6a23a', '#2b3040', '#2e2a34', { bag: '#b0413a' });
     // ---- soffitto: ombra leggera e lampade
-    on(0, () => { const g = c.createLinearGradient(0, V0, 0, V0 + 9); g.addColorStop(0, 'rgba(60,40,30,.42)'); g.addColorStop(1, 'rgba(60,40,30,0)'); R(U0, V0, stp(V0 + 25) - U0, 9, g); for (const u of [18, 54, 128, 164]) { R(u, V0 + 0.4, 15, 1.8, '#fffbe6', 0.9); const h = c.createLinearGradient(0, V0 + 2, 0, V0 + 15); h.addColorStop(0, 'rgba(255,248,210,.22)'); h.addColorStop(1, 'rgba(255,248,210,0)'); c.fillStyle = h; c.beginPath(); c.moveTo(u, V0 + 2); c.lineTo(u + 15, V0 + 2); c.lineTo(u + 20, V0 + 15); c.lineTo(u - 5, V0 + 15); c.closePath(); c.fill(); } });
+    on(0, () => { const g = c.createLinearGradient(0, V0, 0, V0 + 9); g.addColorStop(0, 'rgba(60,40,30,.42)'); g.addColorStop(1, 'rgba(60,40,30,0)'); R(U0, V0, U1 - U0, 9, g); for (const u of [18, 54, 128, 164, 200, 226]) { R(u, V0 + 0.4, 15, 1.8, '#fffbe6', 0.9); const h = c.createLinearGradient(0, V0 + 2, 0, V0 + 15); h.addColorStop(0, 'rgba(255,248,210,.22)'); h.addColorStop(1, 'rgba(255,248,210,0)'); c.fillStyle = h; c.beginPath(); c.moveTo(u, V0 + 2); c.lineTo(u + 15, V0 + 2); c.lineTo(u + 20, V0 + 15); c.lineTo(u - 5, V0 + 15); c.closePath(); c.fill(); } });
     // ---- cartello appeso: M METRO
     on(0.3, () => { const x = 72, y = V0 + 5.4, w = 50, h = 11.6; for (const a of [8, w - 9]) R(x + a, V0 - 6, 1.1, 14, '#5b6472');
       R(x - 0.9, y - 0.9, w + 1.8, h + 1.8, '#7c1d1a', 2.4); R(x, y, w, h, RED, 1.8); R(x + 1.6, y + 1.5, 8.6, 8.6, '#fff', 1.5); c.textAlign = 'center'; c.textBaseline = 'middle';
