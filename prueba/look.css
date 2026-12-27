@@ -30,20 +30,20 @@
 .hero2.boot .h-logo, .hero2.boot .h-town { opacity: 1; transform: none; }
 .h2-tag { font: 900 clamp(20px, 2vw, 29px)/1.25 Inter, sans-serif; letter-spacing: -.015em; max-width: min(34vw, 500px); margin: 0 0 12px; }
 .h2-lead { font-size: clamp(15px, 1.2vw, 18px); font-weight: 600; line-height: 1.55; max-width: min(31vw, 480px); margin: 0 0 26px; }
-.h2-demo { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 5px 14px 5px 5px; background: #fff; border: 3px solid var(--ink); border-radius: 8px; font: 800 15px/1.25 Inter, sans-serif; color: var(--ink); }
-.h2-demo b { background: var(--ink); color: var(--yellow); border-radius: 4px; padding: 6px 9px; font-size: 13px; line-height: 1; letter-spacing: .08em; }
+.h2-demo { display: inline-flex; align-items: center; margin: 0 0 16px; padding: 4px; background: #fff; border-radius: 8px; box-shadow: 0 4px 0 rgba(26,28,44,.28); font: 800 15px/1 Inter, sans-serif; }
+.h2-demo b { background: var(--ink); color: var(--yellow); border-radius: 5px; padding: 9px 16px; font-size: 17px; line-height: 1; letter-spacing: .16em; text-indent: .16em; }
 .h2-cta { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
 .hero2 .btn-ghost { color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 var(--ink); }
 .hero2 .btn-ghost:hover { background: #eaf5ff; }
 @media (max-width: 1200px) { .h2-cta { gap: 12px; } .h2-cta > * { font-size: 15px; padding: 12px 15px; } }
-@media (max-height: 520px) { .hero2-in { padding-bottom: 68px; } .h-logo { width: min(35vw, 62vh); margin-bottom: 14px; } .h2-lead { display: none; } .h2-tag { font-size: 18px; } .h2-demo { font-size: 13px; margin-bottom: 12px; } }
+@media (max-height: 520px) { .hero2-in { padding-bottom: 68px; } .h-logo { width: min(35vw, 62vh); margin-bottom: 14px; } .h2-lead { display: none; } .h2-tag { font-size: 18px; } .h2-demo { margin-bottom: 12px; } .h2-demo b { font-size: 14px; padding: 7px 13px; } }
 @media (max-height: 520px) and (orientation: landscape) { .hero2-in { padding-bottom: 40px; } .h2-tag { font-size: 16px; margin-bottom: 10px; } .h2-cta { flex-wrap: nowrap; } .h2-cta > * { width: auto; flex: 0 0 auto; white-space: nowrap; } }   /* telefono in orizzontale: i due pulsanti uno accanto all'altro (quello giallo era largo tutto lo schermo e il logo finiva sotto il menu) */
 @media (max-width: 1100px) and (orientation: portrait) {   /* telefono e tablet in piedi: logo, testo e pulsanti in alto, sotto la città intera senza niente sopra */
   .hero2 { --tw: clamp(100vw, 56vh, 108vw); --tw: clamp(100vw, 56svh, 108vw); --lw: min(76vw, 36vh, 480px); --lw: min(76vw, 36svh, 480px); --tf: clamp(16px, 4.5vw, 26px); flex-direction: column; align-items: center; }
   .hero2-in { order: 1; flex: none; padding: 16px 16px 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
   .h-logo { width: var(--lw); margin-bottom: 12px; flex-shrink: 0; }
   .h2-tag { font-size: var(--tf); max-width: 440px; text-wrap: balance; margin: 0; } .h2-lead { display: none; }
-  .h2-demo { margin: 10px 0 12px; padding: 3px 12px 3px 3px; font-size: clamp(12.5px, 3.5vw, 15px); text-align: left; } .h2-demo b { font-size: 12px; padding: 5px 8px; }
+  .h2-demo { margin: 10px 0 12px; padding: 3px; } .h2-demo b { font-size: 14px; padding: 6px 12px; }
   .h2-cta { width: 100%; max-width: 480px; flex-wrap: nowrap; gap: 12px; }
   .h2-cta > * { flex: 1 1 0; min-width: 0; box-sizing: border-box; text-align: center; font-size: clamp(14px, 4.1vw, 16.5px); padding: 13px 6px; white-space: nowrap; }
   .h-town { order: 2; flex: none; position: relative; left: auto; top: auto; margin: auto 0; }   /* in mezzo allo spazio che resta; se è poco esce sotto solo la terra */
