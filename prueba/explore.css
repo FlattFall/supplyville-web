@@ -239,7 +239,7 @@ figure.on .grow-count { opacity: 1; transform: none; }
 
 /* ===== Animazioni senza fine ferme quando la sezione non si vede (anim.js mette .off). Solo questi elementi: con ".off *"
    il browser ricontrollava tutta la sezione a ogni entrata e uscita ===== */
-.off .btn::after, .off .scroll-hint i::after, .off .float, .off .stats li::after, .off .lap-svg, .off.play2 .play-devices::before, .off .phone, .off .heart, .off .cx-img,
+.off .h-cl, .off .h-plane, .off .btn::after, .off .scroll-hint i::after, .off .float, .off .stats li::after, .off .lap-svg, .off.play2 .play-devices::before, .off .phone, .off .heart, .off .cx-img,
 .off .xstep .st-bar, .off .show-stage img, .off .show-thumbs .bar, .noclouds .cloud { animation-play-state: paused !important; }
 /* sezioni in fondo: il browser le prepara solo quando ci si avvicina */
 /* misure del solo contenuto (senza il padding): se sono sbagliate i link del menu si fermano nel punto sbagliato */

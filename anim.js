@@ -47,13 +47,12 @@ const SV = window.SV = (() => {
   if (SV.VT) bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { timeline: new ScrollTimeline({ source: document.documentElement, axis: 'block' }), fill: 'both' });
   else scrub(document.body, bar, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }]);
 
-  // ---- copertina: titolo lettera per lettera e tuffo nella città ----
-  const logo = $('.hero2 .logo');
-  if (logo) logo.innerHTML = [...logo.textContent].map((c, i) => `<span class="ch${i === 5 ? ' ky' : ''}" style="--i:${i}">${c}</span>`).join('');
+  // ---- copertina di Steam a strati e tuffo nella città ----
+  const tall = matchMedia('(max-width: 1100px) and (orientation: portrait)').matches;
   const hero = $('.hero2'), pin = $('.hero-pin'), inner = $('.hero2-in');
   const dive = document.createElement('div'); dive.className = 'dive'; dive.setAttribute('aria-hidden', 'true');
-  const CL = [[1, 38, 40, 1.0], [3, 62, 36, 1.3], [2, 42, 62, 0.9], [1, 60, 60, 1.5], [3, 50, 48, 0.7], [2, 30, 52, 1.2], [1, 70, 48, 1.1], [3, 46, 30, 1.4], [2, 56, 70, 1.0]].slice(0, small ? 6 : 9);
-  dive.innerHTML = CL.map(([n, x, y]) => `<img src="img/v3/cloud${n}.png" alt="" style="left:${x}%;top:${y}%">`).join('') + '<p class="dive-t"></p><div class="dive-mist"></div>';
+  const CL = [[1, 38, 40, 1.0], [0, 62, 36, 1.3], [2, 42, 62, 0.9], [1, 60, 60, 1.5], [3, 50, 48, 0.7], [2, 30, 52, 1.2], [0, 70, 48, 1.1], [3, 46, 30, 1.4], [2, 56, 70, 1.0]].slice(0, small ? 6 : 9);
+  dive.innerHTML = CL.map(([n, x, y]) => `<img src="img/v6/cloud${n}.webp" alt="" style="left:${x}%;top:${y}%">`).join('') + '<p class="dive-t"></p><div class="dive-mist"></div>';
   hero.appendChild(dive);
   const WELCOME = { es: 'Bienvenido a tu ciudad', it: 'Benvenuto nella tua città', en: 'Welcome to your city' };
   const setW = () => { $('.dive-t').textContent = WELCOME[lang()] || WELCOME.es; }; setW(); onLang(setW);
@@ -63,16 +62,19 @@ const SV = window.SV = (() => {
     const ease = t => t * t * (3 - 2 * t), seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
     // le curve di prima diventano 24 tappe: il browser le percorre da solo mentre si scorre
     const steps = f => Array.from({ length: 25 }, (_, i) => Object.assign({ offset: i / 24 }, f(i / 24)));
-    const Z = small ? 1.2 : 2.4;
-    scrub(pin, $('.hero-bg'), steps(p => ({ transform: `translate3d(0, ${(-p * 6).toFixed(2)}%, 0) scale(${(1 + Z * Math.pow(p, 1.6)).toFixed(4)})` })));
+    // la città viene avanti fino a riempire lo schermo (e su computer va in centro), le nuvole si aprono, il cielo quasi fermo
+    const Z = tall ? 3 : 2.7, k = p => Math.pow(p, 1.7);
+    scrub(pin, $('.h-town'), steps(p => ({ transform: `translate3d(${((tall ? 0 : -19) * ease(seg(p, 0, 0.75))).toFixed(2)}vw, ${((tall ? -8 : -2) * ease(p)).toFixed(2)}vh, 0) scale(${(1 + Z * k(p)).toFixed(4)})` })));
+    scrub(pin, $('.h-sky'), [{ transform: 'none' }, { transform: 'scale(1.18)' }]);
+    scrub(pin, $('.h-back'), steps(p => ({ transform: `scale(${(1 + 1.1 * k(p)).toFixed(4)})`, opacity: 1 - seg(p, 0.35, 0.6) })));
+    scrub(pin, $('.h-front'), steps(p => ({ transform: `translate3d(0, ${(26 * ease(seg(p, 0, 0.6))).toFixed(2)}vh, 0) scale(${(1 + 2.2 * k(p)).toFixed(4)})`, opacity: 1 - seg(p, 0.3, 0.6) })));
     scrub(pin, inner, steps(p => { const o = ease(seg(p, 0, 0.3)); return { transform: `translate3d(0, ${(-o * 60).toFixed(1)}px, 0) scale(${(1 + o * 0.35).toFixed(3)})`, opacity: 1 - o, visibility: o >= 1 ? 'hidden' : 'visible' }; }));
-    scrub(pin, $('.hero-dark'), steps(p => ({ opacity: 1 - ease(seg(p, 0.05, 0.4)) })));
     scrub(pin, $('.dive-mist'), steps(p => ({ opacity: ease(seg(p, 0.7, 0.97)) })));
     scrub(pin, $('.scroll-hint i'), [{ opacity: 1, offset: 0 }, { opacity: 0, offset: 0.05 }, { opacity: 0, offset: 1 }]);
-    scrub(pin, $('.dive-t'), steps(p => ({ opacity: seg(p, 0.32, 0.5) * (1 - seg(p, 0.62, 0.78)), transform: `translate(-50%, -50%) scale(${(0.85 + seg(p, 0.32, 0.78) * 0.4).toFixed(3)})` })));
+    scrub(pin, $('.dive-t'), steps(p => ({ opacity: seg(p, 0.36, 0.46) * (1 - seg(p, 0.68, 0.8)), transform: `translate(-50%, -50%) scale(${(0.82 + ease(seg(p, 0.36, 0.8)) * 0.3).toFixed(3)})` })));
     $$('.dive img').forEach((c, i) => { const [, x, y, z] = CL[i];
       scrub(pin, c, steps(p => { const t = seg(p, 0.12 + i * 0.035, 0.7 + i * 0.02), k = Math.pow(t, 1.6);
-        return { transform: `translate(-50%, -50%) translate(${((x - 50) * k * 5 * z).toFixed(1)}vw, ${((y - 50) * k * 4 * z).toFixed(1)}vh) scale(${(0.3 + Math.pow(t, 2.4) * 7 * z).toFixed(3)})`, opacity: Math.min(1, t * 4) * (1 - seg(t, 0.75, 1)) }; })); });
+        return { transform: `translate(-50%, -50%) translate(${((x - 50) * k * 5 * z).toFixed(1)}vw, ${((y - 50) * k * 4 * z).toFixed(1)}vh) scale(${(0.3 + Math.pow(t, 2.4) * 6 * z).toFixed(3)})`, opacity: Math.min(1, t * 4) * (1 - seg(t, 0.55, 0.8)) }; })); });
   }
 
   // ---- numeri veri del gioco (data-stats lo scrive tools/render/catalog3_post.py) ----

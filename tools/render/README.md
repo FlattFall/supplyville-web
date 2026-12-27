@@ -26,3 +26,11 @@ poi conversione e compressione in `img/v2/` (JPEG per le foto, WebP per le isole
 - `catalog3.js` + `catalog3-scenes.js` → un'isoletta trasparente per ogni elemento (PNG in /tmp/cat): disegna solo i tile
   dell'isoletta su una tela trasparente, quindi non serve lo scontorno
 - `catalog3_post.py` → ritaglio, WebP grandi e miniature in `img/v5/`, `prueba/catalogo.json`; `--testi` stampa i testi
+
+## Copertina di Steam (img/v6, img/share-2.jpg)
+Serve city-builder accanto a questo repository, sul ramo main (0.73 o più nuovo).
+```
+export NODE_PATH=/opt/npm-tools/node_modules
+node ../city-builder/tools/steam/diorama.js /tmp/st/dio town,farmland,coast,plane 6
+node tools/render/steam.js /tmp/st/dio /tmp/st/web && python3 tools/render/steam_post.py /tmp/st/web
+```

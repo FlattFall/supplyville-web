@@ -6,6 +6,50 @@
   color: var(--ink); background: var(--yellow); border: 2px solid var(--ink); border-radius: 999px; padding: 7px 12px 6px; box-shadow: 2px 2px 0 var(--ink); }
 .dots-bg { background-color: var(--paper); background-image: radial-gradient(rgba(17,17,17,.07) 1.2px, transparent 1.3px); background-size: 18px 18px; }
 
+/* ===== Copertina di Steam (27/12, richiesta dell'utente: "usa quelle che abbiamo generato per steam") =====
+   Strati: cielo, nuvole e aereo, città, nuvole davanti, testo. --tw = larghezza della città */
+.hero2 { --tw: min(70vw, 116vh); --navy2: #101c3a; position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: center; color: var(--navy2); background: #63b9f2; }
+.h-sky, .h-back, .h-front { position: absolute; inset: 0; pointer-events: none; }
+.h-sky { z-index: -4; } .h-back { z-index: -3; } .h-town { z-index: -2; } .h-front { z-index: -1; }
+.h-sky, .h-back, .h-town, .h-front { will-change: transform; }
+.h-sky img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 40%; display: block; } .h-sky picture { display: block; height: 100%; }
+.h-town { position: absolute; left: calc(69% - var(--tw) / 2); top: 1.5%; width: var(--tw); transform-origin: 51% 47%; pointer-events: none; }
+.h-town picture, .h-town img { display: block; width: 100%; height: auto; }
+.h-town picture { opacity: 0; transform: translateY(7%); transition: opacity .5s ease-out, transform 1.3s var(--ease); }
+.h-cl { position: absolute; height: auto; animation: hSway 16s ease-in-out infinite alternate; }
+.h-back .a { width: 13vw; left: 33%; top: 5%; } .h-back .b { width: 10vw; left: 3%; top: 9%; animation-duration: 21s; } .h-back .c { width: 9vw; left: 90%; top: 27%; animation-duration: 18s; } .h-back .d { width: 7vw; left: 26%; top: 80%; animation-duration: 24s; opacity: .9; }
+.h-front .a { width: 30vw; left: -5%; bottom: 3%; } .h-front .b { width: 25vw; left: 83%; bottom: 7%; animation-duration: 20s; animation-direction: alternate-reverse; }
+@keyframes hSway { from { transform: translate3d(-1.6vw, 0, 0); } to { transform: translate3d(1.6vw, 0, 0); } }
+.h-plane { position: absolute; left: 0; top: 24%; width: 26vw; height: auto; animation: hPlane 38s linear infinite; }   /* sale con la stessa pendenza della scia: 0,17 */
+@keyframes hPlane { from { transform: translate3d(-30vw, 5.1vw, 0); } 62%, to { transform: translate3d(104vw, -17.7vw, 0); } }
+.hero2-in { width: 100%; max-width: 1760px; margin: 0 auto; padding: 0 28px 74px; box-sizing: border-box; }
+.h-logo { margin: 0 0 24px; line-height: 0; width: min(35vw, 560px); opacity: 0; transform: translateY(-26px) scale(.94); transition: opacity .5s ease-out .1s, transform .9s var(--ease2) .1s; filter: drop-shadow(0 8px 0 rgba(16, 28, 58, .22)); }
+.h-logo img { width: 100%; height: auto; display: block; }
+.hero2.boot .h-logo, .hero2.boot .h-town picture { opacity: 1; transform: none; }
+.h2-tag { font: 900 clamp(20px, 2vw, 29px)/1.25 Inter, sans-serif; letter-spacing: -.015em; max-width: min(34vw, 500px); margin: 0 0 12px; }
+.h2-lead { font-size: clamp(15px, 1.2vw, 18px); font-weight: 600; line-height: 1.55; max-width: min(31vw, 480px); margin: 0 0 26px; }
+.h2-cta { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.hero2 .btn-ghost { color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 var(--ink); }
+.hero2 .btn-ghost:hover { background: #eaf5ff; }
+@media (max-width: 1200px) { .h2-cta { gap: 12px; } .h2-cta > * { font-size: 15px; padding: 12px 15px; } }
+@media (max-height: 520px) { .hero2-in { padding-bottom: 68px; } .h-logo { width: min(35vw, 62vh); margin-bottom: 14px; } .h2-lead { display: none; } .h2-tag { font-size: 18px; } }
+@media (max-width: 1100px) and (orientation: portrait) {   /* telefono e tablet in piedi: logo in alto, città in mezzo, pulsanti in basso */
+  .hero2 { --tw: min(150vw, 80vh); --tw: min(150vw, 80svh); --lw: min(84vw, 46vh, 520px); --lw: min(84vw, 46svh, 520px); --tf: clamp(17px, 4.7vw, 26px); }
+  .hero2-in { height: 100%; padding: 20px 16px 82px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .h-logo { width: var(--lw); margin-bottom: 14px; flex-shrink: 0; }
+  .h2-tag { font-size: var(--tf); max-width: 440px; text-wrap: balance; margin: 0; } .h2-lead { display: none; }
+  .h2-cta { margin-top: auto; width: 100%; max-width: 480px; flex-wrap: nowrap; gap: 12px; }
+  .h2-cta > * { flex: 1 1 0; min-width: 0; box-sizing: border-box; text-align: center; font-size: clamp(14px, 4.1vw, 16.5px); padding: 15px 6px; white-space: nowrap; }
+  .h-town { left: calc(50% - var(--tw) / 2); top: calc(var(--lw) * .416 + 36px + var(--tf) * 2.5); }
+  .h-sky img { object-position: center; }
+  .h-back .a { width: 30vw; left: -8%; top: 33%; } .h-back .b { width: 27vw; left: 80%; top: 30%; } .h-back .c, .h-back .d { display: none; }
+  .h-front .a { width: 62vw; left: -24%; bottom: 13%; } .h-front .b { width: 56vw; left: 68%; bottom: 17%; }
+  .h-plane { top: 44%; width: 46vw; } @keyframes hPlane { from { transform: translate3d(-50vw, 8.5vw, 0); } 62%, to { transform: translate3d(108vw, -18.4vw, 0); } }
+}
+/* prima visita: finché c'è l'avviso dei cookie i pulsanti della copertina stanno sopra */
+@media (max-width: 1100px) and (orientation: portrait) { body:has(#cookies:not([hidden])) .hero2-in { padding-bottom: 286px; } }
+.foot-logo { display: block; width: 250px; } .foot-logo img { display: block; width: 100%; height: auto; }
+
 /* ===== ¿Qué es Supplyville? ===== */
 .what { padding: 80px 28px 70px; background-color: var(--paper); background-image: radial-gradient(rgba(17,17,17,.07) 1.2px, transparent 1.3px); background-size: 18px 18px; }
 .what-in { max-width: 1180px; grid-template-columns: minmax(240px, 380px) 1fr; gap: 44px; }
@@ -158,7 +202,7 @@
 .foot-in { max-width: 1180px; margin: 0 auto; padding: 26px 28px 30px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; }
 .foot2 .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
 .foot2 .brand span { font: 400 20px 'Press Start 2P', monospace; color: var(--yellow); text-shadow: 2px 2px 0 var(--red), 4px 4px 0 #000; }
-.foot-brand p { margin: 14px 0 18px; max-width: 340px; line-height: 1.5; }
+.foot-brand p { margin: 18px 0 18px; max-width: 340px; line-height: 1.5; }
 .foot-col b { display: block; margin: 6px 0 14px; font: 900 15px Inter, sans-serif; color: #fff; }
 .foot-col a, .foot-col .linkbtn { display: block; padding: 5px 0; color: #aeb5c8; text-decoration: none; font: 600 15px Inter, sans-serif; background: none; border: 0; cursor: pointer; text-align: left;
   transition: color .2s, transform .3s var(--ease); }

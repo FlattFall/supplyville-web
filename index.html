@@ -7,7 +7,9 @@
 <meta name="description" content="Supplyville: construye tu ciudad y gestiona toda la cadena de suministro. City builder isométrico retro. Juega gratis en el navegador, también en el móvil.">
 <meta property="og:title" content="Supplyville – City builder retro">
 <meta property="og:description" content="Construye la ciudad. Gestiona la cadena de suministro. Juega gratis en el navegador, también en el móvil.">
-<meta property="og:image" content="https://www.supplyville.com/img/share.jpg">
+<meta property="og:image" content="https://www.supplyville.com/img/share-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:url" content="https://www.supplyville.com/">
 <link rel="canonical" href="https://www.supplyville.com/">
 <meta property="og:type" content="website">
@@ -16,10 +18,10 @@
 <link rel="apple-touch-icon" href="img/icon.png">
 <link rel="preload" as="font" type="font/woff2" href="fonts/inter.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/press.woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=105">
-<link rel="stylesheet" href="anim.css?v=108">
-<link rel="stylesheet" href="look.css?v=107">
-<link rel="stylesheet" href="explore.css?v=105">
+<link rel="stylesheet" href="site.css?v=106">
+<link rel="stylesheet" href="anim.css?v=109">
+<link rel="stylesheet" href="look.css?v=108">
+<link rel="stylesheet" href="explore.css?v=106">
 <link rel="stylesheet" href="catalogo.css?v=101">
 </head>
 <body>
@@ -40,10 +42,14 @@
 
 <!-- Tutte le immagini sono prese dal gioco vero (render con Playwright: tools/render/) -->
 <div class="hero-pin"><section class="hero2" id="top">
-  <div class="hero-bg"><picture><source media="(max-width: 760px)" srcset="img/v5/hero-mobile.webp"><img src="img/v5/hero.webp" alt="" fetchpriority="high"></picture></div>
-  <div class="hero-dark"></div>
+  <!-- copertina di Steam a strati (tools/render/steam.js → img/v6): cielo, nuvole e aereo dietro, città, nuvole davanti, testo.
+       Il contenitore di ogni strato lo muove lo scorrimento (anim.js), quello dentro ha la sua animazione -->
+  <div class="h-sky"><picture><source media="(max-width: 1100px) and (orientation: portrait)" srcset="img/v6/sky-m.webp"><img src="img/v6/sky.webp" alt=""></picture></div>
+  <div class="h-back" aria-hidden="true"><img class="h-plane" src="img/v6/plane.webp" alt=""><img class="h-cl a" src="img/v6/cloud1.webp" alt=""><img class="h-cl b" src="img/v6/cloud2.webp" alt=""><img class="h-cl c" src="img/v6/cloud0.webp" alt=""><img class="h-cl d" src="img/v6/cloud3.webp" alt=""></div>
+  <div class="h-town"><picture><source media="(max-width: 1100px) and (orientation: portrait)" srcset="img/v6/town-m.webp"><img src="img/v6/town.webp" alt="" width="2200" height="1931" fetchpriority="high"></picture></div>
+  <div class="h-front" aria-hidden="true"><img class="h-cl a" src="img/v6/cloud2.webp" alt=""><img class="h-cl b" src="img/v6/cloud1.webp" alt=""></div>
   <div class="hero2-in">
-    <h1 class="logo">SUPPL<span class="ky">Y</span>VILLE</h1>
+    <h1 class="h-logo"><img src="img/v6/logo.webp" alt="Supplyville" width="1200" height="499"></h1>
     <p class="h2-tag" data-t="hero.tagline">Construye, gestiona y conecta tu propia ciudad de suministro.</p>
     <p class="h2-lead" data-t="hero.lead">Un city builder isométrico retro donde cada producto sigue su camino: del campo a la fábrica, de la fábrica a la tienda y de ahí a tu ciudad.</p>
     <div class="h2-cta">
@@ -55,7 +61,7 @@
 
 <section class="what" id="que-es" data-stats="169,61,15">
   <div class="what-in">
-    <img class="what-pic" src="img/v3/dio-livestock.webp" alt="">
+    <img class="what-pic" src="img/v6/farmland.webp" alt="" width="1000" height="956" decoding="async">
     <div class="what-text">
       <span class="kicker" data-t="what.kick">City builder isométrico · Logística</span>
       <h2 class="pxt" data-t="what.title">¿Qué es Supplyville?</h2>
@@ -252,7 +258,7 @@
   <div class="foot-sky" aria-hidden="true"></div>
   <div class="foot-in">
     <div class="foot-brand">
-      <a class="brand" href="#top"><img src="img/icon.png" alt="" width="40" height="40"><span>SUPPLYVILLE</span></a>
+      <a class="foot-logo" href="#top"><img src="img/v6/logo.webp" alt="Supplyville" width="1200" height="499" loading="lazy" decoding="async"></a>
       <p data-t="foot.tag">El city builder retro donde todo está conectado.</p>
       <a class="btn btn-small" href="jugar/" data-t="nav.cta">Jugar ahora ▶</a>
       <div class="foot-soc">
@@ -285,7 +291,7 @@
 <div id="cookies" class="cookies" hidden role="dialog" aria-live="polite">
   <div class="ck-box">
     <p class="ck-t" data-t="ck.title">🍪 ¿Aceptas las cookies?</p>
-    <p class="ck-p" data-t="ck.text">Usamos Google Analytics para saber cuántas personas visitan la página y desde dónde llegan. Solo se activa si aceptas. Puedes cambiar de idea cuando quieras desde el enlace al final de la página.</p>
+    <p class="ck-p" data-t="ck.text">Usamos Google Analytics para saber cuántas personas nos visitan y desde dónde, solo si aceptas. Puedes cambiarlo al final de la página.</p>
     <div class="ck-btns">
       <button type="button" class="btn ck-yes" id="ck-yes" data-t="ck.yes">Aceptar</button>
       <button type="button" class="btn ck-no" id="ck-no" data-t="ck.no">Rechazar</button>
@@ -293,10 +299,10 @@
   </div>
 </div>
 
-<script src="site.js?v=109"></script>
+<script src="site.js?v=110"></script>
 <!-- Statistiche delle visite (GoatCounter: senza cookie) -->
 <script data-goatcounter="https://supplyville.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="anim.js?v=112"></script>
+<script src="anim.js?v=113"></script>
 <script src="catalogo.js?v=102"></script>
 <script src="explore.js?v=104"></script>
 </body>
