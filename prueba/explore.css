@@ -242,6 +242,7 @@ figure.on .grow-count { opacity: 1; transform: none; }
 .off .btn::after, .off .scroll-hint i::after, .off .float, .off .stats li::after, .off .lap-svg, .off.play2 .play-devices::before, .off .phone, .off .heart, .off .cx-img,
 .off .xstep .st-bar, .off .show-stage img, .off .show-thumbs .bar, .noclouds .cloud { animation-play-state: paused !important; }
 /* sezioni in fondo: il browser le prepara solo quando ci si avvicina */
-#download, #support, .foot2 { content-visibility: auto; contain-intrinsic-size: auto 720px; }
-.foot2 { contain-intrinsic-size: auto 460px; }
-@media (max-width: 760px) { #download { contain-intrinsic-size: auto 980px; } }
+/* misure del solo contenuto (senza il padding): se sono sbagliate i link del menu si fermano nel punto sbagliato */
+#download, #support, .foot2 { content-visibility: auto; }
+#download { contain-intrinsic-size: auto 515px; } #support { contain-intrinsic-size: auto 447px; } .foot2 { contain-intrinsic-size: auto 460px; }
+@media (max-width: 760px) { #download { contain-intrinsic-size: auto 812px; } #support { contain-intrinsic-size: auto 545px; } }

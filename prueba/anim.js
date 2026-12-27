@@ -101,7 +101,7 @@ const SV = window.SV = (() => {
   mark('.transport .pxt'); mark('.up-sub'); mark('.tr-stage', '', 0);
   $$('.ptitle, .band .sub, .band .hint, .kicker').forEach(el => el.classList.add('rv'));
   mark('.cx', '', 0); mark('.show', '', 0); mark('.xchain', '', 0);
-  mark('.play-copy', 'rv-l'); mark('.play-devices', 'rv-r'); mark('.perks li', '', 70); mark('.foot-in > *', '', 80); mark('.support-box', '', 0);
+  mark('.play-copy', 'rv-l'); mark('.play-devices', 'rv-r'); mark('.perks li', '', 70); mark('.foot-in > *', '', 80); mark('.support-box', '', 0); mark('.soc', '', 70); mark('.ct', '', 0);
   $('.what-pic').classList.add('float');
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
@@ -112,6 +112,14 @@ const SV = window.SV = (() => {
 
   // ---- voce del menu della sezione dove si è ----
   $$('.nav .links a[href*="#"]').forEach(a => { const s = $(a.getAttribute('href').replace(/^.*#/, '#')); if (s) onView(s, v => a.classList.toggle('here', v), { rootMargin: '-40% 0px -59% 0px' }); });
+  // ---- link interni: se durante il viaggio una sezione sopra ha cambiato altezza, alla fine ci si rimette al punto giusto ----
+  document.addEventListener('click', e => {
+    const l = e.target.closest && e.target.closest('a[href*="#"]'), id = l && !l.target && l.getAttribute('href').split('#')[1], t = id && document.getElementById(id);
+    if (!t || !('onscrollend' in window)) return;
+    const stop = () => ['scrollend', 'wheel', 'touchstart', 'keydown'].forEach(n => removeEventListener(n, n === 'scrollend' ? fix : stop));
+    const fix = () => { stop(); const d = t.getBoundingClientRect().top - (parseFloat(getComputedStyle(t).scrollMarginTop) || 0); if (Math.abs(d) > 8 && scrollY + innerHeight < document.documentElement.scrollHeight - 4) scrollBy({ top: d, behavior: 'smooth' }); };
+    ['scrollend', 'wheel', 'touchstart', 'keydown'].forEach(n => addEventListener(n, n === 'scrollend' ? fix : stop, { passive: true }));
+  });
   // ---- le animazioni CSS senza fine stanno ferme quando la sezione non si vede (classe .off, in fondo a explore.css) ----
   $$('body > section, .skyfall > section, .hero-pin, footer').forEach(el => onView(el, v => el.classList.toggle('off', !v), { rootMargin: '80px 0px' }));
   onView($('#catalog'), v => sky && sky.classList.toggle('noclouds', !v));

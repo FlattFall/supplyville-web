@@ -20,8 +20,8 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/press.woff2" crossorigin>
 <link rel="stylesheet" href="prueba/site.css?v=5">
 <link rel="stylesheet" href="prueba/anim.css?v=8">
-<link rel="stylesheet" href="prueba/look.css?v=6">
-<link rel="stylesheet" href="prueba/explore.css?v=4">
+<link rel="stylesheet" href="prueba/look.css?v=7">
+<link rel="stylesheet" href="prueba/explore.css?v=5">
 <link rel="stylesheet" href="prueba/catalogo.css?v=1">
 </head>
 <body>
@@ -198,6 +198,58 @@
   </div>
 </section>
 
+<section class="section contact" id="contacto">
+  <p class="kicker" data-t="ct.kick">Comunidad</p>
+  <h2 class="ct-title" data-t="ct.title">Síguenos y escríbenos</h2>
+  <!-- un social nuovo: copiare una riga <a class="soc"> qui e una <a> in .foot-soc, icona bianca in img/social/, colore .soc-<nome> in look.css -->
+  <div class="socs">
+    <a class="soc soc-instagram" href="https://www.instagram.com/supply.ville/" target="_blank" rel="noopener me">
+      <span class="soc-ic"><img src="img/social/instagram.svg" alt="" width="34" height="34"></span>
+      <span class="soc-tx"><small>Instagram</small><b>@supply.ville</b></span>
+      <span class="soc-go" data-t="soc.go">Seguir</span>
+    </a>
+    <a class="soc soc-tiktok" href="https://www.tiktok.com/@supplyville" target="_blank" rel="noopener me">
+      <span class="soc-ic"><img src="img/social/tiktok.svg" alt="" width="34" height="34"></span>
+      <span class="soc-tx"><small>TikTok</small><b>@supplyville</b></span>
+      <span class="soc-go" data-t="soc.go">Seguir</span>
+    </a>
+    <a class="soc soc-youtube" href="https://www.youtube.com/@SupplyVille" target="_blank" rel="noopener me">
+      <span class="soc-ic"><img src="img/social/youtube.svg" alt="" width="34" height="34"></span>
+      <span class="soc-tx"><small>YouTube</small><b>@SupplyVille</b></span>
+      <span class="soc-go" data-t="soc.go">Seguir</span>
+    </a>
+  </div>
+  <div class="ct">
+    <div class="ct-side">
+      <img class="ct-post" src="img/v5/postOffice.webp" alt="" width="600" height="450" loading="lazy" decoding="async">
+      <h3 data-t="ct.h">Escríbenos</h3>
+      <p data-t="ct.p">¿Una pregunta, una idea, un fallo, o quieres enseñar Supplyville en tu canal? Tu mensaje nos llega directamente.</p>
+      <div class="ct-mail"><a id="ct-addr" href="mailto:supplyville.game@gmail.com">supplyville.game@gmail.com</a><button type="button" id="ct-copy" data-t="ct.copy">Copiar</button></div>
+    </div>
+    <form class="ct-form" id="ct-form" novalidate>
+      <fieldset class="ct-topics">
+        <legend data-t="ct.topic">¿De qué se trata?</legend>
+        <label><input type="radio" name="topic" value="Pregunta" checked><span data-t="ct.t1">Pregunta</span></label>
+        <label><input type="radio" name="topic" value="Idea"><span data-t="ct.t2">Idea</span></label>
+        <label><input type="radio" name="topic" value="Fallo"><span data-t="ct.t3">Fallo</span></label>
+        <label><input type="radio" name="topic" value="Prensa y creadores"><span data-t="ct.t4">Prensa y creadores</span></label>
+      </fieldset>
+      <div class="ct-two">
+        <label class="ct-f"><span data-t="ct.name">Nombre (opcional)</span><input type="text" name="name" maxlength="80" autocomplete="name"></label>
+        <label class="ct-f"><span data-t="ct.mail">Tu correo, si quieres respuesta</span><input type="email" name="email" maxlength="120" autocomplete="email" inputmode="email"></label>
+      </div>
+      <label class="ct-f"><span data-t="ct.msg">Mensaje</span><textarea name="message" rows="5" maxlength="4000" required></textarea></label>
+      <input class="ct-hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="ct-end">
+        <button type="submit" class="btn btn-big" id="ct-send"><span data-t="ct.send">Enviar mensaje</span></button>
+        <p class="ct-st" id="ct-st" role="status" aria-live="polite"></p>
+      </div>
+      <p class="ct-priv" data-t="ct.priv">Usamos tu correo solo para responderte. El mensaje nos llega a través de FormSubmit.</p>
+      <span class="ct-env" aria-hidden="true"><svg viewBox="0 0 15 10" aria-hidden="true"><g fill="#111"><rect x="0" y="0" width="15" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="14" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="14" y="7" width="1" height="1"/><rect x="0" y="8" width="1" height="1"/><rect x="14" y="8" width="1" height="1"/><rect x="0" y="9" width="15" height="1"/></g><g fill="#fff8e7"><rect x="3" y="1" width="9" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="4" y="2" width="7" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="1" y="3" width="2" height="1"/><rect x="5" y="3" width="5" height="1"/><rect x="12" y="3" width="2" height="1"/><rect x="1" y="4" width="3" height="1"/><rect x="6" y="4" width="3" height="1"/><rect x="11" y="4" width="3" height="1"/><rect x="1" y="5" width="4" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="10" y="5" width="4" height="1"/><rect x="1" y="6" width="5" height="1"/><rect x="9" y="6" width="5" height="1"/><rect x="1" y="7" width="11" height="1"/><rect x="13" y="7" width="1" height="1"/><rect x="1" y="8" width="10" height="1"/><rect x="13" y="8" width="1" height="1"/></g><g fill="#c9b98f"><rect x="1" y="1" width="1" height="1"/><rect x="13" y="1" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="11" y="3" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="6" y="6" width="3" height="1"/></g><g fill="#e9dcb8"><rect x="2" y="1" width="1" height="1"/><rect x="12" y="1" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/></g><g fill="#e2332e"><rect x="12" y="7" width="1" height="1"/><rect x="11" y="8" width="2" height="1"/></g></svg></span>
+    </form>
+  </div>
+</section>
+
 <footer class="foot foot2">
   <div class="foot-sky" aria-hidden="true"></div>
   <div class="foot-in">
@@ -205,6 +257,11 @@
       <a class="brand" href="prueba/#top"><img src="img/icon.png" alt="" width="40" height="40"><span>SUPPLYVILLE</span></a>
       <p data-t="foot.tag">El city builder retro donde todo está conectado.</p>
       <a class="btn btn-small" href="jugar/" data-t="nav.cta">Jugar ahora ▶</a>
+      <div class="foot-soc">
+        <a class="soc-instagram" href="https://www.instagram.com/supply.ville/" target="_blank" rel="noopener me" aria-label="Instagram"><img src="img/social/instagram.svg" alt="" width="20" height="20" loading="lazy"></a>
+        <a class="soc-tiktok" href="https://www.tiktok.com/@supplyville" target="_blank" rel="noopener me" aria-label="TikTok"><img src="img/social/tiktok.svg" alt="" width="20" height="20" loading="lazy"></a>
+        <a class="soc-youtube" href="https://www.youtube.com/@SupplyVille" target="_blank" rel="noopener me" aria-label="YouTube"><img src="img/social/youtube.svg" alt="" width="20" height="20" loading="lazy"></a>
+      </div>
     </div>
     <nav class="foot-col">
       <b data-t="foot.game">El juego</b>
@@ -216,6 +273,7 @@
     <div class="foot-col">
       <b data-t="foot.more">Más</b>
       <a href="jugar/" data-t="nav.play">Jugar</a>
+      <a href="prueba/#contacto" data-t="foot.contact">Contacto</a>
       <a href="prueba/#support" data-t="don.title">Apoya el desarrollo</a>
       <button type="button" class="linkbtn" id="cookie-open" data-t="ck.settings">Configuración de cookies</button>
     </div>
@@ -237,10 +295,10 @@
   </div>
 </div>
 
-<script src="prueba/site.js?v=8"></script>
+<script src="prueba/site.js?v=9"></script>
 <!-- Statistiche delle visite (GoatCounter: senza cookie) -->
 <script data-goatcounter="https://supplyville.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="prueba/anim.js?v=11"></script>
+<script src="prueba/anim.js?v=12"></script>
 <script src="prueba/catalogo.js?v=2"></script>
 <script src="prueba/explore.js?v=4"></script>
 </body>

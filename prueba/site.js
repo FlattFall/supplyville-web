@@ -56,6 +56,11 @@ const TEXT = {
     'don.p2': 'È del tutto volontario: il gioco andrà avanti comunque. Grazie di essere qui!', 'don.btn': '☕ Sostienimi su Ko-fi',
     'cat.title': 'Tutto quello che c\'è in Supplyville', 'cat.sub': 'Case, treni, montagne russe, centrali nucleari... Scegli una categoria e scopri più di 160 elementi del gioco.', 'cat.prod': 'Prodotti',
     'ck.settings': 'Impostazioni dei cookie', 'ck.title': '🍪 Accetti i cookie?', 'ck.text': 'Usiamo Google Analytics per sapere quante persone visitano la pagina e da dove arrivano. Si attiva solo se accetti. Puoi cambiare idea quando vuoi dal link in fondo alla pagina.', 'ck.yes': 'Accetta', 'ck.no': 'Rifiuta',
+    'foot.contact': 'Contatti', 'ct.kick': 'Community', 'ct.title': 'Seguici e scrivici', 'soc.go': 'Segui',
+    'ct.h': 'Scrivici', 'ct.p': 'Una domanda, un\'idea, un errore, o vuoi mostrare Supplyville sul tuo canale? Il tuo messaggio ci arriva direttamente.', 'ct.copy': 'Copia', 'ct.copied': 'Copiato!',
+    'ct.topic': 'Di che cosa si tratta?', 'ct.t1': 'Domanda', 'ct.t2': 'Idea', 'ct.t3': 'Errore', 'ct.t4': 'Stampa e creator', 'ct.name': 'Nome (facoltativo)', 'ct.mail': 'La tua email, se vuoi una risposta', 'ct.msg': 'Messaggio',
+    'ct.send': 'Invia messaggio', 'ct.sending': 'Invio in corso…', 'ct.ok': 'Messaggio inviato. Grazie di averci scritto!', 'ct.err': 'Non è partito. Riprova, oppure scrivici con la tua app di posta.', 'ct.need': 'Scrivi prima il messaggio.', 'ct.bad': 'Controlla la tua email: manca qualcosa.',
+    'ct.priv': 'Usiamo la tua email solo per risponderti. Il messaggio ci arriva tramite FormSubmit.',
     'foot.rights': 'Tutti i diritti riservati.', 'foot.bug': 'Hai trovato un bug? Segnalamelo',
   },
   en: {
@@ -110,6 +115,11 @@ const TEXT = {
     'don.p2': "It's completely optional: the game will keep moving forward anyway. Thanks for being here!", 'don.btn': '☕ Support me on Ko-fi',
     'cat.title': 'Everything in Supplyville', 'cat.sub': 'Homes, trains, roller coasters, nuclear plants... Pick a category and discover over 160 things from the game.', 'cat.prod': 'Products',
     'ck.settings': 'Cookie settings', 'ck.title': '🍪 Do you accept cookies?', 'ck.text': 'We use Google Analytics to know how many people visit the page and where they come from. It is only turned on if you accept. You can change your mind at any time from the link at the bottom of the page.', 'ck.yes': 'Accept', 'ck.no': 'Decline',
+    'foot.contact': 'Contact', 'ct.kick': 'Community', 'ct.title': 'Follow us and write to us', 'soc.go': 'Follow',
+    'ct.h': 'Write to us', 'ct.p': 'A question, an idea, a bug, or want to show Supplyville on your channel? Your message reaches us directly.', 'ct.copy': 'Copy', 'ct.copied': 'Copied!',
+    'ct.topic': 'What is it about?', 'ct.t1': 'Question', 'ct.t2': 'Idea', 'ct.t3': 'Bug', 'ct.t4': 'Press and creators', 'ct.name': 'Name (optional)', 'ct.mail': 'Your email, if you want a reply', 'ct.msg': 'Message',
+    'ct.send': 'Send message', 'ct.sending': 'Sending…', 'ct.ok': 'Message sent. Thanks for writing!', 'ct.err': 'It did not go through. Try again, or write to us from your email app.', 'ct.need': 'Write your message first.', 'ct.bad': 'Check your email: something is missing.',
+    'ct.priv': 'We only use your email to reply to you. The message reaches us through FormSubmit.',
     'foot.rights': 'All rights reserved.', 'foot.bug': 'Found a bug? Let me know',
   },
 };
@@ -136,6 +146,57 @@ document.querySelectorAll('.langs button').forEach(b => b.addEventListener('clic
 // richiesta dell'utente: il sito si apre sempre in spagnolo; le altre lingue con i pulsanti in alto
 setLang('es');
 if (DONATE_URL) { document.getElementById('donate-link').href = DONATE_URL; document.getElementById('support').hidden = false; }
+
+// ---------- Contatti: il messaggio va all'email del gioco con FormSubmit (come "Segnala un bug" del gioco: www.supplyville.com è già attivato) ----------
+{
+  const MAIL = 'supplyville.game@gmail.com';
+  // testi che non stanno nella pagina
+  Object.assign(ES, { 'ct.copied': '¡Copiado!', 'ct.sending': 'Enviando…', 'ct.ok': '¡Mensaje enviado! Gracias por escribirnos.', 'ct.err': 'No se ha enviado. Prueba otra vez o escríbenos desde tu app de correo.', 'ct.need': 'Escribe primero el mensaje.', 'ct.bad': 'Revisa tu correo: falta algo.' });
+  const T = k => (CUR_LANG === 'es' ? ES : TEXT[CUR_LANG])[k];
+  const form = document.getElementById('ct-form'), st = document.getElementById('ct-st'), send = document.getElementById('ct-send'), addr = document.getElementById('ct-addr'), copy = document.getElementById('ct-copy');
+  let stKey = '', busy = false;
+  const say = (k, cls) => { stKey = k; st.textContent = k ? T(k) : ''; st.className = 'ct-st ' + (cls || ''); if (k) st.dataset.t = k; else delete st.dataset.t; };   // data-t: cambiando lingua si traduce anche questo
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(MAIL); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(addr); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); } catch (x) {} s.removeAllRanges(); }
+    copy.textContent = T('ct.copied'); copy.classList.add('ok');
+    setTimeout(() => { copy.textContent = T('ct.copy'); copy.classList.remove('ok'); }, 1800);
+  });
+  // la lettera vola dal pulsante all'ufficio postale (solo transform/opacity)
+  function fly() {
+    const env = form.querySelector('.ct-env'), post = document.querySelector('.ct-post');
+    if (!env.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const a = send.getBoundingClientRect(), b = post.getBoundingClientRect(), f = form.getBoundingClientRect();
+    const x0 = a.left + a.width / 2 - f.left - 30, y0 = a.top - f.top - 10, x1 = b.left + b.width / 2 - f.left - 30, y1 = b.top + b.height * .45 - f.top;
+    const top = Math.min(y0, y1) - 60, pt = (x, y, s, r) => `translate(${x}px, ${y}px) scale(${s}) rotate(${r}deg)`;
+    env.animate([
+      { transform: pt(x0, y0, .4, 0), opacity: 0 }, { transform: pt(x0, y0 - 40, 1.1, -6), opacity: 1, offset: .2 },
+      { transform: pt((x0 + x1) / 2, top, 1, 8), opacity: 1, offset: .6 }, { transform: pt(x1, y1, .35, 0), opacity: 1, offset: .94 }, { transform: pt(x1, y1, .2, 0), opacity: 0 },
+    ], { duration: 1500, easing: 'ease-in-out' }).onfinish = () => post.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
+  }
+  form.addEventListener('input', () => { if (stKey && !busy) say(''); });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (busy) return;
+    const v = n => form.elements[n].value.trim(), msg = v('message'), mail = v('email');
+    if (!msg) { say('ct.need', 'bad'); form.elements.message.focus(); return; }
+    if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) { say('ct.bad', 'bad'); form.elements.email.focus(); return; }
+    if (form.elements._honey.value) { say('ct.ok', 'ok'); form.reset(); return; }   // riempito da un robot
+    busy = true; send.disabled = true; say('ct.sending');
+    const first = msg.split('\n')[0], topic = form.elements.topic.value;
+    const data = { _subject: 'Supplyville - [' + topic + '] ' + (first.length > 60 ? first.slice(0, 60) + '…' : first), _template: 'box', _captcha: 'false', tema: topic, name: v('name') || '-', message: msg, idioma: CUR_LANG };
+    if (mail) data.email = mail;   // con questo si risponde direttamente dalla posta
+    try {
+      const r = await fetch('https://formsubmit.co/ajax/' + MAIL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || String(j.success) === 'false') throw new Error(j.message || r.status);
+      form.reset(); say('ct.ok', 'ok'); fly();
+    } catch (x) {
+      say('ct.err', 'bad');   // il testo scritto resta; l'indirizzo apre la posta con il messaggio già dentro
+      addr.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('[' + topic + '] Supplyville') + '&body=' + encodeURIComponent(msg.slice(0, 1500));
+    } finally { busy = false; send.disabled = false; }
+  });
+}
 
 // ---------- Google Analytics solo con il consenso (banner dei cookie) ----------
 const GA_ID = 'G-6P6BSCXYS7';
