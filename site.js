@@ -230,9 +230,9 @@ document.getElementById('ck-no').addEventListener('click', () => {
 });
 document.getElementById('cookie-open').addEventListener('click', () => showCookies(true));
 if (ckGet() === 'yes') loadGA(); else if (ckGet() !== 'no') {
-  // l'avviso esce quando si comincia a scorrere (o dopo 10 s): appena aperta la pagina copriva la città della copertina.
+  // l'avviso esce passata la copertina (o dopo 20 s): prima copriva la città e la transizione con le nuvole.
   // Prima della scelta Analytics non parte comunque
   const ask = () => { removeEventListener('scroll', onS); clearTimeout(tm); if (!ckGet()) showCookies(true); };
-  const onS = () => { if (scrollY > innerHeight * 0.25) ask(); }, tm = setTimeout(ask, 10000);
+  const pinEl = document.querySelector('.hero-pin'), onS = () => { if (scrollY > pinEl.offsetHeight - innerHeight * 0.7) ask(); }, tm = setTimeout(ask, 20000);
   addEventListener('scroll', onS, { passive: true });
 }

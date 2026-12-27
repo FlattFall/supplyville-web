@@ -51,9 +51,9 @@ const SV = window.SV = (() => {
   const tall = matchMedia('(max-width: 1100px) and (orientation: portrait)').matches;
   const hero = $('.hero2'), pin = $('.hero-pin'), inner = $('.hero2-in');
   const dive = document.createElement('div'); dive.className = 'dive'; dive.setAttribute('aria-hidden', 'true');
-  // nuvole che si aprono: [disegno, direzione x, direzione y, grandezza, quando parte]; piene, escono del tutto dallo schermo
-  const CL = [[1, -1, -.35, 1, .1], [2, 1, -.5, 1.1, .14], [0, -.7, 1, 1, .2], [1, .9, .8, 1.2, .24], [2, -1, .3, 1.3, .3], [0, .6, -1, 1, .34], [2, 1, .15, 1.2, .4], [3, -.5, -1, 1.1, .44]].slice(0, small ? 6 : 8);
-  dive.innerHTML = CL.map(([n]) => `<img src="img/v6/cloud${n}.webp" alt="">`).join('') + '<p class="dive-t"></p><div class="dive-mist"></div>';
+  // nuvole e scritta della transizione: quelle della 1.2, all'utente piacevano di più (27/12: via le nuvole piene e il riquadro)
+  const CL = [[1, 38, 40, 1.0], [3, 62, 36, 1.3], [2, 42, 62, 0.9], [1, 60, 60, 1.5], [3, 50, 48, 0.7], [2, 30, 52, 1.2], [1, 70, 48, 1.1], [3, 46, 30, 1.4], [2, 56, 70, 1.0]].slice(0, small ? 6 : 9);
+  dive.innerHTML = CL.map(([n, x, y]) => `<img src="img/v3/cloud${n}.png" alt="" style="left:${x}%;top:${y}%">`).join('') + '<p class="dive-t"></p><div class="dive-mist"></div>';
   hero.appendChild(dive);
   const WELCOME = { es: 'Bienvenido a tu ciudad', it: 'Benvenuto nella tua città', en: 'Welcome to your city' };
   const setW = () => { $('.dive-t').textContent = WELCOME[lang()] || WELCOME.es; }; setW(); onLang(setW);
@@ -80,10 +80,10 @@ const SV = window.SV = (() => {
     scrub(pin, inner, steps(p => { const o = ease(seg(p, 0, 0.3)); return { transform: `translate3d(0, ${(-o * 60).toFixed(1)}px, 0) scale(${(1 + o * 0.35).toFixed(3)})`, opacity: 1 - o, visibility: o >= 1 ? 'hidden' : 'visible' }; }));
     scrub(pin, $('.dive-mist'), steps(p => ({ opacity: ease(seg(p, 0.7, 0.97)) })));
     scrub(pin, $('.scroll-hint i'), [{ opacity: 1, offset: 0 }, { opacity: 0, offset: 0.05 }, { opacity: 0, offset: 1 }]);
-    scrub(pin, $('.dive-t'), steps(p => ({ opacity: seg(p, 0.36, 0.46) * (1 - seg(p, 0.68, 0.8)), transform: `translate(-50%, -50%) scale(${(0.82 + ease(seg(p, 0.36, 0.8)) * 0.3).toFixed(3)})` })));
-    $$('.dive img').forEach((c, i) => { const [, x, y, z, t0] = CL[i];
-      scrub(pin, c, steps(p => { const t = seg(p, t0, t0 + 0.4), m = Math.pow(t, 1.8), g = 0.45 + 1.9 * m * z;   // g·22vw è la larghezza: 75 + metà nuvola = fuori
-        return { transform: `translate(-50%, -50%) translate(${(x * (12 + m * (tall ? 150 : 78))).toFixed(1)}vw, ${(y * (10 + m * 85)).toFixed(1)}vh) scale(${g.toFixed(3)})`, opacity: t <= 0 || t >= 1 ? 0 : Math.min(1, t * 6) }; })); });
+    scrub(pin, $('.dive-t'), steps(p => ({ opacity: seg(p, 0.32, 0.5) * (1 - seg(p, 0.62, 0.78)), transform: `translate(-50%, -50%) scale(${(0.85 + seg(p, 0.32, 0.78) * 0.4).toFixed(3)})` })));
+    $$('.dive img').forEach((c, i) => { const [, x, y, z] = CL[i];
+      scrub(pin, c, steps(p => { const t = seg(p, 0.12 + i * 0.035, 0.7 + i * 0.02), k = Math.pow(t, 1.6);
+        return { transform: `translate(-50%, -50%) translate(${((x - 50) * k * 5 * z).toFixed(1)}vw, ${((y - 50) * k * 4 * z).toFixed(1)}vh) scale(${(0.3 + Math.pow(t, 2.4) * 7 * z).toFixed(3)})`, opacity: Math.min(1, t * 4) * (1 - seg(t, 0.75, 1)) }; })); });
   }
 
   // ---- numeri veri del gioco (data-stats lo scrive tools/render/catalog3_post.py) ----
