@@ -12,7 +12,9 @@ NEAR = (.20, .10, .82, .84)
 t = Image.open(S / 'town.png').convert('RGBA'); W, H = t.size
 def out(i, name, w, q):
     i = i.resize((w, round(i.height * w / i.width)), Image.LANCZOS); i = Image.merge('RGBA', (*i.convert('RGB').filter(ImageFilter.UnsharpMask(.7, 45, 1)).split(), i.getchannel('A')))
-    f = O / (name + '.webp'); i.save(f, 'WEBP', quality=q, method=6, use_sharp_yuv=True); print(name, i.size, f.stat().st_size // 1024, 'KB')
+    f = O / (name + '.webp'); i.save(f, 'WEBP', quality=q, method=6, use_sharp_yuv=True); g = O / (name + '.avif')
+    i.save(g, 'AVIF', quality=62 if name[0] == 't' else 52, subsampling='4:4:4', speed=3)   # metà peso e più fedele del webp (che resta per i telefoni vecchi)
+    print(name, i.size, f.stat().st_size // 1024, 'KB webp', g.stat().st_size // 1024, 'KB avif')
 for w, q in ((1300, 88), (1900, 86), (2600, 84)): out(t, f'town-{w}', w, q)
 n = t.crop((round(W * NEAR[0]), round(H * NEAR[1]), round(W * NEAR[2]), round(H * NEAR[3]))); m = Image.new('L', n.size, 0); e = round(n.width * .035)
 m.paste(255, (e, e, n.width - e, n.height - e)); m = m.resize((n.width // 8, n.height // 8)).filter(ImageFilter.GaussianBlur(e / 24)).resize(n.size)

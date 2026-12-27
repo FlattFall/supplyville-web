@@ -13,7 +13,7 @@
   const bIcon = b => `img/v5/t/${b}.webp`;
   const gIcon = g => `img/v5/g/s/${g}.webp`, gBig = g => `img/v5/g/${g}.webp`;   // merci con contorno e volume (tools/render/goods.js + goods_post.py)
   const onLang = f => $$('.langs button').forEach(b => b.addEventListener('click', () => setTimeout(f)));
-  const DATA = fetch('prueba/chains.json').then(r => r.json());
+  let data; const DATA = () => data || (data = fetch('prueba/chains.json').then(r => r.json()));   // si scarica una volta, quando serve
   // merce che viaggia lungo una freccia: un dischetto con l'icona mosso da SV.along (anim.js), un'animazione di solo transform
   const disc = (icon, cls = '') => { const e = document.createElement('i'); e.className = 'mvd ' + cls; e.innerHTML = `<img src="${icon}" alt="">`; return e; };
 
@@ -85,11 +85,11 @@
     let sx = null;   // dito: scorri la scena per cambiare passo
     stage.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
     stage.addEventListener('touchend', e => { if (sx == null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 40) go(cur + (d < 0 ? 1 : -1), true); });
-    Promise.all([fetch('prueba/steps.json').then(r => r.json()), DATA]).then(([s, c]) => {
+    SV.soon(stage, () => Promise.all([fetch('prueba/steps.json').then(r => r.json()), DATA()]).then(([s, c]) => {
       S = s; C = c; build(); go(0);
       new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v !== vis) { vis = v; v ? go(cur) : run(); } }, { threshold: 0.3 }).observe(stage);
       onLang(() => { build(); run(); });
-    });
+    }), 1600);
   })();
 
   // ================= 2) Esploratore delle catene di produzione =================
@@ -231,7 +231,9 @@
       run();
     };
     // site.js manda qui i clic sui prodotti (scaffale, merci dentro la catena, "Produce" del catalogo)
+    let want = null;   // clic arrivato prima dei dati
     window.SV_pick = (g, from) => {
+      if (!C) want = g;
       choose(g, true);
       // dal catalogo, o se la catena resta sotto lo schermo: si porta su il negozio intero (scaffale e catena insieme)
       const y = box.getBoundingClientRect().top;
@@ -246,11 +248,11 @@
     let rw = 0;
     const reflow = () => { cancelAnimationFrame(rw); rw = requestAnimationFrame(wire); };
     if (window.ResizeObserver) new ResizeObserver(reflow).observe(box); else addEventListener('resize', reflow);
-    DATA.then(c => {
-      C = c; drawTabs(); choose(FEAT[0]);
+    SV.soon(root, () => DATA().then(c => {
+      C = c; drawTabs(); choose(want || FEAT[0], !!want);
       new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v !== vis) { vis = v; run(); } }, { threshold: 0.25 }).observe(box);
       onLang(() => { const l = tabs.scrollLeft; drawTabs(); const d = dep; dep = -1; openDep(d); tabs.scrollLeft = l; $$('.px-it', shelf).forEach(b => b.classList.toggle('on', b.dataset.g === sel)); render(); });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(reflow);
-    });
+    }), 1300);
   })();
 })();

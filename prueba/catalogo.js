@@ -72,12 +72,12 @@
   // toccare le strisce (telefono) conta come "ci penso io": non si muovono più da sole
   for (const b of [tabs, grid]) b.addEventListener('touchstart', () => { user = true; clearTimeout(timer); }, { passive: true });
 
-  new IntersectionObserver((es, o) => { if (!es.some(e => e.isIntersecting)) return; o.disconnect();
+  SV.soon(root, () => {
     Promise.all(['prueba/catalogo.json', 'prueba/chains.json'].map(u => fetch(u).then(r => r.json()))).then(([d, g]) => {
       D = d; G = g; root.dataset.c = D.cats[0].k; it = Math.max(0, D.cats[0].i.indexOf(D.cats[0].c));   // si apre con la copertina della prima categoria
       const L = () => { ['prev', 'next'].forEach(k => $('.cx-' + k).setAttribute('aria-label', W(T[k]))); };
       drawTabs(); drawGrid(); drawInfo(); mark(); show(1); L(); root.classList.add('ready');
       onView(root, v => { vis = v; plan(); }, { threshold: .25 });
       document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => setTimeout(() => { const s = grid.scrollLeft; drawTabs(); drawGrid(); grid.scrollLeft = s; drawInfo(); mark(); L(); })));
-    }); }, { rootMargin: '1200px' }).observe(root);
+    }); }, 1300);
 })();

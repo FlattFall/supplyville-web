@@ -4,7 +4,6 @@
 /* etichetta sopra i titoli */
 .kicker { display: table; margin: 0 auto 12px; font: 800 12px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase;
   color: var(--ink); background: var(--yellow); border: 2px solid var(--ink); border-radius: 999px; padding: 7px 12px 6px; box-shadow: 2px 2px 0 var(--ink); }
-.dots-bg { background-color: var(--paper); background-image: radial-gradient(rgba(17,17,17,.07) 1.2px, transparent 1.3px); background-size: 18px 18px; }
 
 /* ===== Copertina di Steam (27/12, richiesta dell'utente: "usa quelle che abbiamo generato per steam") =====
    Strati: cielo, nuvole e aereo, città, testo. --tw = larghezza della città: deve vedersi INTERA e senza niente sopra
@@ -14,7 +13,9 @@
 .h-sky { z-index: -4; } .h-back { z-index: -3; } .h-front { z-index: -2; } .h-town { z-index: -1; }
 .h-sky, .h-back, .h-front, .h-town img { will-change: transform; }
 .h-sky img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 40%; display: block; } .h-sky picture { display: block; height: 100%; }
-.h-town { position: absolute; left: calc(68% - var(--tw) / 2); top: 1.2%; width: var(--tw); pointer-events: none; opacity: 0; transform: translateY(6%); transition: opacity .5s ease-out, transform 1.3s var(--ease); }
+.h-town { position: absolute; left: calc(68% - var(--tw) / 2); top: 1.2%; width: var(--tw); pointer-events: none; animation: hRise 1.1s var(--ease) backwards; }
+@keyframes hRise { from { transform: translateY(5%); } }
+.h-town picture { display: contents; }
 /* il tuffo muove direttamente le due <img> (non il contenitore): così il browser ingrandisce l'immagine vera e resta nitida */
 .t-all { display: block; width: 100%; height: auto; transform-origin: 51% 47%; }
 .t-near { position: absolute; left: 20%; top: 10%; width: 62%; height: 74%; transform-origin: 50% 50%; opacity: 0; }   /* stesso pezzo di NEAR in tools/render/steam_post.py */
@@ -25,9 +26,10 @@
 .h-plane { position: absolute; left: 0; top: 24%; width: 26vw; height: auto; animation: hPlane 38s linear infinite; }   /* sale con la stessa pendenza della scia: 0,17 */
 @keyframes hPlane { from { transform: translate3d(-30vw, 5.1vw, 0); } 62%, to { transform: translate3d(104vw, -17.7vw, 0); } }
 .hero2-in { width: 100%; max-width: 1760px; margin: 0 auto; padding: 0 28px 74px; box-sizing: border-box; }
-.h-logo { margin: 0 0 24px; line-height: 0; width: min(35vw, 560px); opacity: 0; transform: translateY(-26px) scale(.94); transition: opacity .5s ease-out .1s, transform .9s var(--ease2) .1s; filter: drop-shadow(0 8px 0 rgba(16, 28, 58, .22)); }
+.h-logo { margin: 0 0 24px; line-height: 0; width: min(35vw, 560px); animation: hPop .8s var(--ease2) .05s backwards; filter: drop-shadow(0 8px 0 rgba(16, 28, 58, .22)); }
 .h-logo img { width: 100%; height: auto; display: block; }
-.hero2.boot .h-logo, .hero2.boot .h-town { opacity: 1; transform: none; }
+@keyframes hPop { from { opacity: 0; transform: translateY(-24px) scale(.94); } }
+.hero-pin.off .hero2 { visibility: hidden; }   /* passata la copertina si libera la memoria della scheda grafica */
 .h2-tag { font: 900 clamp(20px, 2vw, 29px)/1.25 Inter, sans-serif; letter-spacing: -.015em; max-width: min(34vw, 500px); margin: 0 0 12px; }
 .h2-lead { font-size: clamp(15px, 1.2vw, 18px); font-weight: 600; line-height: 1.55; max-width: min(31vw, 480px); margin: 0 0 26px; }
 .h2-demo { display: inline-flex; align-items: center; margin: 0 0 16px; padding: 4px; background: #fff; border-radius: 8px; box-shadow: 0 4px 0 rgba(26,28,44,.28); font: 800 15px/1 Inter, sans-serif; }
@@ -203,7 +205,7 @@
 /* ===== Fondo pagina ===== */
 .foot2 { position: relative; padding: 0; text-align: left; background: #12141f; color: #aeb5c8; font-size: 15px; }
 .foot-sky { height: 170px; background: linear-gradient(180deg, var(--paper) 0, rgba(255,248,231,0) 35%), linear-gradient(0deg, #12141f 0, rgba(18,20,31,.85) 22%, rgba(18,20,31,0) 70%),
-  url(../img/v5/bg-city-near.webp) center bottom / auto 170% repeat-x, var(--paper); }
+  var(--city, none) center bottom / auto 170% repeat-x, var(--paper); }
 .foot-in { max-width: 1180px; margin: 0 auto; padding: 26px 28px 30px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; }
 .foot2 .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
 .foot2 .brand span { font: 400 20px 'Press Start 2P', monospace; color: var(--yellow); text-shadow: 2px 2px 0 var(--red), 4px 4px 0 #000; }

@@ -20,6 +20,14 @@ const SV = window.SV = (() => {
       AN.get(subject).push(el.animate(frames, { timeline: TL.get(subject), rangeStart: 'contain 0%', rangeEnd: 'contain 100%', fill: 'both' })); return AN.get(subject).at(-1); }
     const a = el.animate(frames, { duration: 1000, fill: 'both' }); a.pause(); old.push([subject, a, -1]); return a;
   };
+  // CARICARE SOLO QUELLO CHE SERVE: soon(elemento, cosa fare, px prima). All'apertura si scarica solo la copertina; il resto
+  // parte dal primo gesto (o dopo 6 secondi) e solo quando ci si avvicina, così anche con poca linea si vede subito
+  const armed = new Promise(ok => { const ev = ['scroll', 'touchstart', 'wheel', 'keydown', 'pointerdown'], go = () => { ev.forEach(e => removeEventListener(e, go)); ok(); };
+    if (scrollY > 40 || location.hash) return ok(); ev.forEach(e => addEventListener(e, go, { passive: true })); addEventListener('load', () => setTimeout(go, 6000), { once: true }); });
+  const soon = (el, cb, m = 1800) => el && armed.then(() => new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); cb(el); } }, { rootMargin: m + 'px 0px' }).observe(el));
+  const fill = i => { const p = i.closest('picture'); if (p) p.querySelectorAll('source[data-srcset]').forEach(s => { s.srcset = s.dataset.srcset; }); if (i.dataset.srcset) i.srcset = i.dataset.srcset; if (i.dataset.src) i.src = i.dataset.src; if (i.dataset.href) i.setAttribute('href', i.dataset.href); };
+  document.querySelectorAll('[data-src], [data-href]').forEach(i => soon(i.closest('.sf-bg') ? i.closest('.skyfall') : i.closest('.lap-wrap') || i, () => fill(i), +i.dataset.m || 1800));   // il fondo della città è dentro un riquadro fermo: si guarda la sezione
+  document.querySelectorAll('.play2, .foot2').forEach(e => soon(e, () => e.classList.add('vic'), 1500));
   let tick = false;
   const place = () => { tick = false; const h = innerHeight, R = new Map();
     for (const o of old) { if (!R.has(o[0])) R.set(o[0], o[0].getBoundingClientRect()); }
@@ -32,7 +40,7 @@ const SV = window.SV = (() => {
     for (let i = 0; i <= N; i++) { const q = pathEl.getPointAtLength(L * i / N), o = i / N; fr.push({ transform: `translate(${unit(q.x, q.y)})`, opacity: o < 0.1 || o > 0.93 ? 0 : 1, offset: o }); }
     const a = el.animate(fr, { duration: ms, iterations: Infinity }); a.currentTime = ms * phase; return a;
   };
-  return { calm, onView, scrub, start, along, VT };
+  return { calm, onView, scrub, start, along, soon, VT };
 })();
 
 (() => {
@@ -72,8 +80,9 @@ const SV = window.SV = (() => {
       return [steps(at), steps(p => ({ ...at(p), opacity: seg(1 + Z * k(p), 1.12, 1.4) }))]; };
     if (!calm) { let f = dives(); const A = scrub(pin, all, f[0]), B = scrub(pin, near, f[1]); let size = hero.clientWidth + 'x' + hero.clientHeight;
       new ResizeObserver(() => { const n = hero.clientWidth + 'x' + hero.clientHeight; if (n === size) return; size = n; f = dives(); A.effect.setKeyframes(f[0]); B.effect.setKeyframes(f[1]); }).observe(hero);
-      // il pezzo definito pesa mezzo mega: si scarica dopo che la pagina è pronta
-      const load = () => { near.src = `img/v6/near-${!tall && devicePixelRatio > 1.4 ? 2900 : 2000}.webp?v=3`; }; if (document.readyState === 'complete') load(); else addEventListener('load', load, { once: true }); }
+      // il pezzo definito si scarica quando la pagina è già pronta e il telefono non ha altro da fare
+      const load = () => { const f = `img/v6/near-${!tall && devicePixelRatio > 1.4 ? 2900 : 2000}.`; near.parentNode.firstElementChild.srcset = f + 'avif?v=3'; near.src = f + 'webp?v=3'; };
+      const later = () => (window.requestIdleCallback || (g => setTimeout(g, 400)))(load, { timeout: 1500 }); if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }); }
     scrub(pin, $('.h-sky'), [{ transform: 'none' }, { transform: 'scale(1.18)' }]);
     scrub(pin, $('.h-back'), steps(p => ({ transform: `scale(${(1 + 1.1 * k(p)).toFixed(4)})`, opacity: 1 - seg(p, 0.35, 0.6) })));
     scrub(pin, $('.h-front'), steps(p => ({ transform: `translate3d(0, ${(26 * ease(seg(p, 0, 0.6))).toFixed(2)}vh, 0) scale(${(1 + 2.2 * k(p)).toFixed(4)})`, opacity: 1 - seg(p, 0.3, 0.6) })));
@@ -163,7 +172,7 @@ const SV = window.SV = (() => {
     { s: 'ship', lane: 'sea1', dir: -1, v: .55, len: 2, z: 9, ph: .35, gap: 3, bob: 1 }, { s: 'tanker', lane: 'sea2', dir: 1, v: .45, len: 2, z: 9, ph: .55, gap: 4, bob: 2 },
     { s: 'plane', lane: 'air1', dir: -1, v: 4.6, len: 3, z: 12, ph: .15, gap: 26, my: 60, fly: 1 }, { s: 'cargo', lane: 'air2', dir: 1, v: 3.6, len: 3, z: 12, ph: .6, gap: 30, my: 60, fly: 1 },
   ];
-  const load = () => fetch('prueba/transport.json').then(r => r.json()).then(M => {
+  const load = () => { stage.style.backgroundImage = 'url(img/v5/tr-scene.webp)'; return fetch('prueba/transport.json').then(r => r.json()).then(M => {
     const ovs = [];
     for (const a of ACT) {
       const im = new Image(); im.alt = ''; im.decoding = 'async'; im.style.zIndex = a.z;
@@ -200,8 +209,8 @@ const SV = window.SV = (() => {
     };
     fit(); new ResizeObserver(fit).observe(stage);
     SV.onView(stage, v => { on = v; if (calm) return; const f = v ? 'play' : 'pause'; runs.forEach(r => r.an[f]()); mov.forEach(a => a.sway && a.sway[f]()); });
-  });
-  new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); load(); } }, { rootMargin: '900px' }).observe(stage);
+  }); };
+  SV.soon(stage, load, 1300);
 })();
 
 // ===== Galleria (1.1): foto grande che cambia da sola con uno zoom lento, miniature con la barra del tempo =====
