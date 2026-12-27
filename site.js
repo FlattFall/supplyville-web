@@ -5,8 +5,10 @@ const DONATE_URL = 'https://ko-fi.com/supplyville';
 
 const TEXT = {
   it: {
-    'what.kick': 'City builder · Logistica · Pixel art', 'cat.kick': 'Catalogo', 'prod.kick': 'Filiere produttive', 'gal.kick': 'Galleria',
-    'prod.sub': 'Tutto quello che fabbricano le tue aziende, viaggia sulle tue strade e si vende nei tuoi negozi.',
+    'what.kick': 'City builder isometrico · Logistica', 'cat.kick': 'Catalogo', 'prod.kick': 'Filiere produttive', 'gal.kick': 'Galleria',
+    'prod.sub': 'Prendi un prodotto dallo scaffale e guarda da dove arriva, quali fabbriche lo lavorano e chi lo compra.',
+    'st.1c': 'Il grano della fattoria diventa farina nella fabbrica e la farina diventa pane nel panificio.', 'st.2c': 'Camion su strade e autostrade, navi cargo nel porto: ogni merce arriva dove serve.',
+    'st.3c': 'I magazzini tengono la merce e i negozi la vendono ai cittadini dei quartieri.', 'st.4c': 'Con lavoro e negozi pieni arriva più gente: scuole, municipio ed edifici sempre più alti.', 'st.pop': 'Abitanti',
     'dl.kick': 'Gratis · Senza download', 'dl.title2': 'Pronto a costruire la tua città?',
     'dl.f1': 'Niente da installare', 'dl.f2': 'Computer e telefono', 'dl.f3': 'Partite salvate', 'dl.f4': "Sempre l'ultima versione",
     'foot.tag': 'Il city builder retro dove tutto è collegato.', 'foot.game': 'Il gioco', 'foot.what': "Cos'è", 'foot.more': 'Altro',
@@ -43,7 +45,7 @@ const TEXT = {
     'f6.t': 'Porto, petrolio e navi', 'f6.p': 'Piattaforme in mare, petroliere e portacontainer che viaggiano tra i porti fino alla raffineria.',
     'f7.t': 'Strade come vuoi tu', 'f7.p': 'Autostrade, sensi unici, ponti, tunnel sotto le montagne, autobus... e ogni tanto un incidente.',
     'f8.t': 'Terreno generato', 'f8.p': 'Isole, montagne, boschi e coste diverse in ogni partita, da 128×128 a 1024×1024 caselle.',
-    'gal.title': 'Immagini del gioco', 'gal.sub': 'Tutto disegnato nel codice, pixel per pixel, in stile retro.',
+    'gal.title': 'Immagini del gioco', 'gal.sub': 'Immagini vere del gioco, come lo vedrai nel tuo browser.',
     'gal.1': 'Quartieri pieni di case e negozi', 'gal.2': 'Fattorie, campi coltivati ed energia eolica', 'gal.3': 'Zona industriale accanto alla città',
     'gal.4': 'Il centro con i palazzi alti', 'gal.5': 'Il porto, le navi e il petrolio in mare', 'gal.6': 'Isole, montagne e boschi diversi in ogni partita',
     'dl.title': 'Gioca', 'dl.t': 'Supplyville per PC', 'dl.p': 'Stiamo preparando la versione da scaricare per installare Supplyville sul tuo computer e giocare anche senza internet. Molto presto sarà disponibile qui!', 'dl.b': '⏳ Prossimamente',
@@ -52,13 +54,20 @@ const TEXT = {
     'dl.versions': 'Guarda tutte le versioni dello sviluppo →',
     'don.title': 'Sostieni lo sviluppo', 'don.p1': 'Supplyville lo sto creando da solo, nel tempo libero. Se il progetto ti piace e vuoi vederlo crescere più in fretta, una piccola donazione mi aiuta tantissimo a dedicarci più ore e ad aggiungere nuove funzioni.',
     'don.p2': 'È del tutto volontario: il gioco andrà avanti comunque. Grazie di essere qui!', 'don.btn': '☕ Sostienimi su Ko-fi',
-    'cat.title': 'Tutto quello che c\'è in Supplyville', 'cat.sub': 'Veicoli, strade, colture, negozi, acqua, energia... e più di 50 prodotti che viaggiano per la tua città.', 'cat.prod': 'Prodotti', 'cat.hint': '👆 Tocca un elemento per vedere a cosa serve',
+    'cat.title': 'Tutto quello che c\'è in Supplyville', 'cat.sub': 'Case, treni, montagne russe, centrali nucleari... Scegli una categoria e scopri più di 160 elementi del gioco.', 'cat.prod': 'Prodotti',
     'ck.settings': 'Impostazioni dei cookie', 'ck.title': '🍪 Accetti i cookie?', 'ck.text': 'Usiamo Google Analytics per sapere quante persone visitano la pagina e da dove arrivano. Si attiva solo se accetti. Puoi cambiare idea quando vuoi dal link in fondo alla pagina.', 'ck.yes': 'Accetta', 'ck.no': 'Rifiuta',
+    'foot.contact': 'Contatti', 'ct.kick': 'Community', 'ct.title': 'Seguici e scrivici', 'soc.go': 'Segui',
+    'ct.h': 'Scrivici', 'ct.p': 'Una domanda, un\'idea, un errore, o vuoi mostrare Supplyville sul tuo canale? Il tuo messaggio ci arriva direttamente.', 'ct.copy': 'Copia', 'ct.copied': 'Copiato!',
+    'ct.topic': 'Di che cosa si tratta?', 'ct.t1': 'Domanda', 'ct.t2': 'Idea', 'ct.t3': 'Errore', 'ct.t4': 'Stampa e creator', 'ct.name': 'Nome (facoltativo)', 'ct.mail': 'La tua email, se vuoi una risposta', 'ct.msg': 'Messaggio',
+    'ct.send': 'Invia messaggio', 'ct.sending': 'Invio in corso…', 'ct.ok': 'Messaggio inviato. Grazie di averci scritto!', 'ct.err': 'Non è partito. Riprova, oppure scrivici con la tua app di posta.', 'ct.need': 'Scrivi prima il messaggio.', 'ct.bad': 'Controlla la tua email: manca qualcosa.',
+    'ct.priv': 'Usiamo la tua email solo per risponderti. Il messaggio ci arriva tramite FormSubmit.',
     'foot.rights': 'Tutti i diritti riservati.', 'foot.bug': 'Hai trovato un bug? Segnalamelo',
   },
   en: {
-    'what.kick': 'City builder · Logistics · Pixel art', 'cat.kick': 'Catalogue', 'prod.kick': 'Production chains', 'gal.kick': 'Gallery',
-    'prod.sub': 'Everything your companies make, travels along your roads and is sold in your shops.',
+    'what.kick': 'Isometric city builder · Logistics', 'cat.kick': 'Catalogue', 'prod.kick': 'Production chains', 'gal.kick': 'Gallery',
+    'prod.sub': 'Take a product off the shelf and see where it comes from, which factories make it and who buys it.',
+    'st.1c': 'Wheat from the farm becomes flour in the factory, and flour becomes bread in the bakery.', 'st.2c': 'Trucks on roads and highways, cargo ships in the port: every good gets where it is needed.',
+    'st.3c': 'Warehouses store the goods and shops sell them to the citizens of each neighbourhood.', 'st.4c': 'With jobs and full shops more people arrive: schools, a town hall and ever taller buildings.', 'st.pop': 'Residents',
     'dl.kick': 'Free · No downloads', 'dl.title2': 'Ready to build your city?',
     'dl.f1': 'Nothing to install', 'dl.f2': 'Computer and phone', 'dl.f3': 'Saved games', 'dl.f4': 'Always the latest version',
     'foot.tag': 'The retro city builder where everything is connected.', 'foot.game': 'The game', 'foot.what': 'What it is', 'foot.more': 'More',
@@ -95,7 +104,7 @@ const TEXT = {
     'f6.t': 'Port, oil and ships', 'f6.p': 'Offshore platforms, tankers and container ships sailing between ports all the way to the refinery.',
     'f7.t': 'Roads your way', 'f7.p': 'Highways, one-way streets, bridges, tunnels through mountains, buses... and the occasional crash.',
     'f8.t': 'Generated terrain', 'f8.p': 'Different islands, mountains, forests and coasts every game, from 128×128 to 1024×1024 tiles.',
-    'gal.title': 'Screenshots', 'gal.sub': 'Everything drawn in code, pixel by pixel, in retro style.',
+    'gal.title': 'Screenshots', 'gal.sub': 'Real screenshots of the game, exactly as you will see it in your browser.',
     'gal.1': 'Neighbourhoods packed with houses and shops', 'gal.2': 'Farms, crop fields and wind power', 'gal.3': 'Industrial zone next to the city',
     'gal.4': 'Downtown with the tall buildings', 'gal.5': 'The port, ships and offshore oil', 'gal.6': 'Different islands, mountains and forests every game',
     'dl.title': 'Play', 'dl.t': 'Supplyville for PC', 'dl.p': "We're preparing the downloadable version so you can install Supplyville on your computer and play offline. It will be available here very soon!", 'dl.b': '⏳ Coming soon',
@@ -104,95 +113,29 @@ const TEXT = {
     'dl.versions': 'See every development version →',
     'don.title': 'Support development', 'don.p1': "I'm building Supplyville on my own, in my spare time. If you like the project and want to see it grow faster, a small donation helps me a lot to spend more hours on it and add new features.",
     'don.p2': "It's completely optional: the game will keep moving forward anyway. Thanks for being here!", 'don.btn': '☕ Support me on Ko-fi',
-    'cat.title': 'Everything in Supplyville', 'cat.sub': 'Vehicles, roads, crops, shops, water, power... and over 50 products travelling around your city.', 'cat.prod': 'Products', 'cat.hint': '👆 Tap any item to see what it does',
+    'cat.title': 'Everything in Supplyville', 'cat.sub': 'Homes, trains, roller coasters, nuclear plants... Pick a category and discover over 160 things from the game.', 'cat.prod': 'Products',
     'ck.settings': 'Cookie settings', 'ck.title': '🍪 Do you accept cookies?', 'ck.text': 'We use Google Analytics to know how many people visit the page and where they come from. It is only turned on if you accept. You can change your mind at any time from the link at the bottom of the page.', 'ck.yes': 'Accept', 'ck.no': 'Decline',
+    'foot.contact': 'Contact', 'ct.kick': 'Community', 'ct.title': 'Follow us and write to us', 'soc.go': 'Follow',
+    'ct.h': 'Write to us', 'ct.p': 'A question, an idea, a bug, or want to show Supplyville on your channel? Your message reaches us directly.', 'ct.copy': 'Copy', 'ct.copied': 'Copied!',
+    'ct.topic': 'What is it about?', 'ct.t1': 'Question', 'ct.t2': 'Idea', 'ct.t3': 'Bug', 'ct.t4': 'Press and creators', 'ct.name': 'Name (optional)', 'ct.mail': 'Your email, if you want a reply', 'ct.msg': 'Message',
+    'ct.send': 'Send message', 'ct.sending': 'Sending…', 'ct.ok': 'Message sent. Thanks for writing!', 'ct.err': 'It did not go through. Try again, or write to us from your email app.', 'ct.need': 'Write your message first.', 'ct.bad': 'Check your email: something is missing.',
+    'ct.priv': 'We only use your email to reply to you. The message reaches us through FormSubmit.',
     'foot.rights': 'All rights reserved.', 'foot.bug': 'Found a bug? Let me know',
   },
 };
 
-// 1.1 (14/12, richiesta dell'utente): immagini e icone degli elementi rifatte con il gioco all'ultima versione
-// (tools/render/items2.js e icons2.js, in img/v3/): catalog.js resta quello della 1.0, qui si cambiano solo i percorsi
-if (typeof CATALOG !== 'undefined') for (const it of CATALOG.flatMap(c => c.items).concat(PRODUCTS.flatMap(g => g.items))) {
-  if (it.img) it.img = it.img.replace('img/items/', 'img/v3/items/');
-  if (it.icon) it.icon = it.icon.replace('img/icons/', 'img/v3/icons/');
-  // niente emoji: veicoli con il disegno vero del gioco, sottosuolo e corrente con le icone del gioco
-  const NOEMO = { car: 'img/v3/tr-car1.webp', van: 'img/v3/tr-van.webp', bus: 'img/v3/tr-bus.webp', tanker: 'img/v3/tr-tanker.webp', cargo: 'img/v3/tr-ship.webp',
-    underground: 'img/v3/icons/pipe.png', pylon: 'img/v3/icons/pylon.png' };
-  const key = it.img && it.img.split('/').pop().replace('.jpg', '');
-  if (!it.icon && NOEMO[key]) it.icon = NOEMO[key];
-}
 const ES = {};
 document.querySelectorAll('[data-t]').forEach(e => { ES[e.dataset.t] = e.textContent; });
 const DOC_LANG = { es: 'es', it: 'it', en: 'en' };
 
 function esc(t) { const d = document.createElement('span'); d.textContent = t; return d.innerHTML; }
 let CUR_LANG = 'es';
-const ITEMS = [];   // tutti gli elementi cliccabili (catalogo + prodotti), indice = data-i
-function chip(item, l) {
-  let i = ITEMS.indexOf(item); if (i < 0) { ITEMS.push(item); i = ITEMS.length - 1; }
-  const ic = item.icon ? '<img src="' + item.icon + '" alt="">' : '<span class="emo">' + (item.emoji || '') + '</span>';
-  return '<li><button type="button" class="chip" data-i="' + i + '">' + ic + esc(item.name[l]) + '</button></li>';
-}
-// categorie del catalogo come schede con l'isoletta vera del gioco (img/v3/dio-*.webp); clic = finestra con gli elementi
-const CAT_PIC = ['vehicles', 'roads', 'crops', 'livestock', 'industry', 'shops', 'city', 'water', 'energy'];
-const CAT_ICON = ['img/v3/icons/busDepot.png', null, null, 'img/v3/icons/livestock.png', 'img/v3/icons/factory.png', null, null, null, null];
-function catIcon(c, i) {
-  const ic = CAT_ICON[i] || (c.items.find(x => x.icon) || {}).icon;
-  return ic ? '<img src="' + ic + '" alt="">' : '<span class="emo">' + c.icon + '</span>';
-}
-const ITEM_WORD = { es: 'elementos', it: 'elementi', en: 'items' };
-function renderCatalog(l) {
-  const list = document.getElementById('catalog-list'), prod = document.getElementById('product-list');
-  if (!list || typeof CATALOG === 'undefined') return;
-  list.innerHTML = CATALOG.map((c, i) => '<button type="button" class="cat" data-cat="' + i + '"><h3>' + catIcon(c, i) + esc(c.t[l]) + '</h3>' +
-    (CAT_PIC[i] ? '<img class="cimg" src="img/v3/dio-' + CAT_PIC[i] + '.webp" alt="" loading="lazy">' : '') +
-    '<span class="cnum">' + c.items.length + ' ' + ITEM_WORD[l] + '</span></button>').join('');
-  // prodotti (1.1): una scheda per tipo di merce con la sua icona e quanti sono
-  prod.innerHTML = PRODUCTS.map(g => { const ic = (g.items.find(x => x.icon) || {}).icon;
-    return '<div class="pcard"><h4>' + (ic ? '<img src="' + ic + '" alt="">' : '') + '<span>' + esc(g.t[l]) + '</span><small>' + g.items.length + '</small></h4><ul>' + g.items.map(i => chip(i, l)).join('') + '</ul></div>'; }).join('');
-  // nastro che scorre sopra le schede: tutti i prodotti in due file che vanno in versi opposti (si possono premere)
-  const mq = document.getElementById('product-marquee');
-  if (mq) {
-    const all = PRODUCTS.flatMap(g => g.items), half = Math.ceil(all.length / 2);
-    const row = (list, cls) => { const ul = list.map(i => chip(i, l)).join('').replace(/<button /g, '<button tabindex="-1" '); return '<div class="mq-row ' + cls + '"><ul>' + ul + '</ul><ul aria-hidden="true">' + ul + '</ul></div>'; };
-    mq.innerHTML = row(all.slice(0, half), 'go-l') + row(all.slice(half), 'go-r');
-  }
-}
-function openCat(i) {
-  const l = CUR_LANG, c = CATALOG[i], box = document.getElementById('info');
-  const pic = CAT_PIC[i] ? '<img class="info-cat-pic" src="img/v3/dio-' + CAT_PIC[i] + '.webp" alt="">' : '';
-  box.querySelector('.info-body').innerHTML = pic + '<div class="info-head">' + catIcon(c, i) + '<h3>' + esc(c.t[l]) + '</h3></div>' +
-    '<p class="hint" style="margin:0 0 10px;text-align:left">' + esc(document.querySelector('[data-t="cat.hint"]').textContent) + '</p>' +
-    '<div class="info-chips"><ul>' + c.items.map(it => chip(it, l)).join('') + '</ul></div>';
-  box.hidden = false;
-  box.querySelector('.info-close').focus();
-}
-
-// finestra con le informazioni di un elemento
-function openInfo(item) {
-  const l = CUR_LANG, box = document.getElementById('info');
-  const ic = item.icon ? '<img src="' + item.icon + '" alt="">' : '<span class="emo">' + (item.emoji || '') + '</span>';
-  const desc = item.desc && item.desc[l] ? '<p>' + esc(item.desc[l]) + '</p>' : '';
-  const lines = item.lines && item.lines[l] && item.lines[l].length ? '<ul>' + item.lines[l].map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
-  const pic = item.img ? '<img class="info-pic" src="' + item.img + '" alt="">' : '';
-  box.querySelector('.info-body').innerHTML = pic + '<div class="info-head">' + ic + '<h3>' + esc(item.name[l]) + '</h3></div>' + desc + lines;
-  box.hidden = false;
-  box.querySelector('.info-close').focus();
-}
-function closeInfo() { document.getElementById('info').hidden = true; }
-document.addEventListener('click', e => {
-  const c = e.target.closest('.chip');
-  if (c) { openInfo(ITEMS[+c.dataset.i]); return; }
-  const k = e.target.closest('.cat');
-  if (k) { openCat(+k.dataset.cat); return; }
-  if (e.target.id === 'info' || e.target.closest('.info-close')) closeInfo();
-});
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInfo(); });
+// clic su un prodotto (schede, merci dentro la catena, "Produce" nel catalogo) → esploratore delle catene (explore.js)
+document.addEventListener('click', e => { const g = e.target.closest('[data-g]'); if (g && window.SV_pick) SV_pick(g.dataset.g, !g.closest('.chain-box')); });
 
 function setLang(l) {
   if (!DOC_LANG[l]) l = 'es';
   CUR_LANG = l;
-  renderCatalog(l);
   const d = l === 'es' ? ES : TEXT[l];
   document.querySelectorAll('[data-t]').forEach(e => { const k = e.dataset.t; if (d[k] != null) e.textContent = d[k]; });
   document.documentElement.lang = l;
@@ -203,6 +146,57 @@ document.querySelectorAll('.langs button').forEach(b => b.addEventListener('clic
 // richiesta dell'utente: il sito si apre sempre in spagnolo; le altre lingue con i pulsanti in alto
 setLang('es');
 if (DONATE_URL) { document.getElementById('donate-link').href = DONATE_URL; document.getElementById('support').hidden = false; }
+
+// ---------- Contatti: il messaggio va all'email del gioco con FormSubmit (come "Segnala un bug" del gioco: www.supplyville.com è già attivato) ----------
+{
+  const MAIL = 'supplyville.game@gmail.com';
+  // testi che non stanno nella pagina
+  Object.assign(ES, { 'ct.copied': '¡Copiado!', 'ct.sending': 'Enviando…', 'ct.ok': '¡Mensaje enviado! Gracias por escribirnos.', 'ct.err': 'No se ha enviado. Prueba otra vez o escríbenos desde tu app de correo.', 'ct.need': 'Escribe primero el mensaje.', 'ct.bad': 'Revisa tu correo: falta algo.' });
+  const T = k => (CUR_LANG === 'es' ? ES : TEXT[CUR_LANG])[k];
+  const form = document.getElementById('ct-form'), st = document.getElementById('ct-st'), send = document.getElementById('ct-send'), addr = document.getElementById('ct-addr'), copy = document.getElementById('ct-copy');
+  let stKey = '', busy = false;
+  const say = (k, cls) => { stKey = k; st.textContent = k ? T(k) : ''; st.className = 'ct-st ' + (cls || ''); if (k) st.dataset.t = k; else delete st.dataset.t; };   // data-t: cambiando lingua si traduce anche questo
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(MAIL); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(addr); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); } catch (x) {} s.removeAllRanges(); }
+    copy.textContent = T('ct.copied'); copy.classList.add('ok');
+    setTimeout(() => { copy.textContent = T('ct.copy'); copy.classList.remove('ok'); }, 1800);
+  });
+  // la lettera vola dal pulsante all'ufficio postale (solo transform/opacity)
+  function fly() {
+    const env = form.querySelector('.ct-env'), post = document.querySelector('.ct-post');
+    if (!env.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const a = send.getBoundingClientRect(), b = post.getBoundingClientRect(), f = form.getBoundingClientRect();
+    const x0 = a.left + a.width / 2 - f.left - 30, y0 = a.top - f.top - 10, x1 = b.left + b.width / 2 - f.left - 30, y1 = b.top + b.height * .45 - f.top;
+    const top = Math.min(y0, y1) - 60, pt = (x, y, s, r) => `translate(${x}px, ${y}px) scale(${s}) rotate(${r}deg)`;
+    env.animate([
+      { transform: pt(x0, y0, .4, 0), opacity: 0 }, { transform: pt(x0, y0 - 40, 1.1, -6), opacity: 1, offset: .2 },
+      { transform: pt((x0 + x1) / 2, top, 1, 8), opacity: 1, offset: .6 }, { transform: pt(x1, y1, .35, 0), opacity: 1, offset: .94 }, { transform: pt(x1, y1, .2, 0), opacity: 0 },
+    ], { duration: 1500, easing: 'ease-in-out' }).onfinish = () => post.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
+  }
+  form.addEventListener('input', () => { if (stKey && !busy) say(''); });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (busy) return;
+    const v = n => form.elements[n].value.trim(), msg = v('message'), mail = v('email');
+    if (!msg) { say('ct.need', 'bad'); form.elements.message.focus(); return; }
+    if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) { say('ct.bad', 'bad'); form.elements.email.focus(); return; }
+    if (form.elements._honey.value) { say('ct.ok', 'ok'); form.reset(); return; }   // riempito da un robot
+    busy = true; send.disabled = true; say('ct.sending');
+    const first = msg.split('\n')[0], topic = form.elements.topic.value;
+    const data = { _subject: 'Supplyville - [' + topic + '] ' + (first.length > 60 ? first.slice(0, 60) + '…' : first), _template: 'box', _captcha: 'false', tema: topic, name: v('name') || '-', message: msg, idioma: CUR_LANG };
+    if (mail) data.email = mail;   // con questo si risponde direttamente dalla posta
+    try {
+      const r = await fetch('https://formsubmit.co/ajax/' + MAIL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || String(j.success) === 'false') throw new Error(j.message || r.status);
+      form.reset(); say('ct.ok', 'ok'); fly();
+    } catch (x) {
+      say('ct.err', 'bad');   // il testo scritto resta; l'indirizzo apre la posta con il messaggio già dentro
+      addr.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('[' + topic + '] Supplyville') + '&body=' + encodeURIComponent(msg.slice(0, 1500));
+    } finally { busy = false; send.disabled = false; }
+  });
+}
 
 // ---------- Google Analytics solo con il consenso (banner dei cookie) ----------
 const GA_ID = 'G-6P6BSCXYS7';
@@ -236,27 +230,3 @@ document.getElementById('ck-no').addEventListener('click', () => {
 });
 document.getElementById('cookie-open').addEventListener('click', () => showCookies(true));
 if (ckGet() === 'yes') loadGA(); else if (ckGet() !== 'no') showCookies(true);
-
-// ---------- galleria a carosello (3 immagini alla volta sul computer, 2 sul tablet, 1 sul telefono) ----------
-(function () {
-  const track = document.querySelector('.car-track'), dots = document.querySelector('.car-dots');
-  if (!track) return;
-  const n = track.children.length;
-  let pos = 0;
-  const per = () => innerWidth <= 760 ? 1 : innerWidth <= 900 ? 2 : 3;
-  const pages = () => Math.max(1, n - per() + 1);
-  function show() {
-    pos = Math.max(0, Math.min(pages() - 1, pos));
-    const f = track.children[0], step = f.getBoundingClientRect().width + 18;
-    track.style.transform = 'translateX(' + (-pos * step) + 'px)';
-    dots.innerHTML = Array.from({ length: pages() }, (_, i) => '<button type="button" aria-label="' + (i + 1) + '"' + (i === pos ? ' class="on"' : '') + '></button>').join('');
-  }
-  document.querySelector('.car-btn.prev').addEventListener('click', () => { pos = pos > 0 ? pos - 1 : pages() - 1; show(); });
-  document.querySelector('.car-btn.next').addEventListener('click', () => { pos = pos < pages() - 1 ? pos + 1 : 0; show(); });
-  dots.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pos = [...dots.children].indexOf(b); show(); } });
-  let sx = null;   // scorrimento con il dito
-  track.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
-  track.addEventListener('touchend', e => { if (sx == null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 40) { pos += d < 0 ? 1 : -1; if (pos < 0) pos = 0; show(); } });
-  addEventListener('resize', show);
-  show();
-})();
