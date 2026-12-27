@@ -1,4 +1,4 @@
-# Dalle PNG di steam.js alle immagini del sito: img/v6/*.webp e img/share-2.jpg
+# Dalle PNG di steam.js alle immagini del sito: img/v6/*.webp e img/share-3.jpg
 import sys, pathlib
 from PIL import Image, ImageChops, ImageFilter
 S = pathlib.Path(sys.argv[1]); R = pathlib.Path(__file__).resolve().parents[2]; O = R / 'img/v6'; O.mkdir(exist_ok=True)
@@ -22,4 +22,4 @@ save('farmland', 'farmland', 1000, 86); save('coast', 'coast', 1000, 86)
 save('sky', 'sky', None, 92); save('sky-m', 'sky-m', None, 92)
 for k in range(4): save(f'cloud{k}', f'cloud{k}', None, 100, lossless=True)
 save('plane', 'plane', 570, 90); save('logo', 'logo', 1200, 100, lossless=True)
-Image.open(S / 'share.png').convert('RGB').save(R / 'img/share-2.jpg', quality=90, optimize=True, progressive=True); print('share', (R / 'img/share-2.jpg').stat().st_size // 1024, 'KB')
+Image.open(S / 'share.png').convert('RGB').save(R / 'img/share-3.jpg', quality=90, optimize=True, progressive=True); print('share', (R / 'img/share-3.jpg').stat().st_size // 1024, 'KB')

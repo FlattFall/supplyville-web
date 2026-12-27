@@ -73,7 +73,7 @@ const SV = window.SV = (() => {
     if (!calm) { let f = dives(); const A = scrub(pin, all, f[0]), B = scrub(pin, near, f[1]); let size = hero.clientWidth + 'x' + hero.clientHeight;
       new ResizeObserver(() => { const n = hero.clientWidth + 'x' + hero.clientHeight; if (n === size) return; size = n; f = dives(); A.effect.setKeyframes(f[0]); B.effect.setKeyframes(f[1]); }).observe(hero);
       // il pezzo definito pesa mezzo mega: si scarica dopo che la pagina è pronta
-      const load = () => { near.src = `img/v6/near-${!tall && devicePixelRatio > 1.4 ? 2900 : 2000}.webp`; }; if (document.readyState === 'complete') load(); else addEventListener('load', load, { once: true }); }
+      const load = () => { near.src = `img/v6/near-${!tall && devicePixelRatio > 1.4 ? 2900 : 2000}.webp?v=2`; }; if (document.readyState === 'complete') load(); else addEventListener('load', load, { once: true }); }
     scrub(pin, $('.h-sky'), [{ transform: 'none' }, { transform: 'scale(1.18)' }]);
     scrub(pin, $('.h-back'), steps(p => ({ transform: `scale(${(1 + 1.1 * k(p)).toFixed(4)})`, opacity: 1 - seg(p, 0.35, 0.6) })));
     scrub(pin, $('.h-front'), steps(p => ({ transform: `translate3d(0, ${(26 * ease(seg(p, 0, 0.6))).toFixed(2)}vh, 0) scale(${(1 + 2.2 * k(p)).toFixed(4)})`, opacity: 1 - seg(p, 0.3, 0.6) })));
