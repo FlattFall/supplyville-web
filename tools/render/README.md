@@ -31,6 +31,7 @@ poi conversione e compressione in `img/v2/` (JPEG per le foto, WebP per le isole
 Serve city-builder accanto a questo repository, sul ramo main (0.73 o più nuovo).
 ```
 export NODE_PATH=/opt/npm-tools/node_modules
-node ../city-builder/tools/steam/diorama.js /tmp/st/dio town,farmland,coast,plane 6
+node ../city-builder/tools/steam/diorama.js /tmp/st/dio farmland,coast,plane 6
+node ../city-builder/tools/steam/diorama.js /tmp/st/dio town 12     # la città al doppio: nella copertina ci si entra dentro
 node tools/render/steam.js /tmp/st/dio /tmp/st/web && python3 tools/render/steam_post.py /tmp/st/web
 ```

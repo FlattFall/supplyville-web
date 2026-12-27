@@ -1,7 +1,7 @@
 // Immagini di Steam per il sito (copertina, ¿Qué es?, immagine dei link condivisi): usa gli stessi disegni delle copertine
 // di Steam del gioco (city-builder/tools/steam: diorama.js, capsules-draw.js, logo-draw.js), ma a strati separati.
 //   export NODE_PATH=/opt/npm-tools/node_modules
-//   node ../city-builder/tools/steam/diorama.js /tmp/st/dio town,farmland,coast,plane 6
+//   node ../city-builder/tools/steam/diorama.js /tmp/st/dio farmland,coast,plane 6 && node ../city-builder/tools/steam/diorama.js /tmp/st/dio town 12
 //   node tools/render/steam.js /tmp/st/dio /tmp/st/web && python3 tools/render/steam_post.py /tmp/st/web
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -20,7 +20,7 @@ const SRC = process.argv[2] || '/tmp/st/dio', OUT = process.argv[3] || '/tmp/st/
     const { IMG, sky, cloud, dio, plane, logoW, LO } = S;
     // isole con la luce e il contorno delle copertine, sfondo trasparente
     const isle = (n, k, w, e) => { const h = Math.ceil(w * IMG[k].height / IMG[k].width), m = 8; mk(n, w + m * 2, h + m * 2, c => dio(c, k, m + w * 0.5016, m, w, { edge: e })); };
-    isle('town', 'town', 2400, 4); isle('farmland', 'farmland', 1200, 2.4); isle('coast', 'coast', 1200, 2.4);
+    isle('town', 'town', 5200, 8); isle('farmland', 'farmland', 1200, 2.4); isle('coast', 'coast', 1200, 2.4);
     // cieli con il sole dietro la città (la metà basta: sono sfumature)
     mk('sky', 1600, 1000, (c, W, H) => sky(c, W, H, { sun: [W * 0.7, H * 0.36, W * 0.5] }));
     mk('sky-m', 600, 1300, (c, W, H) => sky(c, W, H, { sun: [W * 0.5, H * 0.56, H * 0.42] }));

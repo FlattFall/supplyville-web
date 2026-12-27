@@ -19,8 +19,8 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/inter.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/press.woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=106">
-<link rel="stylesheet" href="anim.css?v=110">
-<link rel="stylesheet" href="look.css?v=109">
+<link rel="stylesheet" href="anim.css?v=111">
+<link rel="stylesheet" href="look.css?v=110">
 <link rel="stylesheet" href="explore.css?v=107">
 <link rel="stylesheet" href="catalogo.css?v=101">
 </head>
@@ -42,12 +42,13 @@
 
 <!-- Tutte le immagini sono prese dal gioco vero (render con Playwright: tools/render/) -->
 <div class="hero-pin"><section class="hero2" id="top">
-  <!-- copertina di Steam a strati (tools/render/steam.js → img/v6): cielo, nuvole e aereo dietro, città, nuvole davanti, testo.
+  <!-- copertina di Steam a strati (tools/render/steam.js → img/v6): cielo, nuvole e aereo, città, testo (niente sopra la città).
        Il contenitore di ogni strato lo muove lo scorrimento (anim.js), quello dentro ha la sua animazione -->
   <div class="h-sky"><picture><source media="(max-width: 1100px) and (orientation: portrait)" srcset="img/v6/sky-m.webp"><img src="img/v6/sky.webp" alt=""></picture></div>
   <div class="h-back" aria-hidden="true"><img class="h-plane" src="img/v6/plane.webp" alt=""><img class="h-cl a" src="img/v6/cloud1.webp" alt=""><img class="h-cl b" src="img/v6/cloud2.webp" alt=""><img class="h-cl c" src="img/v6/cloud0.webp" alt=""><img class="h-cl d" src="img/v6/cloud3.webp" alt=""></div>
-  <div class="h-town"><picture><source media="(max-width: 1100px) and (orientation: portrait)" srcset="img/v6/town-m.webp"><img src="img/v6/town.webp" alt="" width="2200" height="1931" fetchpriority="high"></picture></div>
   <div class="h-front" aria-hidden="true"><img class="h-cl a" src="img/v6/cloud2.webp" alt=""><img class="h-cl b" src="img/v6/cloud1.webp" alt=""></div>
+  <!-- la città intera, e sopra .t-near: il pezzo di mezzo a risoluzione doppia, che anim.js carica dopo e fa entrare quando ci si avvicina -->
+  <div class="h-town"><img class="t-all" src="img/v6/town-1900.webp" srcset="img/v6/town-1300.webp 1300w, img/v6/town-1900.webp 1900w, img/v6/town-2600.webp 2600w" sizes="(max-width: 1100px) and (orientation: portrait) 108vw, 66vw" alt="" width="2600" height="2281" fetchpriority="high"><img class="t-near" alt="" aria-hidden="true"></div>
   <div class="hero2-in">
     <h1 class="h-logo"><img src="img/v6/logo.webp" alt="Supplyville" width="1200" height="499"></h1>
     <p class="h2-tag" data-t="hero.tagline">Construye, gestiona y conecta tu propia ciudad de suministro.</p>
@@ -301,10 +302,10 @@
   </div>
 </div>
 
-<script src="site.js?v=111"></script>
+<script src="site.js?v=112"></script>
 <!-- Statistiche delle visite (GoatCounter: senza cookie) -->
 <script data-goatcounter="https://supplyville.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="anim.js?v=113"></script>
+<script src="anim.js?v=114"></script>
 <script src="catalogo.js?v=102"></script>
 <script src="explore.js?v=104"></script>
 </body>

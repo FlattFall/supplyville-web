@@ -229,4 +229,10 @@ document.getElementById('ck-no').addEventListener('click', () => {
   if (was === 'yes' && gaLoaded) location.reload();   // Analytics era già attivo: si ricarica senza
 });
 document.getElementById('cookie-open').addEventListener('click', () => showCookies(true));
-if (ckGet() === 'yes') loadGA(); else if (ckGet() !== 'no') showCookies(true);
+if (ckGet() === 'yes') loadGA(); else if (ckGet() !== 'no') {
+  // l'avviso esce quando si comincia a scorrere (o dopo 10 s): appena aperta la pagina copriva la città della copertina.
+  // Prima della scelta Analytics non parte comunque
+  const ask = () => { removeEventListener('scroll', onS); clearTimeout(tm); if (!ckGet()) showCookies(true); };
+  const onS = () => { if (scrollY > innerHeight * 0.25) ask(); }, tm = setTimeout(ask, 10000);
+  addEventListener('scroll', onS, { passive: true });
+}

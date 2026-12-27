@@ -71,7 +71,7 @@ html { scroll-behavior: smooth; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .rv, .h-logo, .h-town picture, .hero2 .h2-tag, .hero2 .h2-lead, .hero2 .h2-demo, .hero2 .h2-cta { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .rv, .h-logo, .h-town, .hero2 .h2-tag, .hero2 .h2-lead, .hero2 .h2-demo, .hero2 .h2-cta { opacity: 1 !important; transform: none !important; filter: none !important; }
   .lap-svg .lap-lid { transform: none; } .lap-svg .lap-on { opacity: 1; }
 }
 
@@ -79,7 +79,7 @@ html { scroll-behavior: smooth; }
 .hero-pin { position: relative; height: 230vh; height: 230svh; }
 .hero-pin .hero2 { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 0; border-bottom: 0; }
 .dive { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-.dive img { position: absolute; width: 22vw; min-width: 160px; opacity: 0; image-rendering: pixelated; }
+.dive img { position: absolute; left: 50%; top: 50%; width: 22vw; min-width: 160px; opacity: 0; image-rendering: pixelated; }
 .dive-t { position: absolute; left: 50%; top: 50%; margin: 0; width: max-content; max-width: 78vw; box-sizing: border-box; text-align: center; opacity: 0; transform: translate(-50%, -50%);
   font-family: 'Press Start 2P', monospace; font-size: clamp(17px, 2.7vw, 42px); line-height: 1.5; color: #ffc93c; background: #14203f; border: 4px solid #fff; padding: .75em 1em .6em; box-shadow: 0 8px 0 rgba(16, 28, 58, .3); }
 .dive-mist { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at 50% 55%, #fff 0%, var(--paper) 70%); }

@@ -17,8 +17,8 @@ const SV = window.SV = (() => {
       if (!TL.has(subject)) { TL.set(subject, new ViewTimeline({ subject, axis: 'block' })); AN.set(subject, []);
         // lontano dallo schermo si staccano (se no il browser le aggiorna a ogni passo dello scorrimento), prima di tornarci si riattaccano
         onView(subject, v => AN.get(subject).forEach(a => (v ? a.playState === 'idle' && a.play() : a.cancel())), { rootMargin: '60% 0px' }); }
-      AN.get(subject).push(el.animate(frames, { timeline: TL.get(subject), rangeStart: 'contain 0%', rangeEnd: 'contain 100%', fill: 'both' })); return; }
-    const a = el.animate(frames, { duration: 1000, fill: 'both' }); a.pause(); old.push([subject, a, -1]);
+      AN.get(subject).push(el.animate(frames, { timeline: TL.get(subject), rangeStart: 'contain 0%', rangeEnd: 'contain 100%', fill: 'both' })); return AN.get(subject).at(-1); }
+    const a = el.animate(frames, { duration: 1000, fill: 'both' }); a.pause(); old.push([subject, a, -1]); return a;
   };
   let tick = false;
   const place = () => { tick = false; const h = innerHeight, R = new Map();
@@ -51,8 +51,9 @@ const SV = window.SV = (() => {
   const tall = matchMedia('(max-width: 1100px) and (orientation: portrait)').matches;
   const hero = $('.hero2'), pin = $('.hero-pin'), inner = $('.hero2-in');
   const dive = document.createElement('div'); dive.className = 'dive'; dive.setAttribute('aria-hidden', 'true');
-  const CL = [[1, 38, 40, 1.0], [0, 62, 36, 1.3], [2, 42, 62, 0.9], [1, 60, 60, 1.5], [3, 50, 48, 0.7], [2, 30, 52, 1.2], [0, 70, 48, 1.1], [3, 46, 30, 1.4], [2, 56, 70, 1.0]].slice(0, small ? 6 : 9);
-  dive.innerHTML = CL.map(([n, x, y]) => `<img src="img/v6/cloud${n}.webp" alt="" style="left:${x}%;top:${y}%">`).join('') + '<p class="dive-t"></p><div class="dive-mist"></div>';
+  // nuvole che si aprono: [disegno, direzione x, direzione y, grandezza, quando parte]; piene, escono del tutto dallo schermo
+  const CL = [[1, -1, -.35, 1, .1], [2, 1, -.5, 1.1, .14], [0, -.7, 1, 1, .2], [1, .9, .8, 1.2, .24], [2, -1, .3, 1.3, .3], [0, .6, -1, 1, .34], [2, 1, .15, 1.2, .4], [3, -.5, -1, 1.1, .44]].slice(0, small ? 6 : 8);
+  dive.innerHTML = CL.map(([n]) => `<img src="img/v6/cloud${n}.webp" alt="">`).join('') + '<p class="dive-t"></p><div class="dive-mist"></div>';
   hero.appendChild(dive);
   const WELCOME = { es: 'Bienvenido a tu ciudad', it: 'Benvenuto nella tua città', en: 'Welcome to your city' };
   const setW = () => { $('.dive-t').textContent = WELCOME[lang()] || WELCOME.es; }; setW(); onLang(setW);
@@ -64,7 +65,15 @@ const SV = window.SV = (() => {
     const steps = f => Array.from({ length: 25 }, (_, i) => Object.assign({ offset: i / 24 }, f(i / 24)));
     // la città viene avanti fino a riempire lo schermo (e su computer va in centro), le nuvole si aprono, il cielo quasi fermo
     const Z = tall ? 3 : 2.7, k = p => Math.pow(p, 1.7);
-    scrub(pin, $('.h-town'), steps(p => ({ transform: `translate3d(${((tall ? 0 : -19) * ease(seg(p, 0, 0.75))).toFixed(2)}vw, ${((tall ? -8 : -2) * ease(p)).toFixed(2)}vh, 0) scale(${(1 + Z * k(p)).toFixed(4)})` })));
+    const town = $('.h-town'), all = $('.t-all'), near = $('.t-near'), head = $('.nav').offsetHeight;
+    // il punto della città che va in mezzo allo schermo (51%, 47%: la piazza del municipio), misurato sulla pagina
+    const dives = () => { const w = town.offsetWidth, dx = hero.clientWidth / 2 - town.offsetLeft - w * .51, dy = (hero.clientHeight + head) / 2 - town.offsetTop - w * 2281 / 2600 * .47;
+      const at = p => { const m = ease(seg(p, 0, 0.7)); return { transform: `translate3d(${(dx * m).toFixed(1)}px, ${(dy * m).toFixed(1)}px, 0) scale(${(1 + Z * k(p)).toFixed(4)})` }; };
+      return [steps(at), steps(p => ({ ...at(p), opacity: seg(1 + Z * k(p), 1.12, 1.4) }))]; };
+    if (!calm) { let f = dives(); const A = scrub(pin, all, f[0]), B = scrub(pin, near, f[1]); let size = hero.clientWidth + 'x' + hero.clientHeight;
+      new ResizeObserver(() => { const n = hero.clientWidth + 'x' + hero.clientHeight; if (n === size) return; size = n; f = dives(); A.effect.setKeyframes(f[0]); B.effect.setKeyframes(f[1]); }).observe(hero);
+      // il pezzo definito pesa mezzo mega: si scarica dopo che la pagina è pronta
+      const load = () => { near.src = `img/v6/near-${!tall && devicePixelRatio > 1.4 ? 2900 : 2000}.webp`; }; if (document.readyState === 'complete') load(); else addEventListener('load', load, { once: true }); }
     scrub(pin, $('.h-sky'), [{ transform: 'none' }, { transform: 'scale(1.18)' }]);
     scrub(pin, $('.h-back'), steps(p => ({ transform: `scale(${(1 + 1.1 * k(p)).toFixed(4)})`, opacity: 1 - seg(p, 0.35, 0.6) })));
     scrub(pin, $('.h-front'), steps(p => ({ transform: `translate3d(0, ${(26 * ease(seg(p, 0, 0.6))).toFixed(2)}vh, 0) scale(${(1 + 2.2 * k(p)).toFixed(4)})`, opacity: 1 - seg(p, 0.3, 0.6) })));
@@ -72,9 +81,9 @@ const SV = window.SV = (() => {
     scrub(pin, $('.dive-mist'), steps(p => ({ opacity: ease(seg(p, 0.7, 0.97)) })));
     scrub(pin, $('.scroll-hint i'), [{ opacity: 1, offset: 0 }, { opacity: 0, offset: 0.05 }, { opacity: 0, offset: 1 }]);
     scrub(pin, $('.dive-t'), steps(p => ({ opacity: seg(p, 0.36, 0.46) * (1 - seg(p, 0.68, 0.8)), transform: `translate(-50%, -50%) scale(${(0.82 + ease(seg(p, 0.36, 0.8)) * 0.3).toFixed(3)})` })));
-    $$('.dive img').forEach((c, i) => { const [, x, y, z] = CL[i];
-      scrub(pin, c, steps(p => { const t = seg(p, 0.12 + i * 0.035, 0.7 + i * 0.02), k = Math.pow(t, 1.6);
-        return { transform: `translate(-50%, -50%) translate(${((x - 50) * k * 5 * z).toFixed(1)}vw, ${((y - 50) * k * 4 * z).toFixed(1)}vh) scale(${(0.3 + Math.pow(t, 2.4) * 6 * z).toFixed(3)})`, opacity: Math.min(1, t * 4) * (1 - seg(t, 0.55, 0.8)) }; })); });
+    $$('.dive img').forEach((c, i) => { const [, x, y, z, t0] = CL[i];
+      scrub(pin, c, steps(p => { const t = seg(p, t0, t0 + 0.4), m = Math.pow(t, 1.8), g = 0.45 + 1.9 * m * z;   // g·22vw è la larghezza: 75 + metà nuvola = fuori
+        return { transform: `translate(-50%, -50%) translate(${(x * (12 + m * (tall ? 150 : 78))).toFixed(1)}vw, ${(y * (10 + m * 85)).toFixed(1)}vh) scale(${g.toFixed(3)})`, opacity: t <= 0 || t >= 1 ? 0 : Math.min(1, t * 6) }; })); });
   }
 
   // ---- numeri veri del gioco (data-stats lo scrive tools/render/catalog3_post.py) ----
