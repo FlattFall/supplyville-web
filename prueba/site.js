@@ -59,8 +59,8 @@ const TEXT = {
     'foot.contact': 'Contatti', 'ct.kick': 'Community', 'ct.title': 'Seguici e scrivici', 'soc.go': 'Segui',
     'ct.h': 'Scrivici', 'ct.p': 'Una domanda, un\'idea, un errore, o vuoi mostrare Supplyville sul tuo canale? Il tuo messaggio ci arriva direttamente.', 'ct.copy': 'Copia', 'ct.copied': 'Copiato!',
     'ct.topic': 'Di che cosa si tratta?', 'ct.t1': 'Domanda', 'ct.t2': 'Idea', 'ct.t3': 'Errore', 'ct.t4': 'Stampa e creator', 'ct.name': 'Nome (facoltativo)', 'ct.mail': 'La tua email, se vuoi una risposta', 'ct.msg': 'Messaggio',
-    'ct.send': 'Invia messaggio', 'ct.sending': 'Invio in corso…', 'ct.ok': 'Messaggio inviato. Grazie di averci scritto!', 'ct.err': 'Non è partito. Riprova, oppure scrivici con la tua app di posta.', 'ct.need': 'Scrivi prima il messaggio.', 'ct.bad': 'Controlla la tua email: manca qualcosa.',
-    'ct.priv': 'Usiamo la tua email solo per risponderti. Il messaggio ci arriva tramite FormSubmit.',
+    'ct.send': 'Invia messaggio', 'ct.sending': 'Invio in corso…', 'ct.ok': 'Messaggio inviato. Grazie di averci scritto!', 'ct.err': 'Non è partito: il servizio non risponde. Mandacelo dalla tua posta, il messaggio è già pronto.', 'ct.alt': '✉ Apri la mia posta', 'ct.need': 'Scrivi prima il messaggio.', 'ct.bad': 'Controlla la tua email: manca qualcosa.',
+    'ct.priv': 'Usiamo la tua email solo per risponderti. Il messaggio ci arriva tramite {s}.',
     'foot.rights': 'Tutti i diritti riservati.', 'foot.bug': 'Hai trovato un bug? Segnalamelo',
   },
   en: {
@@ -118,8 +118,8 @@ const TEXT = {
     'foot.contact': 'Contact', 'ct.kick': 'Community', 'ct.title': 'Follow us and write to us', 'soc.go': 'Follow',
     'ct.h': 'Write to us', 'ct.p': 'A question, an idea, a bug, or want to show Supplyville on your channel? Your message reaches us directly.', 'ct.copy': 'Copy', 'ct.copied': 'Copied!',
     'ct.topic': 'What is it about?', 'ct.t1': 'Question', 'ct.t2': 'Idea', 'ct.t3': 'Bug', 'ct.t4': 'Press and creators', 'ct.name': 'Name (optional)', 'ct.mail': 'Your email, if you want a reply', 'ct.msg': 'Message',
-    'ct.send': 'Send message', 'ct.sending': 'Sending…', 'ct.ok': 'Message sent. Thanks for writing!', 'ct.err': 'It did not go through. Try again, or write to us from your email app.', 'ct.need': 'Write your message first.', 'ct.bad': 'Check your email: something is missing.',
-    'ct.priv': 'We only use your email to reply to you. The message reaches us through FormSubmit.',
+    'ct.send': 'Send message', 'ct.sending': 'Sending…', 'ct.ok': 'Message sent. Thanks for writing!', 'ct.err': 'It did not go through: the service is not responding. Send it from your own email, the message is ready.', 'ct.alt': '✉ Open my email', 'ct.need': 'Write your message first.', 'ct.bad': 'Check your email: something is missing.',
+    'ct.priv': 'We only use your email to reply to you. The message reaches us through {s}.',
     'foot.rights': 'All rights reserved.', 'foot.bug': 'Found a bug? Let me know',
   },
 };
@@ -154,13 +154,18 @@ document.querySelectorAll('a[href^="jugar/"]').forEach(a => ['click', 'auxclick'
 setLang('es');
 if (DONATE_URL) { document.getElementById('donate-link').href = DONATE_URL; document.getElementById('support').hidden = false; }
 
-// ---------- Contatti: il messaggio va all'email del gioco con FormSubmit (come "Segnala un bug" del gioco: www.supplyville.com è già attivato) ----------
+// ---------- Contatti: il messaggio va all'email del gioco. Con WEB3_KEY passa da Web3Forms (la chiave è pubblica: serve solo a dire a chi mandare);
+// senza, da FormSubmit, che da novembre 2026 è spesso bloccato (prova vera del 27/12: errore dopo 62 secondi). Dopo 15 secondi ci si arrende e
+// compare il pulsante che apre la posta di chi scrive con il messaggio già dentro ----------
 {
-  const MAIL = 'supplyville.game@gmail.com';
+  const MAIL = 'supplyville.game@gmail.com', WEB3_KEY = '188067a8-a2b0-4432-b10e-e27207f8a538', WAIT = 15000;
+  const VIA = WEB3_KEY ? 'Web3Forms' : 'FormSubmit';   // nome del servizio nella riga sulla privacy
+  for (const d of [ES, TEXT.it, TEXT.en]) d['ct.priv'] = d['ct.priv'].replace(/{s}|FormSubmit/, VIA);
+  document.querySelector('.ct-priv').textContent = ES['ct.priv'];
   // testi che non stanno nella pagina
-  Object.assign(ES, { 'ct.copied': '¡Copiado!', 'ct.sending': 'Enviando…', 'ct.ok': '¡Mensaje enviado! Gracias por escribirnos.', 'ct.err': 'No se ha enviado. Prueba otra vez o escríbenos desde tu app de correo.', 'ct.need': 'Escribe primero el mensaje.', 'ct.bad': 'Revisa tu correo: falta algo.' });
+  Object.assign(ES, { 'ct.copied': '¡Copiado!', 'ct.sending': 'Enviando…', 'ct.ok': '¡Mensaje enviado! Gracias por escribirnos.', 'ct.err': 'No se ha enviado: el servicio no responde. Mándalo desde tu correo, el mensaje ya está preparado.', 'ct.need': 'Escribe primero el mensaje.', 'ct.bad': 'Revisa tu correo: falta algo.' });
   const T = k => (CUR_LANG === 'es' ? ES : TEXT[CUR_LANG])[k];
-  const form = document.getElementById('ct-form'), st = document.getElementById('ct-st'), send = document.getElementById('ct-send'), addr = document.getElementById('ct-addr'), copy = document.getElementById('ct-copy');
+  const form = document.getElementById('ct-form'), st = document.getElementById('ct-st'), send = document.getElementById('ct-send'), addr = document.getElementById('ct-addr'), copy = document.getElementById('ct-copy'), alt = document.getElementById('ct-alt');
   let stKey = '', busy = false;
   const say = (k, cls) => { stKey = k; st.textContent = k ? T(k) : ''; st.className = 'ct-st ' + (cls || ''); if (k) st.dataset.t = k; else delete st.dataset.t; };   // data-t: cambiando lingua si traduce anche questo
   copy.addEventListener('click', async () => {
@@ -181,7 +186,7 @@ if (DONATE_URL) { document.getElementById('donate-link').href = DONATE_URL; docu
       { transform: pt((x0 + x1) / 2, top, 1, 8), opacity: 1, offset: .6 }, { transform: pt(x1, y1, .35, 0), opacity: 1, offset: .94 }, { transform: pt(x1, y1, .2, 0), opacity: 0 },
     ], { duration: 1500, easing: 'ease-in-out' }).onfinish = () => post.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
   }
-  form.addEventListener('input', () => { if (stKey && !busy) say(''); });
+  form.addEventListener('input', () => { if (stKey && !busy) { say(''); alt.hidden = true; } });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (busy) return;
@@ -189,19 +194,24 @@ if (DONATE_URL) { document.getElementById('donate-link').href = DONATE_URL; docu
     if (!msg) { say('ct.need', 'bad'); form.elements.message.focus(); return; }
     if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) { say('ct.bad', 'bad'); form.elements.email.focus(); return; }
     if (form.elements._honey.value) { say('ct.ok', 'ok'); form.reset(); return; }   // riempito da un robot
-    busy = true; send.disabled = true; say('ct.sending');
+    busy = true; send.disabled = true; alt.hidden = true; say('ct.sending');
     const first = msg.split('\n')[0], topic = form.elements.topic.value;
-    const data = { _subject: 'Supplyville - [' + topic + '] ' + (first.length > 60 ? first.slice(0, 60) + '…' : first), _template: 'box', _captcha: 'false', tema: topic, name: v('name') || '-', message: msg, idioma: CUR_LANG };
+    const subject = 'Supplyville - [' + topic + '] ' + (first.length > 60 ? first.slice(0, 60) + '…' : first);
+    const data = { tema: topic, name: v('name') || '-', message: msg, idioma: CUR_LANG };
     if (mail) data.email = mail;   // con questo si risponde direttamente dalla posta
+    if (WEB3_KEY) Object.assign(data, { access_key: WEB3_KEY, subject, from_name: 'Supplyville web' });
+    else Object.assign(data, { _subject: subject, _template: 'box', _captcha: 'false' });
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), WAIT);
     try {
-      const r = await fetch('https://formsubmit.co/ajax/' + MAIL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+      const r = await fetch(WEB3_KEY ? 'https://api.web3forms.com/submit' : 'https://formsubmit.co/ajax/' + MAIL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ac.signal });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok || String(j.success) === 'false') throw new Error(j.message || r.status);
+      if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
       form.reset(); say('ct.ok', 'ok'); fly();
-    } catch (x) {
-      say('ct.err', 'bad');   // il testo scritto resta; l'indirizzo apre la posta con il messaggio già dentro
-      addr.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('[' + topic + '] Supplyville') + '&body=' + encodeURIComponent(msg.slice(0, 1500));
-    } finally { busy = false; send.disabled = false; }
+    } catch (x) {   // il testo scritto resta; il pulsante apre la posta con il messaggio già dentro (su computer gli indirizzi mailto lunghi non si aprono: si taglia)
+      const max = matchMedia('(pointer: coarse)').matches ? 4000 : 1200;
+      alt.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(msg.length > max ? msg.slice(0, max) + '…' : msg);
+      say('ct.err', 'bad'); alt.hidden = false;
+    } finally { clearTimeout(t); busy = false; send.disabled = false; }
   });
 }
 
