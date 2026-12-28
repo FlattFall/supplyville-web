@@ -140,6 +140,13 @@ const SV = window.SV = (() => {
     const fix = () => { stop(); const d = t.getBoundingClientRect().top - (parseFloat(getComputedStyle(t).scrollMarginTop) || 0); if (Math.abs(d) > 8 && scrollY + innerHeight < document.documentElement.scrollHeight - 4) scrollBy({ top: d, behavior: 'smooth' }); };
     ['scrollend', 'wheel', 'touchstart', 'keydown'].forEach(n => addEventListener(n, n === 'scrollend' ? fix : stop, { passive: true }));
   });
+  // aprendo un link diretto (…/#contacto): le sezioni sopra si riempiono dopo e spostano tutto, quindi si resta attaccati alla sezione finché la pagina si assesta o si tocca
+  { const t = location.hash && document.getElementById(location.hash.slice(1)), nav = performance.getEntriesByType('navigation')[0];
+    if (t && (!nav || nav.type === 'navigate')) {
+      let on = true; const fix = () => { if (on && Math.abs(t.getBoundingClientRect().top - 70) > 2) t.scrollIntoView({ behavior: 'instant' }); }, ro = new ResizeObserver(fix), stop = () => { on = false; ro.disconnect(); };
+      ro.observe(document.body); ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(n => addEventListener(n, stop, { once: true, passive: true }));
+      addEventListener('load', () => { fix(); setTimeout(fix, 900); setTimeout(() => { fix(); stop(); }, 3500); }, { once: true });
+    } }
   // ---- le animazioni CSS senza fine stanno ferme quando la sezione non si vede (classe .off, in fondo a explore.css) ----
   $$('body > section, .skyfall > section, .hero-pin, footer').forEach(el => onView(el, v => el.classList.toggle('off', !v), { rootMargin: '80px 0px' }));
   onView($('#catalog'), v => sky && sky.classList.toggle('noclouds', !v));

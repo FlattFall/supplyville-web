@@ -142,7 +142,14 @@ function setLang(l) {
   document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
 }
 
-document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+// Il gioco parte nella lingua scelta qui (richiesta dell'utente, 28/12): /jugar/ è sullo stesso sito e legge la lingua da
+// localStorage 'citybuilder.lang' (LANG_KEY in js/i18n.js di city-builder). Si scrive quando si preme ES/IT/EN e di nuovo quando si
+// preme un pulsante per giocare (se intanto era stata cambiata dal menu del gioco). Chi qui non sceglie niente tiene la lingua che ha già
+// nel gioco (la prima volta spagnolo, come il sito).
+let langPicked = false;
+function gameLang() { if (langPicked) try { localStorage.setItem('citybuilder.lang', CUR_LANG); } catch (e) { /* senza memoria il gioco parte in spagnolo */ } }
+document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang); langPicked = true; gameLang(); }));
+document.querySelectorAll('a[href^="jugar/"]').forEach(a => ['click', 'auxclick'].forEach(n => a.addEventListener(n, gameLang)));
 // richiesta dell'utente: il sito si apre sempre in spagnolo; le altre lingue con i pulsanti in alto
 setLang('es');
 if (DONATE_URL) { document.getElementById('donate-link').href = DONATE_URL; document.getElementById('support').hidden = false; }
