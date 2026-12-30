@@ -78,6 +78,6 @@
       const L = () => { ['prev', 'next'].forEach(k => $('.cx-' + k).setAttribute('aria-label', W(T[k]))); };
       drawTabs(); drawGrid(); drawInfo(); mark(); show(1); L(); root.classList.add('ready');
       onView(root, v => { vis = v; plan(); }, { threshold: .25 });
-      document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => setTimeout(() => { const s = grid.scrollLeft; drawTabs(); drawGrid(); grid.scrollLeft = s; drawInfo(); mark(); L(); })));
+      document.querySelectorAll('.langs a').forEach(b => b.addEventListener('click', () => setTimeout(() => { const s = grid.scrollLeft; drawTabs(); drawGrid(); grid.scrollLeft = s; drawInfo(); mark(); L(); })));
     }); }, 1300);
 })();

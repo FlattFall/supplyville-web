@@ -103,7 +103,7 @@ def art(l):
     rows = ''.join('<tr>' + ''.join((f'<th scope="row" data-l="{t["ck_lab"][i]}"><code>{c}</code></th>' if i == 0 else f'<td data-l="{t["ck_lab"][i]}">{c}</td>') for i, c in enumerate(r)) + '</tr>' for r in t['ck'])
     st = ''.join(f'<span data-s="{k}"{"" if i == 0 else " hidden"}>{x}</span>' for i, (k, x) in enumerate(zip(['', 'yes', 'no'], t['ck_st'])))
     return f'''<article lang="{l}" data-title="{t['title']}"{'' if l == 'es' else ' hidden'}>
-<a class="back" href="../">{t['back']}</a>
+<a class="back" href="../{'' if l == 'es' else l + '/'}">{t['back']}</a>
 <h1>{t['title']}</h1>
 <p class="upd">{t['upd']} {DATE[l]}</p>
 <section class="box short"><h2>{t['short_h']}</h2><ul>{''.join(f'<li>{x}</li>' for x in t['short'])}</ul></section>
@@ -142,7 +142,7 @@ table,tbody,tr,th,td{display:block}thead{display:none}tr{padding:12px 14px;borde
 @media print{header,.back,.btns{display:none}}'''
 JS = '''(function(){var K='supplyville.cookies',arts=[].slice.call(document.querySelectorAll('article')),bt=[].slice.call(document.querySelectorAll('.langs button'));
 function get(){try{return localStorage.getItem(K)||''}catch(e){return''}}
-function show(l,go){if(!/^(es|it|en)$/.test(l))l='es';arts.forEach(function(a){a.hidden=a.lang!==l;if(!a.hidden)document.title=a.dataset.title+' – Supplyville'});document.documentElement.lang=l;bt.forEach(function(b){b.classList.toggle('on',b.dataset.lang===l);b.setAttribute('aria-pressed',b.dataset.lang===l)});if(go&&location.hash==='#cookies')document.querySelector('article:not([hidden]) .ck').scrollIntoView()}
+function show(l,go){if(!/^(es|it|en)$/.test(l))l='es';arts.forEach(function(a){a.hidden=a.lang!==l;if(!a.hidden)document.title=a.dataset.title+' – Supplyville'});document.documentElement.lang=l;document.querySelector('.brand').href='../'+(l==='es'?'':l+'/');bt.forEach(function(b){b.classList.toggle('on',b.dataset.lang===l);b.setAttribute('aria-pressed',b.dataset.lang===l)});if(go&&location.hash==='#cookies')document.querySelector('article:not([hidden]) .ck').scrollIntoView()}
 function state(){var v=get();document.querySelectorAll('[data-s]').forEach(function(e){e.hidden=e.dataset.s!==v});document.querySelectorAll('[data-c]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.c===v)})}
 bt.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.lang)})});
 document.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){try{localStorage.setItem(K,b.dataset.c)}catch(e){}

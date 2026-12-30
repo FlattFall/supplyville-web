@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PRUEBA · Supplyville – City builder retro</title>
+<title data-t="meta.title">PRUEBA · Supplyville – City builder retro · Demo gratis en el navegador</title>
 <meta name="description" content="Supplyville: construye tu ciudad y gestiona toda la cadena de suministro. City builder isométrico retro. Prueba gratis la demo en el navegador, también en el móvil.">
 <meta property="og:title" content="Supplyville – City builder retro">
 <meta property="og:description" content="Construye la ciudad. Gestiona la cadena de suministro. Prueba gratis la demo en el navegador, también en el móvil.">
@@ -35,8 +35,9 @@
     <a href="prueba/#transporte" data-t="nav.transport">Transporte</a>
     <a href="prueba/#gallery" data-t="nav.gallery">Imágenes</a>
   </nav>
-  <div class="langs" role="group" aria-label="Idioma">
-    <button data-lang="es">ES</button><button data-lang="it">IT</button><button data-lang="en">EN</button>
+  <!-- link veri: ogni lingua ha la sua pagina (/, /it/, /en/, fatte da tools/porta-prueba.py) e Google le trova da qui; il clic la cambia senza ricaricare (site.js) -->
+  <div class="langs" role="group" aria-label="Idioma" data-ta="a.lang">
+    <a href="/" hreflang="es" data-lang="es">ES</a><a href="/it/" hreflang="it" data-lang="it">IT</a><a href="/en/" hreflang="en" data-lang="en">EN</a>
   </div>
   <a class="btn btn-small nav-cta" href="jugar/" data-t="nav.cta">Jugar la demo ▶</a>
 </header>
@@ -118,7 +119,7 @@
       <div class="cx-tabs"></div>
       <div class="cx-main">
         <div class="cx-view"><div class="cx-img"></div>
-          <button type="button" class="cx-nav cx-prev" aria-label="Anterior">‹</button><button type="button" class="cx-nav cx-next" aria-label="Siguiente">›</button><span class="cx-n"></span></div>
+          <button type="button" class="cx-nav cx-prev" aria-label="Anterior" data-ta="a.prev">‹</button><button type="button" class="cx-nav cx-next" aria-label="Siguiente" data-ta="a.next">›</button><span class="cx-n"></span></div>
         <div class="cx-info" aria-live="polite"></div>
       </div>
       <div class="cx-grid"></div>
@@ -162,8 +163,8 @@
         <figure><img data-src="img/v5/gal-industry-1200.webp" data-srcset="img/v5/gal-industry-1200.webp 1200w, img/v5/gal-industry-1700.webp 1700w" sizes="(max-width: 760px) 130vw, 1100px" alt="" width="1200" height="750" decoding="async" data-m="500"><figcaption><i>03</i><span data-t="gal.3">Zona industrial junto a la ciudad</span></figcaption></figure>
         <figure><img data-src="img/v5/gal-center-1200.webp" data-srcset="img/v5/gal-center-1200.webp 1200w, img/v5/gal-center-1700.webp 1700w" sizes="(max-width: 760px) 130vw, 1100px" alt="" width="1200" height="750" decoding="async" data-m="500"><figcaption><i>04</i><span data-t="gal.4">El centro con los edificios altos</span></figcaption></figure>
         <figure><img data-src="img/v5/gal-sea-1200.webp" data-srcset="img/v5/gal-sea-1200.webp 1200w, img/v5/gal-sea-1700.webp 1700w" sizes="(max-width: 760px) 130vw, 1100px" alt="" width="1200" height="750" decoding="async" data-m="500"><figcaption><i>05</i><span data-t="gal.5">El puerto, los barcos y el petróleo en el mar</span></figcaption></figure>
-        <button type="button" class="show-nav prev" aria-label="Anterior">‹</button>
-        <button type="button" class="show-nav next" aria-label="Siguiente">›</button>
+        <button type="button" class="show-nav prev" aria-label="Anterior" data-ta="a.prev">‹</button>
+        <button type="button" class="show-nav next" aria-label="Siguiente" data-ta="a.next">›</button>
       </div>
       <div class="show-thumbs">
         <button type="button" class="on" aria-label="1"><img src="img/v4/th-dense.jpg" alt="" width="360" height="225" loading="lazy" decoding="async"><span class="bar"></span></button>
@@ -292,7 +293,7 @@
   </div>
   <div class="foot-bottom">
     <p>© 2026 <b>SUPPLYVILLE</b> · <span data-t="foot.rights">Todos los derechos reservados.</span></p>
-    <a class="to-top" href="prueba/#top" aria-label="Arriba">↑</a>
+    <a class="to-top" href="prueba/#top" aria-label="Arriba" data-ta="a.top">↑</a>
   </div>
 </footer>
 

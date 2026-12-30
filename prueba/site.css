@@ -31,8 +31,8 @@ img { max-width: 100%; display: block; }
 .links a { text-decoration: none; font-weight: 600; opacity: .85; }
 .links a:hover { opacity: 1; color: var(--yellow); }
 .langs { display: flex; border: 2px solid #4a5070; border-radius: 6px; overflow: hidden; }
-.langs button { background: none; border: 0; color: #cfd6e6; font: 700 12px Inter, sans-serif; padding: 6px 9px; cursor: pointer; }
-.langs button.on { background: var(--yellow); color: var(--ink); }
+.langs a { color: #cfd6e6; font: 700 12px Inter, sans-serif; padding: 6px 9px; text-decoration: none; }
+.langs a.on { background: var(--yellow); color: var(--ink); }
 
 /* pulsanti in stile copertina: bordo nero e ombra piena */
 .btn { display: inline-block; text-decoration: none; font-weight: 900; color: var(--ink); background: var(--yellow);

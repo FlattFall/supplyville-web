@@ -48,7 +48,7 @@ table,tbody,tr,th,td{display:block}thead{display:none}tr{padding:12px 14px;borde
 <section><h2>Menores de 14 años</h2><p>Si tienes menos de 14 años, pide a tu madre, a tu padre o a tu tutor que nos escriba por ti.</p></section>
 </article>
 <article lang="it" data-title="Privacy e cookie" hidden>
-<a class="back" href="../">← Torna a Supplyville</a>
+<a class="back" href="../it/">← Torna a Supplyville</a>
 <h1>Privacy e cookie</h1>
 <p class="upd">Ultimo aggiornamento: 30 dicembre 2026</p>
 <section class="box short"><h2>In breve</h2><ul><li>Riceviamo il tuo nome, la tua email o il tuo messaggio solo se ci scrivi.</li><li>I cookie di Google Analytics si salvano solo se li accetti. Puoi cambiare idea qui sotto.</li><li>Non c'è pubblicità e non vendiamo i tuoi dati.</li></ul></section>
@@ -64,7 +64,7 @@ table,tbody,tr,th,td{display:block}thead{display:none}tr{padding:12px 14px;borde
 <section><h2>Meno di 14 anni</h2><p>Se hai meno di 14 anni, chiedi a un genitore o a chi si occupa di te di scriverci al posto tuo.</p></section>
 </article>
 <article lang="en" data-title="Privacy and cookies" hidden>
-<a class="back" href="../">← Back to Supplyville</a>
+<a class="back" href="../en/">← Back to Supplyville</a>
 <h1>Privacy and cookies</h1>
 <p class="upd">Last updated: 30 December 2026</p>
 <section class="box short"><h2>In short</h2><ul><li>We only receive your name, email or message if you write to us.</li><li>Google Analytics cookies are saved only if you accept them. You can change your mind below.</li><li>There are no ads and we do not sell your data.</li></ul></section>
@@ -83,7 +83,7 @@ table,tbody,tr,th,td{display:block}thead{display:none}tr{padding:12px 14px;borde
 <footer>© 2026 SUPPLYVILLE</footer>
 <script>(function(){var K='supplyville.cookies',arts=[].slice.call(document.querySelectorAll('article')),bt=[].slice.call(document.querySelectorAll('.langs button'));
 function get(){try{return localStorage.getItem(K)||''}catch(e){return''}}
-function show(l,go){if(!/^(es|it|en)$/.test(l))l='es';arts.forEach(function(a){a.hidden=a.lang!==l;if(!a.hidden)document.title=a.dataset.title+' – Supplyville'});document.documentElement.lang=l;bt.forEach(function(b){b.classList.toggle('on',b.dataset.lang===l);b.setAttribute('aria-pressed',b.dataset.lang===l)});if(go&&location.hash==='#cookies')document.querySelector('article:not([hidden]) .ck').scrollIntoView()}
+function show(l,go){if(!/^(es|it|en)$/.test(l))l='es';arts.forEach(function(a){a.hidden=a.lang!==l;if(!a.hidden)document.title=a.dataset.title+' – Supplyville'});document.documentElement.lang=l;document.querySelector('.brand').href='../'+(l==='es'?'':l+'/');bt.forEach(function(b){b.classList.toggle('on',b.dataset.lang===l);b.setAttribute('aria-pressed',b.dataset.lang===l)});if(go&&location.hash==='#cookies')document.querySelector('article:not([hidden]) .ck').scrollIntoView()}
 function state(){var v=get();document.querySelectorAll('[data-s]').forEach(function(e){e.hidden=e.dataset.s!==v});document.querySelectorAll('[data-c]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.c===v)})}
 bt.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.lang)})});
 document.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){try{localStorage.setItem(K,b.dataset.c)}catch(e){}

@@ -12,7 +12,7 @@
   // disegni degli edifici: le miniature del catalogo (img/v5/t, tools/render/catalog3.js)
   const bIcon = b => `img/v5/t/${b}.webp`;
   const gIcon = g => `img/v5/g/s/${g}.webp`, gBig = g => `img/v5/g/${g}.webp`;   // merci con contorno e volume (tools/render/goods.js + goods_post.py)
-  const onLang = f => $$('.langs button').forEach(b => b.addEventListener('click', () => setTimeout(f)));
+  const onLang = f => $$('.langs a').forEach(b => b.addEventListener('click', () => setTimeout(f)));
   let data; const DATA = () => data || (data = fetch('prueba/chains.json').then(r => r.json()));   // si scarica una volta, quando serve
   // merce che viaggia lungo una freccia: un dischetto con l'icona mosso da SV.along (anim.js), un'animazione di solo transform
   const disc = (icon, cls = '') => { const e = document.createElement('i'); e.className = 'mvd ' + cls; e.innerHTML = `<img src="${icon}" alt="">`; return e; };

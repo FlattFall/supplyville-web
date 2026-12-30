@@ -47,7 +47,7 @@ const SV = window.SV = (() => {
   const { calm, onView, scrub } = SV;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const lang = () => document.documentElement.lang || 'es';
-  const onLang = f => $$('.langs button').forEach(b => b.addEventListener('click', () => setTimeout(f)));
+  const onLang = f => $$('.langs a').forEach(b => b.addEventListener('click', () => setTimeout(f)));
   const small = innerWidth <= 760;
 
   // barra di avanzamento
