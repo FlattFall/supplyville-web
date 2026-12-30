@@ -42,13 +42,13 @@ function pagina(dir) {
 }
 
 async function test(rifai) {
-  const K = JSON.parse(fs.readFileSync(path.join(T, 'chiave.json'), 'utf8')), g = estrai('main');
-  // stesso gioco = non si riscrive (il file cifrato cambierebbe comunque: 1 MB in più nella storia per niente)
-  if (!rifai && fs.existsSync(path.join(T, 'gioco.json')) && JSON.parse(fs.readFileSync(path.join(T, 'gioco.json'), 'utf8')).commit === g.c) { g.via(); return console.log('test/ è già aggiornata a', g.c.slice(0, 8)); }
-  const h = pagina(g.dir), ver = JSON.parse(fs.readFileSync(path.join(g.dir, 'package.json'), 'utf8')).version; g.via();
+  const K = JSON.parse(fs.readFileSync(path.join(T, 'chiave.json'), 'utf8')), g = estrai('main'), h = pagina(g.dir), ver = JSON.parse(fs.readFileSync(path.join(g.dir, 'package.json'), 'utf8')).version; g.via();
+  // stesso gioco (sono cambiate solo note o prove) = non si riscrive: il file cifrato cambierebbe comunque, 1 MB in più nella storia per niente
+  const f = path.join(T, 'gioco.json'), sum = b64(await S.digest('SHA-256', Buffer.from(h))).slice(0, 22);
+  if (!rifai && fs.existsSync(f) && JSON.parse(fs.readFileSync(f, 'utf8')).h === sum) return console.log('test/ ha già questo gioco (' + ver + ')');
   const pub = await S.importKey('spki', Buffer.from(K.pub, 'base64'), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']), raw = rnd(32), iv = rnd(12);
   const key = await S.importKey('raw', raw, 'AES-GCM', false, ['encrypt']), bin = Buffer.from(await S.encrypt({ name: 'AES-GCM', iv }, key, zlib.gzipSync(Buffer.from(h), { level: 9 })));
-  fs.writeFileSync(path.join(T, 'gioco.bin'), bin); fs.writeFileSync(path.join(T, 'gioco.json'), JSON.stringify({ ver, commit: g.c, iv: b64(iv), k: b64(await S.encrypt({ name: 'RSA-OAEP' }, pub, raw)) }) + '\n');
+  fs.writeFileSync(path.join(T, 'gioco.bin'), bin); fs.writeFileSync(path.join(T, 'gioco.json'), JSON.stringify({ ver, commit: g.c, h: sum, iv: b64(iv), k: b64(await S.encrypt({ name: 'RSA-OAEP' }, pub, raw)) }) + '\n');
   console.log('test/ = gioco completo', ver, 'dal commit', g.c.slice(0, 8), '·', Math.round(bin.length / 1024), 'KB (cifrato)');
 }
 
