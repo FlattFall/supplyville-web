@@ -19,7 +19,7 @@ const TEXT = {
     'wf.1': 'Produci', 'wf.1p': 'Coltiva, estrai e fabbrica più di 50 prodotti.', 'wf.2': 'Collega', 'wf.2p': 'Crea strade, binari, porti e reti di trasporto.',
     'wf.3': 'Distribuisci', 'wf.3p': 'Porta i prodotti ai negozi e ai cittadini.', 'wf.4': 'Fai crescere', 'wf.4p': 'Allarga la città e sblocca nuove industrie.',
     'nav.gallery': 'Immagini', 'nav.play': 'Gioca',
-    'hero.tagline': 'Costruisci, gestisci e collega la tua città della filiera.',
+    'hero.tagline': 'Costruisci, gestisci e collega la tua città produttiva.',
     'hero.lead': "Un city builder isometrico retro dove ogni prodotto fa la sua strada: dal campo alla fabbrica, dalla fabbrica al negozio e da lì alla tua città.",
     'hero.play': '▶ Gioca la demo',
     'gal.title': 'Immagini del gioco', 'gal.sub': 'Immagini vere del gioco, come lo vedrai nel tuo browser.',
