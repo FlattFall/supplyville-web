@@ -60,7 +60,7 @@ const TEXT = {
     'ct.h': 'Scrivici', 'ct.p': 'Una domanda, un\'idea, un errore, o vuoi mostrare Supplyville sul tuo canale? Il tuo messaggio ci arriva direttamente.', 'ct.copy': 'Copia', 'ct.copied': 'Copiato!',
     'ct.topic': 'Di che cosa si tratta?', 'ct.t1': 'Domanda', 'ct.t2': 'Idea', 'ct.t3': 'Errore', 'ct.t4': 'Stampa e creator', 'ct.name': 'Nome (facoltativo)', 'ct.mail': 'La tua email, se vuoi una risposta', 'ct.msg': 'Messaggio',
     'ct.send': 'Invia messaggio', 'ct.sending': 'Invio in corso…', 'ct.ok': 'Messaggio inviato. Grazie di averci scritto!', 'ct.err': 'Non è partito: il servizio non risponde. Mandacelo dalla tua posta, il messaggio è già pronto.', 'ct.alt': '✉ Apri la mia posta', 'ct.need': 'Scrivi prima il messaggio.', 'ct.bad': 'Controlla la tua email: manca qualcosa.',
-    'ct.priv': 'Usiamo la tua email solo per risponderti. Il messaggio ci arriva tramite {s}.',
+    'ct.priv': 'Titolare: {o}. Usiamo i tuoi dati solo per leggere il tuo messaggio e risponderti; ci arriva tramite {s}. Informazioni e diritti:', 'priv.link': 'Privacy e cookie', 'ck.more': 'Più informazioni',
     'foot.rights': 'Tutti i diritti riservati.', 'foot.bug': 'Hai trovato un bug? Segnalamelo',
   },
   en: {
@@ -119,7 +119,7 @@ const TEXT = {
     'ct.h': 'Write to us', 'ct.p': 'A question, an idea, a bug, or want to show Supplyville on your channel? Your message reaches us directly.', 'ct.copy': 'Copy', 'ct.copied': 'Copied!',
     'ct.topic': 'What is it about?', 'ct.t1': 'Question', 'ct.t2': 'Idea', 'ct.t3': 'Bug', 'ct.t4': 'Press and creators', 'ct.name': 'Name (optional)', 'ct.mail': 'Your email, if you want a reply', 'ct.msg': 'Message',
     'ct.send': 'Send message', 'ct.sending': 'Sending…', 'ct.ok': 'Message sent. Thanks for writing!', 'ct.err': 'It did not go through: the service is not responding. Send it from your own email, the message is ready.', 'ct.alt': '✉ Open my email', 'ct.need': 'Write your message first.', 'ct.bad': 'Check your email: something is missing.',
-    'ct.priv': 'We only use your email to reply to you. The message reaches us through {s}.',
+    'ct.priv': 'Controller: {o}. We only use your data to read your message and reply; it reaches us through {s}. Details and your rights:', 'priv.link': 'Privacy and cookies', 'ck.more': 'More information',
     'foot.rights': 'All rights reserved.', 'foot.bug': 'Found a bug? Let me know',
   },
 };
@@ -127,6 +127,9 @@ const TEXT = {
 const ES = {};
 document.querySelectorAll('[data-t]').forEach(e => { ES[e.dataset.t] = e.textContent; });
 const DOC_LANG = { es: 'es', it: 'it', en: 'en' };
+// responsabile dei dati (pagina privacidad/, fatta da tools/privacidad.py, e riga sotto il modulo). Vuoto = nessun nome, solo l'email
+// (scelta dell'utente, 30/12/2026); con un nome qui torna da solo in tutti e due i posti
+const OWNER = '';
 
 function esc(t) { const d = document.createElement('span'); d.textContent = t; return d.innerHTML; }
 let CUR_LANG = 'es';
@@ -139,6 +142,7 @@ function setLang(l) {
   const d = l === 'es' ? ES : TEXT[l];
   document.querySelectorAll('[data-t]').forEach(e => { const k = e.dataset.t; if (d[k] != null) e.textContent = d[k]; });
   document.documentElement.lang = l;
+  document.querySelectorAll('a[href^="privacidad/"]').forEach(a => { a.setAttribute('href', 'privacidad/' + (l === 'es' ? '' : '?l=' + l) + a.hash); });   // la pagina della privacy si apre nella stessa lingua
   document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
 }
 
@@ -160,8 +164,8 @@ if (DONATE_URL) { document.getElementById('donate-link').href = DONATE_URL; docu
 {
   const MAIL = 'supplyville.game@gmail.com', WEB3_KEY = '188067a8-a2b0-4432-b10e-e27207f8a538', WAIT = 15000;
   const VIA = WEB3_KEY ? 'Web3Forms' : 'FormSubmit';   // nome del servizio nella riga sulla privacy
-  for (const d of [ES, TEXT.it, TEXT.en]) d['ct.priv'] = d['ct.priv'].replace(/{s}|FormSubmit/, VIA);
-  document.querySelector('.ct-priv').textContent = ES['ct.priv'];
+  for (const d of [ES, TEXT.it, TEXT.en]) d['ct.priv'] = d['ct.priv'].replace('{s}', VIA).replace(/^\S+ \{o\}\. /, m => OWNER ? m.replace('{o}', OWNER) : '');
+  document.querySelector('.ct-priv span').textContent = ES['ct.priv'];
   // testi che non stanno nella pagina
   Object.assign(ES, { 'ct.copied': '¡Copiado!', 'ct.sending': 'Enviando…', 'ct.ok': '¡Mensaje enviado! Gracias por escribirnos.', 'ct.err': 'No se ha enviado: el servicio no responde. Mándalo desde tu correo, el mensaje ya está preparado.', 'ct.need': 'Escribe primero el mensaje.', 'ct.bad': 'Revisa tu correo: falta algo.' });
   const T = k => (CUR_LANG === 'es' ? ES : TEXT[CUR_LANG])[k];

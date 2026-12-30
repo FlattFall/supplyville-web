@@ -9,7 +9,7 @@ CSS = ['site.css', 'anim.css', 'look.css', 'explore.css', 'catalogo.css']; JS = 
 JSON = ['transport.json', 'steps.json', 'chains.json', 'catalogo.json']
 assert sorted(['index.html'] + CSS + JS + JSON) == sorted(f.name for f in P.iterdir()), 'file nuovi o tolti in prueba/: aggiornare gli elenchi qui'
 yml = (R / '.github/workflows/pages.yml').read_text()
-assert all(f' {f} ' in yml for f in ['index.html', 'site.css', 'site.js'] + JSON), 'manca un file nella riga cp di pages.yml'
+assert all(f' {f} ' in yml for f in ['index.html', 'site.css', 'site.js', 'privacidad'] + JSON), 'manca un file nella riga cp di pages.yml'
 ES = os.environ.get('ESBUILD') or shutil.which('esbuild') or next((x for x in ['/opt/npm-tools/node_modules/.bin/esbuild'] if os.path.exists(x)), None)
 def mini(text, kind):
     cmd = ([ES] if ES else ['npx', '-y', 'esbuild@0.28.2']) + ['--minify', '--charset=utf8', '--loader=' + kind] + (['--target=es2020'] if kind == 'js' else ['--target=safari15,chrome100'])
@@ -18,6 +18,9 @@ html = (P / 'index.html').read_text(encoding='utf-8')
 order = re.findall(r'(?:href|src)="prueba/([a-z]+\.(?:css|js))\?v=\d+"', html); assert order == CSS + JS, order
 css = ''.join((P / f).read_text(encoding='utf-8') + '\n' for f in CSS).replace('../img/', 'img/').replace('../fonts/', 'fonts/'); assert '../' not in css
 js = ';\n'.join((P / f).read_text(encoding='utf-8') for f in JS).replace('prueba/', '')
+OWNER = re.search(r"const OWNER = '([^']*)'", js).group(1)
+subprocess.run(['python3', str(R / 'tools/privacidad.py')], check=True)
+html = re.sub(r'Responsable: \{o\}\. ', f'Responsable: {OWNER}. ' if OWNER else '', html).replace('{s}', 'Web3Forms')   # riga sotto il modulo, per chi non ha JavaScript
 css, js = mini(css, 'css'), mini(js, 'js'); v = lambda s: hashlib.sha1(s.encode()).hexdigest()[:8]
 for a in ['<base href="/">\n', '<meta name="robots" content="noindex, nofollow">\n', 'PRUEBA · ']:
     assert html.count(a) == 1, a; html = html.replace(a, '')
