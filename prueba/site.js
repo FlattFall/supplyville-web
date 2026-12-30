@@ -158,13 +158,12 @@ document.querySelectorAll('a[href^="jugar/"]').forEach(a => ['click', 'auxclick'
 setLang('es');
 if (DONATE_URL) { document.getElementById('donate-link').href = DONATE_URL; document.getElementById('support').hidden = false; }
 
-// ---------- Contatti: il messaggio va all'email del gioco. Con WEB3_KEY passa da Web3Forms (la chiave è pubblica: serve solo a dire a chi mandare);
-// senza, da FormSubmit, che da novembre 2026 è spesso bloccato (prova vera del 27/12: errore dopo 62 secondi). Dopo 15 secondi ci si arrende e
-// compare il pulsante che apre la posta di chi scrive con il messaggio già dentro ----------
+// ---------- Contatti: il messaggio va all'email del gioco con Web3Forms (WEB3_KEY è pubblica: serve solo a dire a chi mandare; la stessa di "Segnala un
+// bug" nel gioco). Prima c'era FormSubmit, che da novembre 2026 è spesso bloccato. Dopo 15 secondi ci si arrende e compare il pulsante che apre la posta
+// di chi scrive con il messaggio già dentro ----------
 {
   const MAIL = 'supplyville.game@gmail.com', WEB3_KEY = '188067a8-a2b0-4432-b10e-e27207f8a538', WAIT = 15000;
-  const VIA = WEB3_KEY ? 'Web3Forms' : 'FormSubmit';   // nome del servizio nella riga sulla privacy
-  for (const d of [ES, TEXT.it, TEXT.en]) d['ct.priv'] = d['ct.priv'].replace('{s}', VIA).replace(/^\S+ \{o\}\. /, m => OWNER ? m.replace('{o}', OWNER) : '');
+  for (const d of [ES, TEXT.it, TEXT.en]) d['ct.priv'] = d['ct.priv'].replace('{s}', 'Web3Forms').replace(/^\S+ \{o\}\. /, m => OWNER ? m.replace('{o}', OWNER) : '');
   document.querySelector('.ct-priv span').textContent = ES['ct.priv'];
   // testi che non stanno nella pagina
   Object.assign(ES, { 'ct.copied': '¡Copiado!', 'ct.sending': 'Enviando…', 'ct.ok': '¡Mensaje enviado! Gracias por escribirnos.', 'ct.err': 'No se ha enviado: el servicio no responde. Mándalo desde tu correo, el mensaje ya está preparado.', 'ct.need': 'Escribe primero el mensaje.', 'ct.bad': 'Revisa tu correo: falta algo.' });
@@ -203,11 +202,10 @@ if (DONATE_URL) { document.getElementById('donate-link').href = DONATE_URL; docu
     const subject = 'Supplyville - [' + topic + '] ' + (first.length > 60 ? first.slice(0, 60) + '…' : first);
     const data = { tema: topic, name: v('name') || '-', message: msg, idioma: CUR_LANG };
     if (mail) data.email = mail;   // con questo si risponde direttamente dalla posta
-    if (WEB3_KEY) Object.assign(data, { access_key: WEB3_KEY, subject, from_name: 'Supplyville web' });
-    else Object.assign(data, { _subject: subject, _template: 'box', _captcha: 'false' });
+    Object.assign(data, { access_key: WEB3_KEY, subject, from_name: 'Supplyville web' });
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), WAIT);
     try {
-      const r = await fetch(WEB3_KEY ? 'https://api.web3forms.com/submit' : 'https://formsubmit.co/ajax/' + MAIL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ac.signal });
+      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ac.signal });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
       form.reset(); say('ct.ok', 'ok'); fly();
