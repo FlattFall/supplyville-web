@@ -19,9 +19,8 @@ order = re.findall(r'(?:href|src)="prueba/([a-z]+\.(?:css|js))\?v=\d+"', html); 
 css = ''.join((P / f).read_text(encoding='utf-8') + '\n' for f in CSS).replace('../img/', 'img/').replace('../fonts/', 'fonts/'); assert '../' not in css
 js = ';\n'.join((P / f).read_text(encoding='utf-8') for f in JS).replace('prueba/', '')
 OWNER = re.search(r"const OWNER = '([^']*)'", js).group(1)
-assert os.environ.get('PROVA') or not OWNER.startswith('['), 'manca il nome del responsabile (OWNER in prueba/site.js): non si pubblica. PROVA=1 per provare qui'
 subprocess.run(['python3', str(R / 'tools/privacidad.py')], check=True)
-html = html.replace('{o}', OWNER).replace('{s}', 'Web3Forms')   # riga sotto il modulo, per chi non ha JavaScript
+html = re.sub(r'Responsable: \{o\}\. ', f'Responsable: {OWNER}. ' if OWNER else '', html).replace('{s}', 'Web3Forms')   # riga sotto il modulo, per chi non ha JavaScript
 css, js = mini(css, 'css'), mini(js, 'js'); v = lambda s: hashlib.sha1(s.encode()).hexdigest()[:8]
 for a in ['<base href="/">\n', '<meta name="robots" content="noindex, nofollow">\n', 'PRUEBA · ']:
     assert html.count(a) == 1, a; html = html.replace(a, '')

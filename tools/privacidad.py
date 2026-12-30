@@ -2,7 +2,7 @@
 # Scrive privacidad/index.html ("Privacidad y cookies", nelle tre lingue) con i testi qui sotto.
 #   python3 tools/privacidad.py
 # Il nome del responsabile sta in UN posto solo: OWNER in prueba/site.js (va anche nella riga sotto il modulo dei contatti).
-# Finché è '[...]' la pagina lo mostra in giallo e tools/porta-prueba.py si rifiuta di pubblicare.
+# Vuoto = la sezione diventa "Contacto" con la sola email (scelta dell'utente, 30/12/2026).
 # REGOLA: quello che c'è scritto deve essere vero. Se cambia un servizio (modulo, statistiche, "Segnala un bug" del gioco) o una
 # chiave di localStorage, si cambia anche qui e si aggiorna DATE.
 import re, pathlib, html as H
@@ -10,7 +10,7 @@ R = pathlib.Path(__file__).resolve().parent.parent
 OWNER = re.search(r"const OWNER = '([^']*)'", (R / 'prueba/site.js').read_text(encoding='utf-8')).group(1)
 DATE = {'es': '30 de diciembre de 2026', 'it': '30 dicembre 2026', 'en': '30 December 2026'}
 MAIL = '<a href="mailto:supplyville.game@gmail.com">supplyville.game@gmail.com</a>'
-own = f'<mark>{H.escape(OWNER)}</mark>' if OWNER.startswith('[') else f'<b>{H.escape(OWNER)}</b>'
+own = f'<b>{H.escape(OWNER)}</b>'
 A = lambda u, t: f'<a href="{u}" target="_blank" rel="noopener">{t}</a>'
 W3, FS, GC = A('https://web3forms.com/privacy', 'Web3Forms'), A('https://formsubmit.co/', 'FormSubmit'), A('https://www.goatcounter.com/privacy', 'GoatCounter')
 GA, GM, GH = A('https://policies.google.com/privacy', 'Google Analytics'), A('https://policies.google.com/privacy', 'Gmail'), A('https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement', 'GitHub Pages')
@@ -93,6 +93,11 @@ T['en'] = dict(
   r_h='Your rights', r=f'You can ask us to show you your data, correct it, delete it, limit its use, stop using it or give you a copy. You can also withdraw your consent at any time. Write to {MAIL}: we will reply within one month.', r2=f'If you think we have not respected your rights, you can complain to the Spanish data protection authority ({AEPD}) or to the one in your country.',
   kid_h='Under 14', kid='If you are under 14, ask a parent or guardian to write to us for you.')
 
+if not OWNER:
+    T['es'].update(who_h='Contacto', who=f'Para cualquier cosa sobre tus datos en www.supplyville.com, escribe a {MAIL}.')
+    T['it'].update(who_h='Contatto', who=f'Per qualsiasi cosa sui tuoi dati su www.supplyville.com, scrivi a {MAIL}.')
+    T['en'].update(who_h='Contact', who=f'For anything about your data on www.supplyville.com, write to {MAIL}.')
+
 def art(l):
     t = T[l]; cards = ''.join('<div class="use"><h3>' + w[0] + '</h3><dl>' + ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in zip(t['lab'], w[1:])) + '</dl></div>' for w in t['what'])
     rows = ''.join('<tr>' + ''.join((f'<th scope="row" data-l="{t["ck_lab"][i]}"><code>{c}</code></th>' if i == 0 else f'<td data-l="{t["ck_lab"][i]}">{c}</td>') for i, c in enumerate(r)) + '</tr>' for r in t['ck'])
@@ -130,7 +135,7 @@ section{margin:0 0 36px;scroll-margin-top:80px}h2{margin:0 0 10px;font:900 25px/
 table{width:100%;margin:0 0 20px;border-collapse:separate;border-spacing:0;background:#fff;border:3px solid #111;border-radius:14px;overflow:hidden;font-size:15px;line-height:1.5}
 th,td{padding:12px 14px;text-align:left;vertical-align:top;border-top:1px solid #e3dcc6}thead th{border-top:0;background:#1c1e30;color:#fff;font-weight:800}code{font:600 14px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
 .choice{margin:0 0 16px}.btns{display:flex;gap:14px;flex-wrap:wrap}.btns button{flex:1 1 140px;min-height:48px;border:3px solid #111;border-radius:8px;box-shadow:3px 3px 0 #111;background:#fff;color:#111;font:900 16px Inter,sans-serif;cursor:pointer}.btns button[aria-pressed=true]{background:#ffd23f}
-:focus-visible{outline:3px solid #2d7ff9;outline-offset:2px}mark{background:#ffd23f;color:#111;font-weight:800;padding:1px 3px;border-radius:3px}
+:focus-visible{outline:3px solid #2d7ff9;outline-offset:2px}
 footer{padding:22px 20px 34px;background:#12141f;color:#b9c0d0;text-align:center;font-size:14px}
 @media(max-width:640px){header{padding:9px 14px}.brand{font-size:12px}main{padding:18px 16px 56px}h2{font-size:22px}.box,.use{padding:17px 16px}dl div{grid-template-columns:1fr;gap:0}
 table,tbody,tr,th,td{display:block}thead{display:none}tr{padding:12px 14px;border-top:3px solid #111}tr:first-child{border-top:0}th,td{padding:3px 0;border:0}td::before{content:attr(data-l) ': ';font-weight:800}}
@@ -166,4 +171,4 @@ page = f'''<!DOCTYPE html>
 </html>
 '''
 (R / 'privacidad').mkdir(exist_ok=True); (R / 'privacidad/index.html').write_text(page, encoding='utf-8')
-print('privacidad/index.html', len(page) // 1024, 'KB ·', 'MANCA IL NOME' if OWNER.startswith('[') else 'responsabile: ' + OWNER)
+print('privacidad/index.html', len(page) // 1024, 'KB ·', 'responsabile: ' + (OWNER or 'nessun nome, solo email'))

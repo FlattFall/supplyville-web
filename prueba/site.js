@@ -127,8 +127,9 @@ const TEXT = {
 const ES = {};
 document.querySelectorAll('[data-t]').forEach(e => { ES[e.dataset.t] = e.textContent; });
 const DOC_LANG = { es: 'es', it: 'it', en: 'en' };
-// responsabile dei dati (pagina privacidad/, fatta da tools/privacidad.py, e riga sotto il modulo): finché è tra [ ] non si pubblica
-const OWNER = '[NOMBRE Y APELLIDOS O EMPRESA]';
+// responsabile dei dati (pagina privacidad/, fatta da tools/privacidad.py, e riga sotto il modulo). Vuoto = nessun nome, solo l'email
+// (scelta dell'utente, 30/12/2026); con un nome qui torna da solo in tutti e due i posti
+const OWNER = '';
 
 function esc(t) { const d = document.createElement('span'); d.textContent = t; return d.innerHTML; }
 let CUR_LANG = 'es';
@@ -163,7 +164,7 @@ if (DONATE_URL) { document.getElementById('donate-link').href = DONATE_URL; docu
 {
   const MAIL = 'supplyville.game@gmail.com', WEB3_KEY = '188067a8-a2b0-4432-b10e-e27207f8a538', WAIT = 15000;
   const VIA = WEB3_KEY ? 'Web3Forms' : 'FormSubmit';   // nome del servizio nella riga sulla privacy
-  for (const d of [ES, TEXT.it, TEXT.en]) d['ct.priv'] = d['ct.priv'].replace('{s}', VIA).replace('{o}', OWNER);
+  for (const d of [ES, TEXT.it, TEXT.en]) d['ct.priv'] = d['ct.priv'].replace('{s}', VIA).replace(/^\S+ \{o\}\. /, m => OWNER ? m.replace('{o}', OWNER) : '');
   document.querySelector('.ct-priv span').textContent = ES['ct.priv'];
   // testi che non stanno nella pagina
   Object.assign(ES, { 'ct.copied': '¡Copiado!', 'ct.sending': 'Enviando…', 'ct.ok': '¡Mensaje enviado! Gracias por escribirnos.', 'ct.err': 'No se ha enviado: el servicio no responde. Mándalo desde tu correo, el mensaje ya está preparado.', 'ct.need': 'Escribe primero el mensaje.', 'ct.bad': 'Revisa tu correo: falta algo.' });
