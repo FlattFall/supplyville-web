@@ -22,12 +22,12 @@ main>img{width:210px;height:auto;margin:0 0 14px}
 h1{margin:0 0 6px;font-size:22px;line-height:1.25;color:#111}p{margin:0 0 16px}
 label{display:block;margin:0 0 6px;text-align:left;font-weight:800;font-size:15px}
 input{width:100%;height:52px;padding:0 14px;border:3px solid #111;border-radius:8px;background:#fff;color:#111;font:700 20px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
-button,.b{display:block;width:100%;min-height:54px;margin:14px 0 0;padding:12px;border:3px solid #111;border-radius:8px;box-shadow:4px 4px 0 #111;background:#ffd23f;color:#111;font:900 18px/1.3 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+#lf.b{text-align:center}button,#lf.b{display:block;width:100%;min-height:54px;margin:14px 0 0;padding:12px;border:3px solid #111;border-radius:8px;box-shadow:4px 4px 0 #111;background:#ffd23f;color:#111;font:900 18px/1.3 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
 button:disabled{opacity:.6}
 #st{min-height:26px;margin:14px 0 0;font-weight:700}#st.bad{color:#b3261e}#st.ok{color:#1b7a3a}
-.demo{display:inline-block;margin:14px 0 0;color:#1a4fb8;font-size:15px}
+.demo{display:table;margin:12px auto 0;color:#1a4fb8;font-size:15px;font-weight:500;text-align:center;text-decoration:underline;cursor:pointer}
 :focus-visible{outline:3px solid #2d7ff9;outline-offset:2px}
-@media(max-height:480px){main{max-width:640px;padding:16px 22px}main>img{width:120px;margin:0 0 6px}p{margin:0 0 8px}h1{font-size:19px}button{margin-top:10px;min-height:46px}#st{margin-top:8px}.demo{margin-top:6px}}
+@media(max-height:480px){main{max-width:640px;padding:16px 22px}main>img{width:120px;margin:0 0 6px}p{margin:0 0 8px}h1{font-size:19px}button{margin-top:10px;min-height:46px}#st{margin-top:8px}.demo{margin-top:6px}#lf.b{margin-top:10px;min-height:46px}}
 </style>
 </head>
 <body>
@@ -42,6 +42,8 @@ button:disabled{opacity:.6}
 </form>
 <button id="play" type="button" hidden>▶ Gioca</button>
 <p id="st" role="status" aria-live="polite"></p>
+<label class="demo" id="lf" tabindex="0">Porta le partite da un file<input id="file" type="file" accept=".json,application/json" multiple hidden></label>
+<a class="demo" id="skip" href="/test/" hidden>Entra senza portare partite</a>
 <a class="demo" href="/">Non hai la password? Prova la demo</a>
 </main>
 <script>
@@ -50,7 +52,7 @@ button:disabled{opacity:.6}
   'use strict';
   var KEY = 'supplyville.test', SAVES = 'citybuilder.saves.v1', $ = function (i) { return document.getElementById(i); }, S = window.crypto && crypto.subtle;
   // il link vecchio, da cui arrivano le partite salvate (pulsante "Porta le partite nel link nuovo", tools/trasloco.js di city-builder)
-  var OLD = location.hostname === 'localhost' ? 'http://localhost:8766' : 'https://flattfall.github.io', porta = /[?&]porta=1/.test(location.search) && !!window.opener;
+  var OLD = location.hostname === 'localhost' ? 'http://localhost:8766' : 'https://flattfall.github.io', porta = /[?&]porta=1/.test(location.search);
   var un = function (t) { return Uint8Array.from(atob(t), function (c) { return c.charCodeAt(0); }); }, b64 = function (b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b))); };
   var say = function (t, c) { $('st').textContent = t; $('st').className = c || ''; };
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return false; } };
@@ -97,22 +99,35 @@ button:disabled{opacity:.6}
     });
     return { ok: ok, no: no };
   }
+  function dopo() { $('lf').className = 'demo'; $('skip').hidden = true; if (get(KEY)) $('play').hidden = false; else { $('p').textContent = 'Serve la password. Si scrive una volta sola: poi questo dispositivo se la ricorda.'; $('p').hidden = false; modulo(); } }
+  function arrivate(saves, altro) {
+    var r = unisci(saves);
+    ['citybuilder.lang', 'citybuilder.settings', 'citybuilder.tutorial'].forEach(function (k) { if (typeof (altro || {})[k] === 'string' && get(k) == null) set(k, altro[k]); });
+    $('h').textContent = r.ok === 1 ? 'Partita arrivata' : r.ok ? 'Partite arrivate: ' + r.ok : 'Nessuna partita da portare';
+    say(r.no ? 'Non c\'è più spazio per ' + r.no + (r.no === 1 ? ' partita' : ' partite') + ' (le più vecchie): esportale dal link vecchio.' : r.ok ? 'Le trovi nel gioco, in Menu → Carica.' : '', r.no ? 'bad' : 'ok');
+    dopo(); return r;
+  }
+  // certi browser (dentro altre app, icona sulla schermata Home) aprono il link nuovo senza legame con quello vecchio: lì si passa da un file
+  function conFile() {
+    $('h').textContent = 'Porta le tue partite'; $('p').hidden = false; $('p').textContent = 'In questo browser non passano da sole. Torna al link vecchio, premi «In un file», poi scegli qui il file scaricato.'; $('lf').className = 'b'; $('skip').hidden = false;
+  }
   function ricevi() {
+    if (!window.opener) { conFile(); return; }
     $('h').textContent = 'Arrivano le tue partite…'; $('p').hidden = true;
-    var fatto = false, t = setTimeout(function () { if (!fatto) { say('Le partite non sono arrivate. Torna al link vecchio e riprova.', 'bad'); dopo(); } }, 20000);
-    function dopo() { if (get(KEY)) $('play').hidden = false; else { $('p').hidden = false; modulo(); } }
+    var fatto = false, t = setTimeout(function () { if (!fatto) conFile(); }, 12000);
     addEventListener('message', function (e) {
       if (e.origin !== OLD || e.source !== window.opener || !e.data || e.data.sv !== 'partite' || !Array.isArray(e.data.saves) || fatto) return;
       fatto = true; clearTimeout(t);
-      var r = unisci(e.data.saves);
-      ['citybuilder.lang', 'citybuilder.settings', 'citybuilder.tutorial'].forEach(function (k) { if (typeof (e.data.altro || {})[k] === 'string' && get(k) == null) set(k, e.data.altro[k]); });
-      e.source.postMessage({ sv: 'fatto', ok: r.ok, no: r.no }, OLD);
-      $('h').textContent = r.ok === 1 ? 'Partita arrivata' : r.ok ? 'Partite arrivate: ' + r.ok : 'Nessuna partita da portare';
-      say(r.no ? 'Non c\'è più spazio per ' + r.no + (r.no === 1 ? ' partita' : ' partite') + ' (le più vecchie): esportale dal link vecchio.' : r.ok ? 'Le trovi nel gioco, in Menu → Carica.' : '', r.no ? 'bad' : 'ok');
-      dopo();
+      var r = arrivate(e.data.saves, e.data.altro); e.source.postMessage({ sv: 'fatto', ok: r.ok, no: r.no }, OLD);
     });
     window.opener.postMessage({ sv: 'pronto' }, OLD);
   }
+  // un file con tutte le partite (pulsante "In un file" del link vecchio) o quelle esportate una per una dal gioco
+  $('file').addEventListener('change', async function () {
+    var saves = [], altro = {}, i, o; for (i = 0; i < this.files.length; i++) { try { o = JSON.parse(await this.files[i].text()); } catch (e) { continue; } if (o && Array.isArray(o.saves)) { saves = saves.concat(o.saves); altro = o.altro || altro; } else if (o && o.save) saves.push(o.save); }
+    this.value = ''; if (saves.length) arrivate(saves, altro); else say('In questo file non ci sono partite di Supplyville.', 'bad');
+  });
+  $('lf').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
 
   $('f').addEventListener('submit', function (e) {
     e.preventDefault(); if (!$('pw').value.trim()) { $('pw').focus(); return; }
