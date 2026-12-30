@@ -1,20 +1,16 @@
 # Pubblica il sito su GitHub Pages (www.supplyville.com) ad ogni modifica del ramo main.
-# In jugar/ c'è SOLO LA DEMO di 60 minuti (richiesta dell'utente del 27/12/2026; prima c'era il gioco completo):
-# la costruisce tools/build-demo.js del repository FlattFall/city-builder, e i file stanno DENTRO questo repository (Pages qui pubblica anche direttamente dal ramo main, quindi jugar/ deve
-# esserci nel ramo). Il job "gioco" li aggiorna ogni 3 ore (o a mano) e fa un commit se sono cambiati.
-# Prende il ramo `sito` di city-builder, NON main (richiesta dell'utente: le prove solo su flattfall.github.io).
-# Per pubblicare qui una versione: git push origin <commit>:sito nel repository city-builder, poi lanciare questo workflow.
+# In jugar/ c'è SOLO LA DEMO (richiesta dell'utente del 27/12/2026) e in test/ il gioco completo CIFRATO (il link di prova dell'utente, con password).
+# Dal 30/12/2026 city-builder diventa privato (il gioco completo non è più gratis per tutti): qui GitHub non può leggerlo, quindi non c'è più il
+# giro automatico ogni 3 ore. I due giochi si aggiornano con `node tools/gioco.js demo|test` e un commit (vedi CLAUDE.md, "GIOCO SUL SITO").
 name: Sito
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '17 */3 * * *'   # ogni 3 ore: prende l'ultima versione del gioco
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -23,52 +19,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  gioco:
-    if: github.event_name != 'push'
-    runs-on: ubuntu-latest
-    outputs:
-      changed: ${{ steps.commit.outputs.changed }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: FlattFall/city-builder
-          ref: sito      # SOLO il ramo "sito": le modifiche su main restano su flattfall.github.io finché l'utente non dice di metterle qui
-          path: game
-      # jugar/commit.txt = da quale commit di city-builder è fatta la demo che c'è adesso: se è lo stesso non si rifà niente
-      - id: nuova
-        name: Il ramo sito è cambiato?
-        run: |
-          C=$(git -C game rev-parse HEAD); echo "commit=$C" >> "$GITHUB_OUTPUT"
-          if [ "$(cat jugar/commit.txt 2>/dev/null)" = "$C" ]; then echo "si=no" >> "$GITHUB_OUTPUT"; else echo "si=yes" >> "$GITHUB_OUTPUT"; fi
-      - name: Costruisce la demo in jugar/
-        if: steps.nuova.outputs.si == 'yes'
-        run: |
-          npm install --prefix /tmp/esbuild --no-audit --no-fund esbuild@0.28.2
-          NODE_PATH=/tmp/esbuild/node_modules node game/tools/build-demo.js /tmp/demo
-          grep -q 'SUPPLY_DEMO = true' /tmp/demo/index.html      # mai il gioco completo sul sito
-          rm -rf jugar && cp -r /tmp/demo jugar && echo "${{ steps.nuova.outputs.commit }}" > jugar/commit.txt
-      - name: Via la copia del gioco
-        run: rm -rf game
-      - id: commit
-        name: Commit se la demo è cambiata
-        run: |
-          git add jugar
-          if git diff --cached --quiet; then echo "changed=no" >> "$GITHUB_OUTPUT"; exit 0; fi
-          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -m "Demo aggiornata in jugar/ (dal repository city-builder)"
-          git push
-          echo "changed=yes" >> "$GITHUB_OUTPUT"
-      - name: Ricostruisce Pages dal ramo
-        if: steps.commit.outputs.changed == 'yes'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
-
   deploy:
-    needs: gioco
-    # Nei giri programmati pubblica solo se il gioco è cambiato: prima pubblicava 8 volte al giorno
-    # anche senza modifiche, e ogni tanto GitHub falliva (email "Some jobs were not successful").
-    if: always() && (github.event_name != 'schedule' || needs.gioco.outputs.changed == 'yes')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -77,8 +28,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Mai il gioco completo in chiaro sul sito
+        run: |
+          grep -q 'SUPPLY_DEMO = true' jugar/index.html
+          test "$(ls test | sort | tr '\n' ' ')" = "chiave.json gioco.bin gioco.json index.html manifest.json "
       - name: Prepara i file del sito
-        run: mkdir site && cp -r index.html site.css site.js transport.json steps.json chains.json catalogo.json img fonts jugar prueba privacidad it en robots.txt sitemap.xml CNAME .nojekyll site/
+        run: mkdir site && cp -r index.html site.css site.js transport.json steps.json chains.json catalogo.json img fonts jugar test prueba privacidad it en robots.txt sitemap.xml CNAME .nojekyll site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

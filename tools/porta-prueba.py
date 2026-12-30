@@ -10,7 +10,7 @@ CSS = ['site.css', 'anim.css', 'look.css', 'explore.css', 'catalogo.css']; JS = 
 JSON = ['transport.json', 'steps.json', 'chains.json', 'catalogo.json']
 assert sorted(['index.html'] + CSS + JS + JSON) == sorted(f.name for f in P.iterdir()), 'file nuovi o tolti in prueba/: aggiornare gli elenchi qui'
 yml = (R / '.github/workflows/pages.yml').read_text()
-assert all(f' {f} ' in yml for f in ['index.html', 'site.css', 'site.js', 'privacidad', 'it', 'en', 'robots.txt', 'sitemap.xml'] + JSON), 'manca un file nella riga cp di pages.yml'
+assert all(f' {f} ' in yml for f in ['index.html', 'site.css', 'site.js', 'privacidad', 'it', 'en', 'robots.txt', 'sitemap.xml', 'jugar', 'test'] + JSON), 'manca un file nella riga cp di pages.yml'
 ES = os.environ.get('ESBUILD') or shutil.which('esbuild') or next((x for x in ['/opt/npm-tools/node_modules/.bin/esbuild'] if os.path.exists(x)), None)
 def mini(text, kind):
     cmd = ([ES] if ES else ['npx', '-y', 'esbuild@0.28.2']) + ['--minify', '--charset=utf8', '--loader=' + kind] + (['--target=es2020'] if kind == 'js' else ['--target=safari15,chrome100'])
