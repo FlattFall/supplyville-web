@@ -197,7 +197,7 @@ async function sendMail(data) {   // dà errore se il messaggio non è partito
 // Nella pagina di prova (ADDR vuoto) si apre sempre. Chi arriva con un link a un punto preciso (…/#contacto) non lo vede: cercava quello.
 // Ogni iscrizione è una riga della tabella Google "Supplyville – Beta tester" dell'account del gioco (programma: tools/beta-tester.gs). Se la tabella non
 // risponde arriva per email come i contatti, con [Beta tester] nell'oggetto (lì contano i 250 messaggi al mese di Web3Forms) e va aggiunta a mano.
-const BETA_URL = '';   // indirizzo dell'App web; lo stesso è in test/index.html
+const BETA_URL = 'https://script.google.com/macros/s/AKfycbxYnMYzwSLGSOCV3Bl8lI2oV2ViZHUPo0-V1sLO2oNvtgMmiHoaLAoSeGemWHh2XlNA/exec';   // indirizzo dell'App web; lo stesso è in test/index.html
 {
   Object.assign(ES, { 'bt.dp': 'Gracias, {n}. Te escribiremos a {m} cuando haya algo que probar.', 'bt.e.name': 'Escribe tu nombre.', 'bt.e.email': 'Revisa tu correo: falta algo.', 'bt.e.plays': 'Elige dónde juegas.', 'bt.e.ok': 'Marca la casilla para que podamos escribirte.', 'bt.err': 'No se ha enviado: el servicio no responde. Mándalo desde tu correo, ya está todo preparado.' });
   const $ = id => document.getElementById(id), T = k => TEXT[CUR_LANG][k], KEY = 'supplyville.beta', HASH = '#beta';
