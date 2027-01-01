@@ -5,8 +5,8 @@
  * - il formulario del sito scrive una riga nuova (azione 'iscrivi')
  * - spunte nella colonna "Invita", poi il link in cima alla tabella: apre la paginetta degli inviti (doGet), e il suo pulsante manda a ognuno
  *   l'email con il SUO link personale e la SUA password (testi nel foglio "Email di invito")
- *   ATTENZIONE: MAI mandare email da un attivatore (onEdit ecc.): Google le conta e non dà errori, ma NON le consegna (provato 5 volte il
- *   01/01/2027, con e senza link). Dall'App web e dall'editor arrivano subito.
+ *   ATTENZIONE: non mandare email da un attivatore (spunta, onEdit ecc.): il 01/01/2027 Google le consegnava con molti minuti di ritardo
+ *   (una dopo circa 10, altre non ancora arrivate) senza dare errori. Dall'App web e dall'editor arrivano in pochi secondi.
  * - la pagina www.supplyville.com/test/ chiede qui se una password personale è buona (azione 'entra')
  * - Stato "Bloccato" = quella password non apre più il gioco
  *

@@ -24,8 +24,8 @@
 <link rel="icon" type="image/png" href="/img/favicon.png">
 <link rel="apple-touch-icon" href="/img/icon.png">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/inter.woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=98ca761c">
-<script defer src="/site.js?v=4c00b849"></script>
+<link rel="stylesheet" href="/site.css?v=8deacfec">
+<script defer src="/site.js?v=0ae8e171"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Supplyville", "url": "https://www.supplyville.com/"}, {"@type": "VideoGame", "name": "Supplyville", "url": "https://www.supplyville.com/en/", "description": "Supplyville is a city building game where you run the whole supply chain, from field to shop. Retro isometric city builder: free demo in your browser, on your phone too.", "image": "https://www.supplyville.com/img/share-3.jpg", "genre": "City builder", "gamePlatform": "Web browser", "inLanguage": ["es", "it", "en"], "sameAs": ["https://www.instagram.com/supply.ville/", "https://www.tiktok.com/@supplyville", "https://www.youtube.com/@SupplyVille"]}]}</script>
 </head>
 <body>
@@ -259,6 +259,7 @@
 <div class="foot-col">
 <b data-t="foot.more">More</b>
 <a href="/jugar/" data-t="nav.play">Play</a>
+<a href="#beta" data-t="bt.foot">Become a beta tester</a>
 <a href="#contacto" data-t="foot.contact">Contact</a>
 <a href="#support" data-t="don.title">Support development</a>
 <a href="/privacidad/?l=en" data-t="priv.link">Privacy and cookies</a>
@@ -270,6 +271,36 @@
 <a class="to-top" href="#top" aria-label="Back to top" data-ta="a.top">↑</a>
 </div>
 </footer>
+<dialog class="bt" id="beta-win" aria-labelledby="bt-h">
+<button type="button" class="bt-x" aria-label="Close" data-ta="bt.close">✕</button>
+<div class="bt-top" aria-hidden="true"><img class="bt-plane" alt="" width="570" height="128"><img class="bt-city" alt="" width="1300" height="1140"></div>
+<form class="bt-in" id="bt-form" novalidate>
+<h2 id="bt-h" tabindex="-1" data-t="bt.h">Want to be a beta tester?</h2>
+<p class="bt-p" data-t="bt.p">Try what's new in Supplyville before anyone else and tell us what you think.</p>
+<div class="bt-two">
+<label class="ct-f"><span data-t="bt.name">Name</span><input type="text" name="name" maxlength="80" autocomplete="name" required></label>
+<label class="ct-f"><span data-t="bt.mail">Email</span><input type="email" name="email" maxlength="120" autocomplete="email" inputmode="email" required></label>
+</div>
+<fieldset class="ct-topics bt-dev">
+<legend data-t="bt.dev">Where do you play?</legend>
+<label><input type="radio" name="plays" value="Móvil"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2" width="11" height="20" rx="2.5"/><path d="M10.5 18.7h3"/></svg><b data-t="bt.phone">Phone</b></span></label>
+<label><input type="radio" name="plays" value="PC"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3.5" width="20" height="13" rx="2"/><path d="M12 16.5v4M7.5 20.5h9"/></svg><b data-t="bt.pc">PC</b></span></label>
+<label><input type="radio" name="plays" value="Móvil y PC"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2" width="11" height="20" rx="2.5"/><path d="M10.5 18.7h3"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3.5" width="20" height="13" rx="2"/><path d="M12 16.5v4M7.5 20.5h9"/></svg><b data-t="bt.both">Both</b></span></label>
+</fieldset>
+<div class="bt-ok"><input type="checkbox" name="ok" id="bt-ok" required><p><label for="bt-ok" data-t="bt.ok">I'm 14 or older and Supplyville can email me about the beta.</label> <a href="/privacidad/?l=en#beta" target="_blank" data-t="priv.link">Privacy and cookies</a></p></div>
+<input class="ct-hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="ct-st" id="bt-st" role="status" aria-live="polite"></p>
+<button type="submit" class="btn btn-big" id="bt-send"><span data-t="bt.send">I want to be a beta tester</span></button>
+<a class="ct-alt" id="bt-alt" href="mailto:supplyville.game@gmail.com" data-t="ct.alt" hidden>✉ Open my email</a>
+<button type="button" class="bt-no" id="bt-no" data-t="bt.no">Not now</button>
+</form>
+<div class="bt-in bt-done" id="bt-done" hidden>
+<h2 id="bt-dh" tabindex="-1" data-t="bt.dh">You are on the list!</h2>
+<p class="bt-p" id="bt-dp"></p>
+<a class="btn btn-big" href="/jugar/" data-t="hero.play">▶ Play the demo</a>
+<button type="button" class="bt-no" id="bt-see" data-t="bt.see">See the page</button>
+</div>
+</dialog>
 <div id="cookies" class="cookies" hidden role="dialog" aria-live="polite">
 <div class="ck-box">
 <p class="ck-t" data-t="ck.title">🍪 Do you accept cookies?</p>
