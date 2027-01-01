@@ -165,6 +165,9 @@ button:disabled{opacity:.6}
   $('play').addEventListener('click', entra);
   if (!S || !window.DecompressionStream || !window.TextEncoder) { $('p').hidden = true; say(t('old'), 'bad'); }
   else if (porta) { $('lf').hidden = false; ricevi(); }
+  else if (BETA_URL && personale(location.hash) && String(get(KEY)).indexOf('beta:' + norma(location.hash) + ':') && (!get(KEY) || /^beta:/.test(get(KEY)))) {   // link personale dell'email: entra da solo
+    $('pw').value = decodeURIComponent(location.hash.slice(1)); set(KEY, null); modulo(); history.replaceState(null, '', location.pathname + location.search); $('f').requestSubmit();
+  }
   else if (get(KEY)) { $('p').hidden = true; entra(); }
   else { modulo(); chiave().catch(function () {}); }
 })();
