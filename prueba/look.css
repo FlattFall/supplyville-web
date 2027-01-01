@@ -256,3 +256,50 @@
 
 /* icone nuove del gioco (img/v3/icons, grandi e dettagliate): rimpicciolite morbide, non a pixel */
 .chip img { image-rendering: auto; }
+
+/* ---------- beta tester: finestra che si apre appena si entra (site.js) ---------- */
+html.bt-on { overflow: hidden; scrollbar-gutter: stable; background: #14182a; }   /* lo sfondo si vede solo al posto della barra di scorrimento */
+.bt { width: min(560px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: hidden auto; overscroll-behavior: contain;
+  color: var(--text); background: var(--paper); border: 4px solid var(--ink); border-radius: 18px; box-shadow: 8px 8px 0 rgba(0, 0, 0, .55); }
+.bt[open] { animation: btIn .45s cubic-bezier(.2, .9, .3, 1.15) both; }
+.bt::backdrop { background: rgba(12, 16, 32, .62); }
+.bt[open]::backdrop { animation: btFade .3s ease-out both; }
+@keyframes btIn { from { opacity: 0; transform: translateY(40px) scale(.96); } }
+@keyframes btFade { from { opacity: 0; } }
+.bt-top { position: relative; height: 138px; overflow: hidden; border-bottom: 4px solid var(--ink); background: linear-gradient(#4fb4f5, #bfe9ff); }
+.bt-city { position: absolute; left: 50%; top: -72px; width: 620px; max-width: none; height: auto; transform: translateX(-50%); }
+.bt-plane { position: absolute; left: 0; top: 30px; width: 150px; height: auto; animation: btPlane 9s linear infinite; }
+@keyframes btPlane { from { transform: translate(-170px, 34px); } to { transform: translate(620px, -100px); } }
+.bt-x { position: absolute; z-index: 2; right: 10px; top: 10px; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 10px; font: 900 18px/1 Inter, sans-serif; cursor: pointer; }
+.bt-in { display: grid; gap: 15px; padding: 22px 28px 20px; } .bt-in[hidden] { display: none; }
+.bt-in h2 { margin: 0; font: 400 clamp(17px, 4.6vw, 22px)/1.45 'Press Start 2P', monospace; color: var(--ink); text-align: center; outline: 0; text-wrap: balance; }
+.bt-p { margin: -4px 0 0; font: 500 16px/1.5 Inter, sans-serif; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.bt-two { display: grid; grid-template-columns: 2fr 3fr; gap: 14px; }
+.bt .ct-f input[aria-invalid] { border-color: #c02520; }
+.bt-dev { display: grid; grid-template-columns: 1fr 1fr 1.42fr; gap: 10px; } .bt-dev legend { margin-bottom: 7px; }
+.bt-dev label span { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; padding: 6px 8px; text-align: center; } .bt-dev b { font: inherit; white-space: nowrap; }
+.bt-dev svg { flex: none; width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; } .bt-dev svg + svg { margin-left: -5px; }
+.bt-ok { display: flex; gap: 11px; align-items: flex-start; } .bt-ok p { margin: 0; font: 500 14px/1.45 Inter, sans-serif; color: #3a3f52; } .bt-ok label { cursor: pointer; } .bt-ok a { color: #1a4fb8; font-weight: 700; text-underline-offset: 2px; }
+.bt-ok input { appearance: none; -webkit-appearance: none; flex: none; width: 28px; height: 28px; margin: 0; background: #fffdf6 center/18px no-repeat; border: 2.5px solid var(--ink); border-radius: 8px; cursor: pointer; }
+.bt-ok input:checked { background-color: var(--yellow); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23111' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9.5l4 4 8-9'/%3E%3C/svg%3E"); } .bt-ok input[aria-invalid] { border-color: #c02520; }
+.bt .ct-st { text-align: center; } .bt .ct-st:empty { display: none; }
+.bt .btn { width: 100%; border-radius: 10px; font-family: inherit; text-align: center; cursor: pointer; } .bt .btn:disabled { opacity: .6; cursor: default; } .bt .ct-alt { text-align: center; }
+.bt-no { justify-self: center; min-height: 44px; margin: -6px 0 -8px; padding: 0 18px; background: none; border: 0; color: #4a5068; font: 700 15px Inter, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.bt-x:focus-visible, .bt-no:focus-visible, .bt .btn:focus-visible, .bt-ok input:focus-visible { outline: 3px solid #2d7ff9; outline-offset: 2px; }
+@media (max-width: 640px) {   /* telefono: sale dal basso, la città della copertina resta sopra */
+  .bt { width: 100%; margin: auto 0 0; border-width: 4px 0 0; border-radius: 20px 20px 0 0; box-shadow: none; max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
+  .bt[open] { animation-name: btUp; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  .bt-top { height: 96px; } .bt-city { width: 480px; top: -57px; } .bt-plane { width: 120px; top: 20px; }
+  .bt-in { gap: 12px; padding: 15px 18px calc(10px + env(safe-area-inset-bottom)); } .bt-p { font-size: 15px; line-height: 1.4; }
+  .bt-two { grid-template-columns: 1fr; gap: 11px; } .bt .ct-f > span { margin-bottom: 4px; } .bt .ct-f input { padding: 10px 12px; }
+  .bt-dev { gap: 8px; } .bt-dev label span { padding: 6px 4px; font-size: 14px; gap: 5px; } .bt-dev svg { width: 19px; height: 19px; }
+}
+@keyframes btUp { from { transform: translateY(100%); } }
+@media (max-height: 600px) { .bt-top { display: none; } .bt-in h2 { padding: 0 48px; } }   /* schermo basso: niente disegno, spazio ai campi */
+@media (max-height: 560px) and (min-width: 641px) {   /* telefono in orizzontale: larga e bassa */
+  .bt { width: min(800px, calc(100vw - 24px)); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
+  #bt-form { grid-template-columns: 1fr 1fr; gap: 10px 20px; padding: 16px 24px 14px; align-items: center; }
+  #bt-form > :is(h2, .bt-p, .bt-two, .ct-st, .ct-alt) { grid-column: 1 / -1; } .bt-in h2 { font-size: 17px; } .bt-p { font-size: 15px; }
+  .bt .ct-f > span { margin-bottom: 3px; } .bt .ct-f input { padding: 9px 12px; } .bt-dev legend { margin-bottom: 4px; } .bt-dev label span { min-height: 42px; padding: 4px; font-size: 14px; gap: 5px; } .bt .btn-big { padding: 11px 20px; } .bt-no { margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .bt[open], .bt[open]::backdrop, .bt-plane { animation: none; } .bt-plane { display: none; } }

@@ -21,7 +21,7 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/inter.woff2" crossorigin>
 <link rel="stylesheet" href="prueba/site.css?v=7">
 <link rel="stylesheet" href="prueba/anim.css?v=13">
-<link rel="stylesheet" href="prueba/look.css?v=14">
+<link rel="stylesheet" href="prueba/look.css?v=15">
 <link rel="stylesheet" href="prueba/explore.css?v=9">
 <link rel="stylesheet" href="prueba/catalogo.css?v=1">
 </head>
@@ -285,6 +285,7 @@
     <div class="foot-col">
       <b data-t="foot.more">Más</b>
       <a href="jugar/" data-t="nav.play">Jugar</a>
+      <a href="prueba/#beta" data-t="bt.foot">Ser beta tester</a>
       <a href="prueba/#contacto" data-t="foot.contact">Contacto</a>
       <a href="prueba/#support" data-t="don.title">Apoya el desarrollo</a>
       <a href="privacidad/" data-t="priv.link">Privacidad y cookies</a>
@@ -297,6 +298,39 @@
   </div>
 </footer>
 
+<!-- beta tester (richiesta dell'utente, 01/01/2027): si apre da solo appena si entra, una volta sola per browser; si riapre dal fondo pagina o con www.supplyville.com/#beta.
+     Apertura, invio e memoria in site.js, stile .bt in look.css -->
+<dialog class="bt" id="beta-win" aria-labelledby="bt-h">
+  <button type="button" class="bt-x" aria-label="Cerrar" data-ta="bt.close">✕</button>
+  <div class="bt-top" aria-hidden="true"><img class="bt-plane" alt="" width="570" height="128"><img class="bt-city" alt="" width="1300" height="1140"></div>
+  <form class="bt-in" id="bt-form" novalidate>
+    <h2 id="bt-h" tabindex="-1" data-t="bt.h">¿Quieres ser beta tester?</h2>
+    <p class="bt-p" data-t="bt.p">Prueba lo nuevo de Supplyville antes que nadie y cuéntanos qué te parece.</p>
+    <div class="bt-two">
+      <label class="ct-f"><span data-t="bt.name">Nombre</span><input type="text" name="name" maxlength="80" autocomplete="name" required></label>
+      <label class="ct-f"><span data-t="bt.mail">Correo electrónico</span><input type="email" name="email" maxlength="120" autocomplete="email" inputmode="email" required></label>
+    </div>
+    <fieldset class="ct-topics bt-dev">
+      <legend data-t="bt.dev">¿Dónde juegas?</legend>
+      <label><input type="radio" name="plays" value="Móvil"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2" width="11" height="20" rx="2.5"/><path d="M10.5 18.7h3"/></svg><b data-t="bt.phone">Móvil</b></span></label>
+      <label><input type="radio" name="plays" value="PC"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3.5" width="20" height="13" rx="2"/><path d="M12 16.5v4M7.5 20.5h9"/></svg><b data-t="bt.pc">PC</b></span></label>
+      <label><input type="radio" name="plays" value="Móvil y PC"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2" width="11" height="20" rx="2.5"/><path d="M10.5 18.7h3"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3.5" width="20" height="13" rx="2"/><path d="M12 16.5v4M7.5 20.5h9"/></svg><b data-t="bt.both">En los dos</b></span></label>
+    </fieldset>
+    <div class="bt-ok"><input type="checkbox" name="ok" id="bt-ok" required><p><label for="bt-ok" data-t="bt.ok">Tengo 14 años o más y acepto que Supplyville me escriba sobre la beta.</label> <a href="privacidad/#beta" target="_blank" data-t="priv.link">Privacidad y cookies</a></p></div>
+    <input class="ct-hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="ct-st" id="bt-st" role="status" aria-live="polite"></p>
+    <button type="submit" class="btn btn-big" id="bt-send"><span data-t="bt.send">Quiero ser beta tester</span></button>
+    <a class="ct-alt" id="bt-alt" href="mailto:supplyville.game@gmail.com" data-t="ct.alt" hidden>✉ Abrir mi correo</a>
+    <button type="button" class="bt-no" id="bt-no" data-t="bt.no">Ahora no</button>
+  </form>
+  <div class="bt-in bt-done" id="bt-done" hidden>
+    <h2 id="bt-dh" tabindex="-1" data-t="bt.dh">¡Ya estás en la lista!</h2>
+    <p class="bt-p" id="bt-dp"></p>
+    <a class="btn btn-big" href="jugar/" data-t="hero.play">▶ Jugar la demo</a>
+    <button type="button" class="bt-no" id="bt-see" data-t="bt.see">Ver la página</button>
+  </div>
+</dialog>
+
 <div id="cookies" class="cookies" hidden role="dialog" aria-live="polite">
   <div class="ck-box">
     <p class="ck-t" data-t="ck.title">🍪 ¿Aceptas las cookies?</p>
@@ -308,7 +342,7 @@
   </div>
 </div>
 
-<script src="prueba/site.js?v=19"></script>
+<script src="prueba/site.js?v=20"></script>
 <!-- Statistiche delle visite (GoatCounter: senza cookie) -->
 <script data-goatcounter="https://supplyville.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="prueba/anim.js?v=19"></script>

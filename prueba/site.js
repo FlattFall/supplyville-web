@@ -35,6 +35,10 @@ const TEXT = {
     'ct.topic': 'Di che cosa si tratta?', 'ct.t1': 'Domanda', 'ct.t2': 'Idea', 'ct.t3': 'Errore', 'ct.t4': 'Stampa e creator', 'ct.name': 'Nome (facoltativo)', 'ct.mail': 'La tua email, se vuoi una risposta', 'ct.msg': 'Messaggio',
     'ct.send': 'Invia messaggio', 'ct.sending': 'Invio in corso…', 'ct.ok': 'Messaggio inviato. Grazie di averci scritto!', 'ct.err': 'Non è partito: il servizio non risponde. Mandacelo dalla tua posta, il messaggio è già pronto.', 'ct.alt': '✉ Apri la mia posta', 'ct.need': 'Scrivi prima il messaggio.', 'ct.bad': 'Controlla la tua email: manca qualcosa.',
     'ct.priv': 'Titolare: {o}. Usiamo i tuoi dati solo per leggere il tuo messaggio e risponderti; ci arriva tramite {s}. Informazioni e diritti:', 'priv.link': 'Privacy e cookie', 'ck.more': 'Più informazioni',
+    'bt.h': 'Vuoi diventare beta tester?', 'bt.p': 'Prova le novità di Supplyville prima di tutti e dicci cosa ne pensi.', 'bt.name': 'Nome', 'bt.mail': 'Email', 'bt.dev': 'Dove giochi?', 'bt.phone': 'Telefono', 'bt.pc': 'PC', 'bt.both': 'Tutti e due',
+    'bt.ok': 'Ho almeno 14 anni e accetto che Supplyville mi scriva per la beta.', 'bt.send': 'Voglio fare il beta tester', 'bt.no': 'Non adesso', 'bt.close': 'Chiudi', 'bt.foot': 'Diventa beta tester',
+    'bt.dh': 'Sei nella lista!', 'bt.dp': 'Grazie, {n}. Ti scriveremo a {m} quando ci sarà qualcosa da provare.', 'bt.see': 'Guarda la pagina',
+    'bt.e.name': 'Scrivi il tuo nome.', 'bt.e.email': 'Controlla la tua email: manca qualcosa.', 'bt.e.plays': 'Scegli dove giochi.', 'bt.e.ok': 'Spunta la casella, così possiamo scriverti.', 'bt.err': 'Non è partito: il servizio non risponde. Mandacelo dalla tua posta, è già tutto pronto.',
     'foot.rights': 'Tutti i diritti riservati.',
   },
   en: {
@@ -68,6 +72,10 @@ const TEXT = {
     'ct.topic': 'What is it about?', 'ct.t1': 'Question', 'ct.t2': 'Idea', 'ct.t3': 'Bug', 'ct.t4': 'Press and creators', 'ct.name': 'Name (optional)', 'ct.mail': 'Your email, if you want a reply', 'ct.msg': 'Message',
     'ct.send': 'Send message', 'ct.sending': 'Sending…', 'ct.ok': 'Message sent. Thanks for writing!', 'ct.err': 'It did not go through: the service is not responding. Send it from your own email, the message is ready.', 'ct.alt': '✉ Open my email', 'ct.need': 'Write your message first.', 'ct.bad': 'Check your email: something is missing.',
     'ct.priv': 'Controller: {o}. We only use your data to read your message and reply; it reaches us through {s}. Details and your rights:', 'priv.link': 'Privacy and cookies', 'ck.more': 'More information',
+    'bt.h': 'Want to be a beta tester?', 'bt.p': 'Try what\'s new in Supplyville before anyone else and tell us what you think.', 'bt.name': 'Name', 'bt.mail': 'Email', 'bt.dev': 'Where do you play?', 'bt.phone': 'Phone', 'bt.pc': 'PC', 'bt.both': 'Both',
+    'bt.ok': 'I\'m 14 or older and Supplyville can email me about the beta.', 'bt.send': 'I want to be a beta tester', 'bt.no': 'Not now', 'bt.close': 'Close', 'bt.foot': 'Become a beta tester',
+    'bt.dh': 'You are on the list!', 'bt.dp': 'Thanks, {n}. We will write to {m} when there is something to try.', 'bt.see': 'See the page',
+    'bt.e.name': 'Write your name.', 'bt.e.email': 'Check your email: something is missing.', 'bt.e.plays': 'Choose where you play.', 'bt.e.ok': 'Tick the box so we can write to you.', 'bt.err': 'It was not sent: the service is not responding. Send it from your own email, it is all ready.',
     'foot.rights': 'All rights reserved.',
   },
 };
@@ -126,8 +134,16 @@ if (DONATE_URL) { document.getElementById('donate-link').href = DONATE_URL; docu
 // ---------- Contatti: il messaggio va all'email del gioco con Web3Forms (WEB3_KEY è pubblica: serve solo a dire a chi mandare; la stessa di "Segnala un
 // bug" nel gioco). Prima c'era FormSubmit, che da novembre 2026 è spesso bloccato. Dopo 15 secondi ci si arrende e compare il pulsante che apre la posta
 // di chi scrive con il messaggio già dentro ----------
+const MAIL = 'supplyville.game@gmail.com', WEB3_KEY = '188067a8-a2b0-4432-b10e-e27207f8a538', WAIT = 15000, MAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+async function sendMail(data) {   // dà errore se il messaggio non è partito
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), WAIT);
+  try {
+    const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...data, access_key: WEB3_KEY, from_name: 'Supplyville web' }), signal: ac.signal });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
+  } finally { clearTimeout(t); }
+}
 {
-  const MAIL = 'supplyville.game@gmail.com', WEB3_KEY = '188067a8-a2b0-4432-b10e-e27207f8a538', WAIT = 15000;
   // testi che non stanno nella pagina
   Object.assign(ES, { 'ct.copied': '¡Copiado!', 'ct.sending': 'Enviando…', 'ct.ok': '¡Mensaje enviado! Gracias por escribirnos.', 'ct.err': 'No se ha enviado: el servicio no responde. Mándalo desde tu correo, el mensaje ya está preparado.', 'ct.need': 'Escribe primero el mensaje.', 'ct.bad': 'Revisa tu correo: falta algo.' });
   const T = k => TEXT[CUR_LANG][k];
@@ -158,26 +174,71 @@ if (DONATE_URL) { document.getElementById('donate-link').href = DONATE_URL; docu
     if (busy) return;
     const v = n => form.elements[n].value.trim(), msg = v('message'), mail = v('email');
     if (!msg) { say('ct.need', 'bad'); form.elements.message.focus(); return; }
-    if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) { say('ct.bad', 'bad'); form.elements.email.focus(); return; }
+    if (mail && !MAIL_OK.test(mail)) { say('ct.bad', 'bad'); form.elements.email.focus(); return; }
     if (form.elements._honey.value) { say('ct.ok', 'ok'); form.reset(); return; }   // riempito da un robot
     busy = true; send.disabled = true; alt.hidden = true; say('ct.sending');
     const first = msg.split('\n')[0], topic = form.elements.topic.value;
     const subject = 'Supplyville - [' + topic + '] ' + (first.length > 60 ? first.slice(0, 60) + '…' : first);
-    const data = { tema: topic, name: v('name') || '-', message: msg, idioma: CUR_LANG };
+    const data = { subject, tema: topic, name: v('name') || '-', message: msg, idioma: CUR_LANG };
     if (mail) data.email = mail;   // con questo si risponde direttamente dalla posta
-    Object.assign(data, { access_key: WEB3_KEY, subject, from_name: 'Supplyville web' });
-    const ac = new AbortController(), t = setTimeout(() => ac.abort(), WAIT);
     try {
-      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ac.signal });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
+      await sendMail(data);
       form.reset(); say('ct.ok', 'ok'); fly();
     } catch (x) {   // il testo scritto resta; il pulsante apre la posta con il messaggio già dentro (su computer gli indirizzi mailto lunghi non si aprono: si taglia)
       const max = matchMedia('(pointer: coarse)').matches ? 4000 : 1200;
       alt.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(msg.length > max ? msg.slice(0, max) + '…' : msg);
       say('ct.err', 'bad'); alt.hidden = false;
-    } finally { clearTimeout(t); busy = false; send.disabled = false; }
+    } finally { busy = false; send.disabled = false; }
   });
+}
+
+// ---------- Beta tester (richiesta dell'utente, 01/01/2027): il modulo si apre appena si entra nella pagina ----------
+// Una volta sola per browser: 'supplyville.beta' = 'no' (chiuso) | 'si' (inviato). Si riapre dal fondo pagina o con …/#beta (link per i social).
+// Nella pagina di prova (ADDR vuoto) si apre sempre. Chi arriva con un link a un punto preciso (…/#contacto) non lo vede: cercava quello.
+// Arriva nella stessa posta dei contatti, con [Beta tester] nell'oggetto: i 250 messaggi al mese di Web3Forms sono in tutto.
+{
+  Object.assign(ES, { 'bt.dp': 'Gracias, {n}. Te escribiremos a {m} cuando haya algo que probar.', 'bt.e.name': 'Escribe tu nombre.', 'bt.e.email': 'Revisa tu correo: falta algo.', 'bt.e.plays': 'Elige dónde juegas.', 'bt.e.ok': 'Marca la casilla para que podamos escribirte.', 'bt.err': 'No se ha enviado: el servicio no responde. Mándalo desde tu correo, ya está todo preparado.' });
+  const $ = id => document.getElementById(id), T = k => TEXT[CUR_LANG][k], KEY = 'supplyville.beta', HASH = '#beta';
+  const win = $('beta-win'), form = $('bt-form'), done = $('bt-done'), st = $('bt-st'), send = $('bt-send'), alt = $('bt-alt'), F = form.elements;
+  const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, set = v => { try { localStorage.setItem(KEY, v); } catch (e) { /* si aprirà anche la prossima volta */ } };
+  let busy = false;
+  const say = (k, bad) => { st.textContent = k ? T(k) : ''; st.className = 'ct-st' + (bad ? ' bad' : ''); };
+  function open() {
+    if (win.open || !win.showModal) return;
+    const city = win.querySelector('.bt-city'), plane = win.querySelector('.bt-plane');
+    if (!city.src) { city.src = document.querySelector('.t-all').currentSrc || 'img/v6/town-1300.webp?v=3'; plane.src = 'img/v6/plane.webp'; }   // gli stessi file della copertina: niente da scaricare in più
+    form.hidden = false; done.hidden = true; say(''); alt.hidden = true;
+    document.documentElement.classList.add('bt-on'); win.showModal(); win.scrollTop = 0; $('bt-h').focus({ preventScroll: true });
+  }
+  win.addEventListener('close', () => {
+    document.documentElement.classList.remove('bt-on'); if (get() !== 'si') set('no');
+    if (location.hash === HASH) history.replaceState(history.state, '', location.pathname + location.search);
+  });
+  const close = () => win.close();
+  [win.querySelector('.bt-x'), $('bt-no'), $('bt-see')].forEach(b => b.addEventListener('click', close));
+  win.addEventListener('click', e => { if (e.target === win && !F.name.value && !F.email.value) close(); });   // clic fuori: solo se non c'è niente di scritto
+  document.querySelectorAll('a[href$="#beta"]:not([target])').forEach(a => a.addEventListener('click', e => { e.preventDefault(); open(); }));
+  addEventListener('hashchange', () => { if (location.hash === HASH) open(); });
+  form.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); if (!busy) { say(''); alt.hidden = true; } });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (busy) return;
+    const name = F.name.value.trim(), email = F.email.value.trim(), plays = F.plays.value;
+    const bad = !name ? 'name' : !MAIL_OK.test(email) ? 'email' : !plays ? 'plays' : !F.ok.checked ? 'ok' : '';
+    if (bad) { const f = bad === 'plays' ? F.plays[0] : F[bad]; if (bad !== 'plays') f.setAttribute('aria-invalid', 'true'); say('bt.e.' + bad, true); f.focus(); return; }
+    busy = true; send.disabled = true; alt.hidden = true; say('ct.sending');
+    const subject = 'Supplyville - [Beta tester] ' + name + ' · ' + plays;
+    try {
+      if (!F._honey.value) await sendMail({ subject, name, email, juega_en: plays, idioma: CUR_LANG, message: 'Quiere ser beta tester. Juega en: ' + plays + '. Ha aceptado que le escribamos sobre la beta y dice que tiene 14 años o más.' });
+      set('si'); $('bt-dp').textContent = T('bt.dp').replace('{n}', () => name).replace('{m}', () => email);
+      form.reset(); say(''); form.hidden = true; done.hidden = false; win.scrollTop = 0; $('bt-dh').focus({ preventScroll: true });
+    } catch (x) {
+      alt.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(name + '\n' + email + '\n' + plays);
+      say('bt.err', true); alt.hidden = false;
+    } finally { busy = false; send.disabled = false; }
+  });
+  if (location.hash === HASH) open();
+  else if (!location.hash && (!ADDR || !get())) setTimeout(open, 900);   // prima si vede la copertina
 }
 
 // ---------- Google Analytics solo con il consenso (banner dei cookie) ----------

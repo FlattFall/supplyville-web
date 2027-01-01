@@ -8,7 +8,7 @@
 import re, pathlib, html as H
 R = pathlib.Path(__file__).resolve().parent.parent
 OWNER = re.search(r"const OWNER = '([^']*)'", (R / 'prueba/site.js').read_text(encoding='utf-8')).group(1)
-DATE = {'es': '30 de diciembre de 2026', 'it': '30 dicembre 2026', 'en': '30 December 2026'}
+DATE = {'es': '1 de enero de 2027', 'it': '1 gennaio 2027', 'en': '1 January 2027'}
 MAIL = '<a href="mailto:supplyville.game@gmail.com">supplyville.game@gmail.com</a>'
 own = f'<b>{H.escape(OWNER)}</b>'
 A = lambda u, t: f'<a href="{u}" target="_blank" rel="noopener">{t}</a>'
@@ -20,13 +20,14 @@ T = {}
 T['es'] = dict(
   title='Privacidad y cookies', back='← Volver a Supplyville', upd='Última actualización:',
   short_h='En pocas palabras', short=[
-    'Solo recibimos tu nombre, tu correo o tu mensaje si nos escribes.',
+    'Solo recibimos tu nombre, tu correo o tu mensaje si nos escribes o te apuntas como beta tester.',
     'Las cookies de Google Analytics se guardan solo si las aceptas. Puedes cambiar de idea aquí abajo.',
     'No hay publicidad y no vendemos tus datos.'],
   who_h='Quién es el responsable', who=f'El responsable de tus datos en www.supplyville.com es {own}. Para cualquier cosa sobre tus datos, escribe a {MAIL}.',
   what_h='Qué datos usamos y para qué', lab=('Qué datos', 'Para qué', 'Base legal', 'Por dónde pasan', 'Cuánto tiempo'),
   what=[
    ('Si nos escribes desde el formulario', 'El tema, el mensaje y el idioma de la página. El nombre y el correo son opcionales: sin correo no podemos responderte.', 'Leer tu mensaje y responderte.', 'Tu consentimiento al enviarlo.', f'Llega a nuestro correo ({GM}) a través de {W3}, que también registra tu dirección IP, el navegador, la hora y la página de origen.', 'En nuestro correo, mientras haga falta para atender tu mensaje. Web3Forms guarda su copia hasta 3 años. Puedes pedirnos que lo borremos cuando quieras.'),
+   ('Si te apuntas como beta tester', 'Tu nombre, tu correo, si juegas en el móvil o en el PC y el idioma de la página.', 'Escribirte sobre la beta: cuándo empieza, cómo probarla y qué te ha parecido.', 'Tu consentimiento al marcar la casilla.', f'Llega a nuestro correo ({GM}) a través de {W3}, que también registra tu dirección IP, el navegador, la hora y la página de origen.', 'En nuestro correo, hasta que termine la beta o nos pidas que te borremos de la lista. Web3Forms guarda su copia hasta 3 años.'),
    ('Si informas de un fallo en la demo', 'Lo que escribes y, si quieres, tu nombre. Si dejas marcada la casilla de información del juego: versión, idioma, navegador, tamaño de pantalla, estado de la partida y errores.', 'Encontrar y arreglar el fallo.', 'Tu consentimiento al enviarlo.', f'Llega a nuestro correo ({GM}) a través de {W3}, que también registra tu dirección IP, el navegador, la hora y la página de origen.', 'En nuestro correo, mientras haga falta para arreglar el fallo. Web3Forms guarda su copia hasta 3 años.'),
    ('Si aceptas las cookies', 'Las páginas que visitas, el tipo de dispositivo, tu ubicación aproximada y un número al azar que distingue tu navegador.', 'Saber cuántas personas nos visitan y desde dónde.', 'Tu consentimiento. Sin él, Google Analytics no se carga.', f'{GA}, de Google.', 'Las cookies duran hasta 2 años, o hasta que las rechaces.'),
    ('Para contar las visitas sin cookies', 'La página, la web de la que vienes, el navegador, el tamaño de pantalla y el país o la región.', 'Tener un recuento general de visitas.', 'Nuestro interés legítimo en saber si la web se usa. Puedes oponerte escribiéndonos.', f'{GC}, que no guarda tu dirección IP ni pone cookies.', 'Solo quedan totales, que no permiten identificarte.'),
@@ -35,7 +36,7 @@ T['es'] = dict(
   ck_h='Cookies y memoria del navegador', ck_p='Las cookies son pequeños archivos que una web guarda en tu navegador. La memoria del navegador es parecida, pero lo que se guarda en ella se queda en tu dispositivo.',
   ck_lab=('Nombre', 'De quién es', 'Para qué sirve', 'Cuánto dura'),
   ck=[('_ga', 'Google Analytics', 'Distinguir a un visitante de otro. Solo si aceptas.', '2 años'), ('_ga_6P6BSCXYS7', 'Google Analytics', 'Recordar tu visita mientras pasas de una página a otra. Solo si aceptas.', '2 años'),
-      ('supplyville.cookies', 'Supplyville (memoria)', 'Recordar si has aceptado o rechazado las cookies.', 'Hasta que la borres'), ('citybuilder.lang<br>citybuilder.settings<br>citybuilder.tutorial', 'Supplyville (memoria)', 'Recordar el idioma, las opciones y el tutorial de la demo.', 'Hasta que la borres')],
+      ('supplyville.cookies', 'Supplyville (memoria)', 'Recordar si has aceptado o rechazado las cookies.', 'Hasta que la borres'), ('supplyville.beta', 'Supplyville (memoria)', 'Recordar si ya has visto la ventana de beta tester, para no volver a abrirla.', 'Hasta que la borres'), ('citybuilder.lang<br>citybuilder.settings<br>citybuilder.tutorial', 'Supplyville (memoria)', 'Recordar el idioma, las opciones y el tutorial de la demo.', 'Hasta que la borres')],
   ck_ch='Tu elección', ck_st=('Todavía no has elegido: las cookies de Google Analytics están apagadas.', 'Has aceptado las cookies de Google Analytics.', 'Has rechazado las cookies de Google Analytics.'), yes='Aceptar', no='Rechazar',
   ck_del='También puedes borrar las cookies y la memoria desde los ajustes de tu navegador.',
   out_h='Fuera de la Unión Europea', out='Google y GitHub son empresas de Estados Unidos, y Web3Forms trabaja desde India. Cuando tus datos salen de la Unión Europea, estos servicios aplican las garantías que prevé el RGPD, como las cláusulas contractuales tipo.',
@@ -45,13 +46,14 @@ T['es'] = dict(
 T['it'] = dict(
   title='Privacy e cookie', back='← Torna a Supplyville', upd='Ultimo aggiornamento:',
   short_h='In breve', short=[
-    'Riceviamo il tuo nome, la tua email o il tuo messaggio solo se ci scrivi.',
+    'Riceviamo il tuo nome, la tua email o il tuo messaggio solo se ci scrivi o ti iscrivi come beta tester.',
     'I cookie di Google Analytics si salvano solo se li accetti. Puoi cambiare idea qui sotto.',
     'Non c\'è pubblicità e non vendiamo i tuoi dati.'],
   who_h='Chi è il responsabile', who=f'Il titolare del trattamento dei tuoi dati su www.supplyville.com è {own}. Per qualsiasi cosa sui tuoi dati, scrivi a {MAIL}.',
   what_h='Quali dati usiamo e perché', lab=('Quali dati', 'Perché', 'Base legale', 'Da dove passano', 'Per quanto tempo'),
   what=[
    ('Se ci scrivi dal modulo', 'L\'argomento, il messaggio e la lingua della pagina. Nome ed email sono facoltativi: senza email non possiamo risponderti.', 'Leggere il tuo messaggio e risponderti.', 'Il tuo consenso quando lo invii.', f'Arriva nella nostra posta ({GM}) tramite {W3}, che registra anche il tuo indirizzo IP, il browser, l\'ora e la pagina di provenienza.', 'Nella nostra posta, finché serve per seguire il tuo messaggio. Web3Forms tiene la sua copia fino a 3 anni. Puoi chiederci di cancellarlo quando vuoi.'),
+   ('Se ti iscrivi come beta tester', 'Il tuo nome, la tua email, se giochi sul telefono o sul PC e la lingua della pagina.', 'Scriverti per la beta: quando comincia, come provarla e cosa ne pensi.', 'Il tuo consenso quando spunti la casella.', f'Arriva nella nostra posta ({GM}) tramite {W3}, che registra anche il tuo indirizzo IP, il browser, l\'ora e la pagina di provenienza.', 'Nella nostra posta, finché la beta non finisce o ci chiedi di toglierti dalla lista. Web3Forms tiene la sua copia fino a 3 anni.'),
    ('Se segnali un errore nella demo', 'Quello che scrivi e, se vuoi, il tuo nome. Se lasci spuntata la casella delle informazioni del gioco: versione, lingua, browser, grandezza dello schermo, stato della partita ed errori.', 'Trovare e correggere l\'errore.', 'Il tuo consenso quando la invii.', f'Arriva nella nostra posta ({GM}) tramite {W3}, che registra anche il tuo indirizzo IP, il browser, l\'ora e la pagina di provenienza.', 'Nella nostra posta, finché serve per correggere l\'errore. Web3Forms tiene la sua copia fino a 3 anni.'),
    ('Se accetti i cookie', 'Le pagine che visiti, il tipo di dispositivo, la tua posizione approssimativa e un numero a caso che distingue il tuo browser.', 'Sapere quante persone ci visitano e da dove.', 'Il tuo consenso. Senza, Google Analytics non si carica.', f'{GA}, di Google.', 'I cookie durano fino a 2 anni, o finché non li rifiuti.'),
    ('Per contare le visite senza cookie', 'La pagina, il sito da cui arrivi, il browser, la grandezza dello schermo e il paese o la regione.', 'Avere un conteggio generale delle visite.', 'Il nostro interesse legittimo a sapere se il sito viene usato. Puoi opporti scrivendoci.', f'{GC}, che non conserva il tuo indirizzo IP e non mette cookie.', 'Restano solo i totali, che non permettono di identificarti.'),
@@ -60,7 +62,7 @@ T['it'] = dict(
   ck_h='Cookie e memoria del browser', ck_p='I cookie sono piccoli file che un sito salva nel tuo browser. La memoria del browser è simile, ma quello che contiene resta sul tuo dispositivo.',
   ck_lab=('Nome', 'Di chi è', 'A cosa serve', 'Quanto dura'),
   ck=[('_ga', 'Google Analytics', 'Distinguere un visitatore da un altro. Solo se accetti.', '2 anni'), ('_ga_6P6BSCXYS7', 'Google Analytics', 'Ricordare la tua visita mentre passi da una pagina all\'altra. Solo se accetti.', '2 anni'),
-      ('supplyville.cookies', 'Supplyville (memoria)', 'Ricordare se hai accettato o rifiutato i cookie.', 'Finché non la cancelli'), ('citybuilder.lang<br>citybuilder.settings<br>citybuilder.tutorial', 'Supplyville (memoria)', 'Ricordare la lingua, le opzioni e il tutorial della demo.', 'Finché non la cancelli')],
+      ('supplyville.cookies', 'Supplyville (memoria)', 'Ricordare se hai accettato o rifiutato i cookie.', 'Finché non la cancelli'), ('supplyville.beta', 'Supplyville (memoria)', 'Ricordare se hai già visto la finestra dei beta tester, per non riaprirla.', 'Finché non la cancelli'), ('citybuilder.lang<br>citybuilder.settings<br>citybuilder.tutorial', 'Supplyville (memoria)', 'Ricordare la lingua, le opzioni e il tutorial della demo.', 'Finché non la cancelli')],
   ck_ch='La tua scelta', ck_st=('Non hai ancora scelto: i cookie di Google Analytics sono spenti.', 'Hai accettato i cookie di Google Analytics.', 'Hai rifiutato i cookie di Google Analytics.'), yes='Accetta', no='Rifiuta',
   ck_del='Puoi cancellare i cookie e la memoria anche dalle impostazioni del tuo browser.',
   out_h='Fuori dall\'Unione Europea', out='Google e GitHub sono aziende degli Stati Uniti, e Web3Forms lavora dall\'India. Quando i tuoi dati escono dall\'Unione Europea, questi servizi applicano le garanzie previste dal GDPR, come le clausole contrattuali tipo.',
@@ -70,13 +72,14 @@ T['it'] = dict(
 T['en'] = dict(
   title='Privacy and cookies', back='← Back to Supplyville', upd='Last updated:',
   short_h='In short', short=[
-    'We only receive your name, email or message if you write to us.',
+    'We only receive your name, email or message if you write to us or sign up as a beta tester.',
     'Google Analytics cookies are saved only if you accept them. You can change your mind below.',
     'There are no ads and we do not sell your data.'],
   who_h='Who is responsible', who=f'The controller of your data on www.supplyville.com is {own}. For anything about your data, write to {MAIL}.',
   what_h='What data we use and why', lab=('What data', 'Why', 'Legal basis', 'Where it goes', 'How long'),
   what=[
    ('If you write to us with the form', 'The topic, the message and the page language. Your name and email are optional: without an email we cannot reply.', 'To read your message and reply.', 'Your consent when you send it.', f'It reaches our mailbox ({GM}) through {W3}, which also records your IP address, browser, the time and the page you came from.', 'In our mailbox, for as long as we need it to deal with your message. Web3Forms keeps its copy for up to 3 years. You can ask us to delete it at any time.'),
+   ('If you sign up as a beta tester', 'Your name, your email, whether you play on phone or PC, and the page language.', 'To write to you about the beta: when it starts, how to try it and what you think.', 'Your consent when you tick the box.', f'It reaches our mailbox ({GM}) through {W3}, which also records your IP address, browser, the time and the page you came from.', 'In our mailbox, until the beta ends or you ask us to take you off the list. Web3Forms keeps its copy for up to 3 years.'),
    ('If you report a bug in the demo', 'What you write and, if you like, your name. If you leave the game information box ticked: version, language, browser, screen size, state of your game and errors.', 'To find and fix the bug.', 'Your consent when you send it.', f'It reaches our mailbox ({GM}) through {W3}, which also records your IP address, browser, the time and the page you came from.', 'In our mailbox, for as long as we need it to fix the bug. Web3Forms keeps its copy for up to 3 years.'),
    ('If you accept cookies', 'The pages you visit, your type of device, your approximate location and a random number that tells your browser apart.', 'To know how many people visit us and from where.', 'Your consent. Without it, Google Analytics does not load.', f'{GA}, by Google.', 'The cookies last up to 2 years, or until you decline them.'),
    ('To count visits without cookies', 'The page, the site you came from, your browser, your screen size and your country or region.', 'To have an overall count of visits.', 'Our legitimate interest in knowing whether the site is used. You can object by writing to us.', f'{GC}, which does not store your IP address or set cookies.', 'Only totals remain, and they cannot identify you.'),
@@ -85,7 +88,7 @@ T['en'] = dict(
   ck_h='Cookies and browser storage', ck_p='Cookies are small files that a site saves in your browser. Browser storage is similar, but what it holds stays on your device.',
   ck_lab=('Name', 'Whose it is', 'What it is for', 'How long it lasts'),
   ck=[('_ga', 'Google Analytics', 'Tells one visitor from another. Only if you accept.', '2 years'), ('_ga_6P6BSCXYS7', 'Google Analytics', 'Remembers your visit as you move between pages. Only if you accept.', '2 years'),
-      ('supplyville.cookies', 'Supplyville (storage)', 'Remembers whether you accepted or declined cookies.', 'Until you delete it'), ('citybuilder.lang<br>citybuilder.settings<br>citybuilder.tutorial', 'Supplyville (storage)', 'Remembers the language, options and tutorial of the demo.', 'Until you delete it')],
+      ('supplyville.cookies', 'Supplyville (storage)', 'Remembers whether you accepted or declined cookies.', 'Until you delete it'), ('supplyville.beta', 'Supplyville (storage)', 'Remembers that you have already seen the beta tester window, so it does not open again.', 'Until you delete it'), ('citybuilder.lang<br>citybuilder.settings<br>citybuilder.tutorial', 'Supplyville (storage)', 'Remembers the language, options and tutorial of the demo.', 'Until you delete it')],
   ck_ch='Your choice', ck_st=('You have not chosen yet: Google Analytics cookies are off.', 'You have accepted Google Analytics cookies.', 'You have declined Google Analytics cookies.'), yes='Accept', no='Decline',
   ck_del='You can also delete cookies and storage in your browser settings.',
   out_h='Outside the European Union', out='Google and GitHub are companies in the United States, and Web3Forms works from India. When your data leaves the European Union, these services apply the safeguards set out in the GDPR, such as standard contractual clauses.',
@@ -99,7 +102,7 @@ if not OWNER:
     T['en'].update(who_h='Contact', who=f'For anything about your data on www.supplyville.com, write to {MAIL}.')
 
 def art(l):
-    t = T[l]; cards = ''.join('<div class="use"><h3>' + w[0] + '</h3><dl>' + ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in zip(t['lab'], w[1:])) + '</dl></div>' for w in t['what'])
+    t = T[l]; cards = ''.join(f'<div class="use{" beta" if i == 1 else ""}"><h3>' + w[0] + '</h3><dl>' + ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in zip(t['lab'], w[1:])) + '</dl></div>' for i, w in enumerate(t['what']))   # .beta: qui porta il link …/privacidad/#beta
     rows = ''.join('<tr>' + ''.join((f'<th scope="row" data-l="{t["ck_lab"][i]}"><code>{c}</code></th>' if i == 0 else f'<td data-l="{t["ck_lab"][i]}">{c}</td>') for i, c in enumerate(r)) + '</tr>' for r in t['ck'])
     st = ''.join(f'<span data-s="{k}"{"" if i == 0 else " hidden"}>{x}</span>' for i, (k, x) in enumerate(zip(['', 'yes', 'no'], t['ck_st'])))
     return f'''<article lang="{l}" data-title="{t['title']}"{'' if l == 'es' else ' hidden'}>
@@ -131,7 +134,7 @@ a{color:#1a4fb8;text-underline-offset:3px;overflow-wrap:anywhere}.back{display:i
 h1{margin:14px 0 6px;font:400 clamp(22px,5vw,36px)/1.4 'Press Start 2P',monospace;color:#111}.upd{margin:0 0 24px;color:#5b6074;font-size:15px}
 section{margin:0 0 36px;scroll-margin-top:80px}h2{margin:0 0 10px;font:900 25px/1.25 Inter,sans-serif;color:#111}h3{margin:0 0 10px;font:900 18px/1.3 Inter,sans-serif;color:#111}p{margin:0 0 12px}
 .box,.use{background:#fff;border:3px solid #111;border-radius:14px;box-shadow:5px 5px 0 #111;padding:20px 22px}.short{border-top:12px solid #ffd23f}.short ul{margin:0;padding-left:22px}.short li{margin:6px 0}
-.use{margin:0 0 18px}dl{margin:0}dl div{display:grid;grid-template-columns:150px 1fr;gap:4px 16px;padding:9px 0;border-top:1px solid #e3dcc6}dl div:first-child{border-top:0;padding-top:0}dl div:last-child{padding-bottom:0}dt{font-weight:800;font-size:15px;line-height:1.7}dd{margin:0}
+.use{margin:0 0 18px;scroll-margin-top:80px}dl{margin:0}dl div{display:grid;grid-template-columns:150px 1fr;gap:4px 16px;padding:9px 0;border-top:1px solid #e3dcc6}dl div:first-child{border-top:0;padding-top:0}dl div:last-child{padding-bottom:0}dt{font-weight:800;font-size:15px;line-height:1.7}dd{margin:0}
 table{width:100%;margin:0 0 20px;border-collapse:separate;border-spacing:0;background:#fff;border:3px solid #111;border-radius:14px;overflow:hidden;font-size:15px;line-height:1.5}
 th,td{padding:12px 14px;text-align:left;vertical-align:top;border-top:1px solid #e3dcc6}thead th{border-top:0;background:#1c1e30;color:#fff;font-weight:800}code{font:600 14px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
 .choice{margin:0 0 16px}.btns{display:flex;gap:14px;flex-wrap:wrap}.btns button{flex:1 1 140px;min-height:48px;border:3px solid #111;border-radius:8px;box-shadow:3px 3px 0 #111;background:#fff;color:#111;font:900 16px Inter,sans-serif;cursor:pointer}.btns button[aria-pressed=true]{background:#ffd23f}
@@ -142,7 +145,7 @@ table,tbody,tr,th,td{display:block}thead{display:none}tr{padding:12px 14px;borde
 @media print{header,.back,.btns{display:none}}'''
 JS = '''(function(){var K='supplyville.cookies',arts=[].slice.call(document.querySelectorAll('article')),bt=[].slice.call(document.querySelectorAll('.langs button'));
 function get(){try{return localStorage.getItem(K)||''}catch(e){return''}}
-function show(l,go){if(!/^(es|it|en)$/.test(l))l='es';arts.forEach(function(a){a.hidden=a.lang!==l;if(!a.hidden)document.title=a.dataset.title+' – Supplyville'});document.documentElement.lang=l;document.querySelector('.brand').href='../'+(l==='es'?'':l+'/');bt.forEach(function(b){b.classList.toggle('on',b.dataset.lang===l);b.setAttribute('aria-pressed',b.dataset.lang===l)});if(go&&location.hash==='#cookies')document.querySelector('article:not([hidden]) .ck').scrollIntoView()}
+function show(l,go){if(!/^(es|it|en)$/.test(l))l='es';arts.forEach(function(a){a.hidden=a.lang!==l;if(!a.hidden)document.title=a.dataset.title+' – Supplyville'});document.documentElement.lang=l;document.querySelector('.brand').href='../'+(l==='es'?'':l+'/');bt.forEach(function(b){b.classList.toggle('on',b.dataset.lang===l);b.setAttribute('aria-pressed',b.dataset.lang===l)});var h={'#cookies':'.ck','#beta':'.beta'}[location.hash];if(go&&h)document.querySelector('article:not([hidden]) '+h).scrollIntoView()}
 function state(){var v=get();document.querySelectorAll('[data-s]').forEach(function(e){e.hidden=e.dataset.s!==v});document.querySelectorAll('[data-c]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.c===v)})}
 bt.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.lang)})});
 document.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){try{localStorage.setItem(K,b.dataset.c)}catch(e){}
