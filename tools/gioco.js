@@ -29,6 +29,9 @@ function demo() {
   const g = estrai('sito'), out = path.join(g.dir, '..', 'demo');
   execFileSync('node', [path.join(g.dir, 'tools/build-demo.js'), out], { stdio: 'inherit', env: { ...process.env, NODE_PATH: [process.env.NODE_PATH, '/opt/npm-tools/node_modules'].filter(Boolean).join(':') } });
   if (!fs.readFileSync(path.join(out, 'index.html'), 'utf8').includes('SUPPLY_DEMO = true')) throw new Error('non è la demo: sul sito il gioco completo NON deve andare');
+  // dal 01/01/2027 nei file della demo il codice del gioco completo non c'è (city-builder/tools/demo-cut.js): se ricompare ci si ferma
+  const js = fs.readdirSync(path.join(out, 'js')).map(f => fs.readFileSync(path.join(out, 'js', f), 'utf8')).join('\n'), left = ['serializeGame', 'cheatUnlockAll', 'makemoney', 'airCruisePath', 'buildMetroNet', 'drawOfficeTower3', 'drawNuclearPlant1', 'drawCollider6', 'drawApCoaster', 'openParkEditor'].filter(x => js.includes(x));
+  if (left.length || fs.readFileSync(path.join(out, 'index.html'), 'utf8').includes('DEMO INTERA')) throw new Error('la demo ha dentro pezzi del gioco completo: ' + left.join(', '));
   fs.rmSync(path.join(R, 'jugar'), { recursive: true, force: true }); fs.cpSync(out, path.join(R, 'jugar'), { recursive: true }); fs.writeFileSync(path.join(R, 'jugar/commit.txt'), g.c + '\n');
   g.via(); console.log('jugar/ = demo dal commit', g.c.slice(0, 8));
 }
