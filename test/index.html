@@ -42,9 +42,9 @@ button:disabled{opacity:.6}
 </form>
 <button id="play" type="button" hidden>▶ Gioca</button>
 <p id="st" role="status" aria-live="polite"></p>
-<label class="demo" id="lf" tabindex="0">Porta le partite da un file<input id="file" type="file" accept=".json,application/json" multiple hidden></label>
+<label class="demo" id="lf" tabindex="0" hidden>Porta le partite da un file<input id="file" type="file" accept=".json,application/json" multiple hidden></label>
 <a class="demo" id="skip" href="/test/" hidden>Entra senza portare partite</a>
-<a class="demo" href="/">Non hai la password? Prova la demo</a>
+<a class="demo" id="demo" href="/">Non hai la password? Prova la demo</a>
 </main>
 <script>
 // Il gioco completo sta in gioco.bin, cifrato (tools/gioco.js spiega come): senza password non si apre. Qui dentro non c'è niente di segreto.
@@ -52,25 +52,48 @@ button:disabled{opacity:.6}
   'use strict';
   var KEY = 'supplyville.test', SAVES = 'citybuilder.saves.v1', $ = function (i) { return document.getElementById(i); }, S = window.crypto && crypto.subtle;
   // il link vecchio, da cui arrivano le partite salvate (pulsante "Porta le partite nel link nuovo", tools/trasloco.js di city-builder)
+  // password personali dei beta tester (beta-xxxx-xxxx-xxxx): le controlla la tabella Google (tools/beta-tester.gs), che dà la chiave solo a chi non è bloccato.
+  // Su questo dispositivo resta 'beta:<password>:<chiave>'; a ogni ingresso si ricontrolla, e se Google non risponde si entra lo stesso
+  var BETA_URL = '';
+  var TX = {
+    it: { h: 'Versione di prova', p: 'Serve la password. Si scrive una volta sola: poi questo dispositivo se la ricorda.', go: 'Entra', play: '▶ Gioca', demo: 'Non hai la password? Prova la demo', load: 'Carico il gioco…', check: 'Controllo…', bad: 'Password sbagliata. Controlla e riprova.', off: 'Questa password non funziona più. Se pensi che sia un errore, rispondi all\'email con cui l\'hai ricevuta.', net: 'Non riesco a scaricare il gioco. Controlla la connessione e riprova.', err: 'Qualcosa non va: ricarica la pagina.', old: 'Questo browser è troppo vecchio: aggiornalo e riprova.' },
+    es: { h: 'Versión de prueba', p: 'Hace falta la contraseña. Se escribe una sola vez: este dispositivo la recuerda.', go: 'Entrar', play: '▶ Jugar', demo: '¿No tienes contraseña? Prueba la demo', load: 'Cargando el juego…', check: 'Comprobando…', bad: 'Contraseña incorrecta. Revísala e inténtalo de nuevo.', off: 'Esta contraseña ya no funciona. Si crees que es un error, responde al correo con el que la recibiste.', net: 'No se puede descargar el juego. Revisa la conexión e inténtalo de nuevo.', err: 'Algo no va bien: recarga la página.', old: 'Este navegador es demasiado antiguo: actualízalo e inténtalo de nuevo.' },
+    en: { h: 'Test version', p: 'You need the password. You type it only once: this device remembers it.', go: 'Enter', play: '▶ Play', demo: 'No password? Try the demo', load: 'Loading the game…', check: 'Checking…', bad: 'Wrong password. Check it and try again.', off: 'This password no longer works. If you think this is a mistake, reply to the email you got it in.', net: 'The game cannot be downloaded. Check your connection and try again.', err: 'Something went wrong: reload the page.', old: 'This browser is too old: update it and try again.' }
+  };
   var OLD = location.hostname === 'localhost' ? 'http://localhost:8766' : 'https://flattfall.github.io', porta = /[?&]porta=1/.test(location.search);
   var un = function (t) { return Uint8Array.from(atob(t), function (c) { return c.charCodeAt(0); }); }, b64 = function (b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b))); };
   var say = function (t, c) { $('st').textContent = t; $('st').className = c || ''; };
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return false; } };
   var json = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('rete'); return r.json(); }); };
+  // lingua: quella del link dell'email (?l=), poi quella già scelta nel gioco, poi quella del browser; il gioco parte nella stessa
+  var L = (/[?&]l=(es|it|en)\b/.exec(location.search) || [])[1], GL = 'citybuilder.lang';
+  if (L && !get(GL)) set(GL, L);
+  L = L || get(GL) || String(navigator.language).slice(0, 2); if (!TX[L]) L = 'en';
+  var t = function (k) { return TX[L][k]; };
+  document.documentElement.lang = L; $('h').textContent = t('h'); $('p').textContent = t('p'); $('go').textContent = t('go'); $('play').textContent = t('play'); $('demo').textContent = t('demo'); $('demo').href = L === 'es' ? '/' : '/' + L + '/';
+  document.querySelector('label[for=pw]').textContent = L === 'es' ? 'Contraseña' : 'Password';
   var K = null, chiave = function () { return K || (K = json('/test/chiave.json').catch(function (e) { K = null; throw e; })); };
 
+  var bin = function (g) { return '/test/gioco.bin?v=' + g.commit.slice(0, 8) + g.iv.replace(/\W/g, ''); };
   // password → chiave che apre la chiave privata (600.000 giri: circa un secondo sul telefono, una volta sola)
   async function daPassword(pw) {
     var k = await chiave(), base = await S.importKey('raw', new TextEncoder().encode(pw.toLowerCase().replace(/[^a-z0-9]/g, '')), 'PBKDF2', false, ['deriveBits']);
     return new Uint8Array(await S.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: un(k.salt), iterations: k.iter }, base, 256));
   }
-  async function apri(raw) {
-    var k = await chiave(), w = await S.importKey('raw', raw, 'AES-GCM', false, ['decrypt']), p8;
-    try { p8 = await S.decrypt({ name: 'AES-GCM', iv: un(k.iv) }, w, un(k.priv)); } catch (e) { throw new Error('password'); }
-    set(KEY, b64(raw)); say('Carico il gioco…');
+  var norma = function (p) { return p.toLowerCase().replace(/[^a-z0-9]/g, ''); }, personale = function (p) { return /^beta[a-z0-9]{12}$/.test(norma(p)); };
+  async function daServer(p, ms) {   // → chiave; errore 'password' = sbagliata o bloccata, 'rete' = non si sa
+    var ac = new AbortController(), x = setTimeout(function () { ac.abort(); }, ms), r;
+    try { r = await (await fetch(BETA_URL, { method: 'POST', body: JSON.stringify({ a: 'entra', p: norma(p) }), credentials: 'omit', signal: ac.signal })).json(); } catch (e) { throw new Error('rete'); } finally { clearTimeout(x); }
+    if (r.ok && r.k) return r.k;
+    throw new Error(r.errore === 'password' ? 'password' : 'rete');
+  }
+  async function apri(raw, beta) {
+    var k = await chiave(), w = await S.importKey('raw', raw, 'AES-GCM', false, ['decrypt']), b = beta ? k.beta || {} : k, p8;
+    try { p8 = await S.decrypt({ name: 'AES-GCM', iv: un(b.iv) }, w, un(b.priv)); } catch (e) { throw new Error('password'); }
+    set(KEY, beta ? 'beta:' + norma(beta) + ':' + b64(raw) : b64(raw)); say(t('load'));
     var priv = await S.importKey('pkcs8', p8, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']), g = await json('/test/gioco.json');
     var ck = await S.importKey('raw', await S.decrypt({ name: 'RSA-OAEP' }, priv, un(g.k)), 'AES-GCM', false, ['decrypt']);
-    var r = await fetch('/test/gioco.bin?v=' + g.commit.slice(0, 8) + g.iv.replace(/\W/g, '')); if (!r.ok) throw new Error('rete');
+    var r = await fetch(bin(g)); if (!r.ok) throw new Error('rete');
     var gz = await S.decrypt({ name: 'AES-GCM', iv: un(g.iv) }, ck, await r.arrayBuffer());
     var html = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
     if (location.search) history.replaceState(null, '', '/test/');
@@ -78,11 +101,16 @@ button:disabled{opacity:.6}
   }
   function modulo() { $('f').hidden = false; $('play').hidden = true; }
   function errore(e) {
-    if (e.message === 'password') { set(KEY, null); modulo(); say('Password sbagliata. Controlla e riprova.', 'bad'); $('pw').select(); }
-    else { if (get(KEY)) $('play').hidden = false; else modulo(); say(e.message === 'rete' || e instanceof TypeError ? 'Non riesco a scaricare il gioco. Controlla la connessione e riprova.' : 'Qualcosa non va: ricarica la pagina.', 'bad'); }
+    if (e.message === 'password') { var gia = get(KEY); set(KEY, null); modulo(); say(t(gia ? 'off' : 'bad'), 'bad'); $('pw').select(); }
+    else { if (get(KEY)) $('play').hidden = false; else modulo(); say(t(e.message === 'rete' || e instanceof TypeError ? 'net' : 'err'), 'bad'); }
     $('go').disabled = $('play').disabled = false;
   }
-  function entra() { var r = get(KEY); $('play').disabled = true; $('h').textContent = 'Supplyville'; say('Carico il gioco…'); apri(un(r)).catch(errore); }
+  function entra() {
+    var r = get(KEY), b = /^beta:(\w+):(.+)$/.exec(r); $('play').disabled = true; $('h').textContent = 'Supplyville'; say(t('load'));
+    if (!b) return apri(un(r)).catch(errore);
+    json('/test/gioco.json').then(function (g) { return fetch(bin(g)); }).catch(function () {});   // intanto si scarica
+    daServer(b[1], 6000).catch(function (e) { if (e.message === 'password') throw e; return b[2]; }).then(function (k) { return apri(un(k), b[1]); }).catch(errore);
+  }
 
   // ---------- partite salvate che arrivano dal link vecchio ----------
   function unisci(arr) {
@@ -131,11 +159,12 @@ button:disabled{opacity:.6}
 
   $('f').addEventListener('submit', function (e) {
     e.preventDefault(); if (!$('pw').value.trim()) { $('pw').focus(); return; }
-    $('go').disabled = true; say('Controllo…'); daPassword($('pw').value).then(apri).catch(errore);
+    var p = $('pw').value; $('go').disabled = true; say(t('check'));
+    (BETA_URL && personale(p) ? daServer(p, 15000).then(function (k) { return apri(un(k), p); }) : daPassword(p).then(function (r) { return apri(r); })).catch(errore);
   });
   $('play').addEventListener('click', entra);
-  if (!S || !window.DecompressionStream || !window.TextEncoder) { $('p').hidden = true; say('Questo browser è troppo vecchio: aggiornalo e riprova.', 'bad'); }
-  else if (porta) ricevi();
+  if (!S || !window.DecompressionStream || !window.TextEncoder) { $('p').hidden = true; say(t('old'), 'bad'); }
+  else if (porta) { $('lf').hidden = false; ricevi(); }
   else if (get(KEY)) { $('p').hidden = true; entra(); }
   else { modulo(); chiave().catch(function () {}); }
 })();

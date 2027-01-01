@@ -3,6 +3,9 @@
 //   node tools/gioco.js demo      jugar/  = la demo, dal ramo `sito` di city-builder (SOLO quando lo dice l'utente)
 //   node tools/gioco.js test      test/   = il gioco completo cifrato, dal ramo `main`: il link di prova dell'utente, si apre con la password
 //   node tools/gioco.js chiave    password nuova (la scrive qui, una volta sola: NON va messa in nessun file) e poi `test`
+//   node tools/gioco.js beta      fa aprire il gioco anche alle password personali dei beta tester. Servono PW= (password dell'utente) e
+//                                 BETA= (la CHIAVE che scrive mostraChiave() nel programma della tabella, tools/beta-tester.gs). Una volta sola:
+//                                 si rifà dopo `chiave`, o se la tabella cambia CHIAVE (così si buttano fuori tutti i dispositivi)
 // city-builder si cerca in ../city-builder (o CB=cartella). Poi: git add -A && git commit && git push (vedi CLAUDE.md, "GIOCO SUL SITO").
 //
 // Come è protetto test/: ogni pubblicazione ha una chiave a caso (AES-256-GCM) che cifra la pagina intera del gioco; la chiave è chiusa con la
@@ -59,5 +62,14 @@ async function chiave() {
   fs.writeFileSync(path.join(T, 'chiave.json'), JSON.stringify({ iter: ITER, salt: b64(salt), iv: b64(iv), priv: b64(await S.encrypt({ name: 'AES-GCM', iv }, wrap, await S.exportKey('pkcs8', kp.privateKey))), pub: b64(await S.exportKey('spki', kp.publicKey)) }) + '\n');
   console.log('password nuova (dirla SOLO all\'utente):', pw);
 }
+// seconda serratura: la stessa chiave privata chiusa anche con la CHIAVE della tabella, che la dà solo a chi ha una password personale buona
+async function beta() {
+  const f = path.join(T, 'chiave.json'), K = JSON.parse(fs.readFileSync(f, 'utf8')), B = Buffer.from(process.env.BETA || '', 'base64'), pw = (process.env.PW || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (B.length !== 32 || !pw) throw new Error('servono PW= e BETA= (32 byte in base64)');
+  const base = await S.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']), un = await S.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: Buffer.from(K.salt, 'base64'), iterations: K.iter }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const p8 = await S.decrypt({ name: 'AES-GCM', iv: Buffer.from(K.iv, 'base64') }, un, Buffer.from(K.priv, 'base64')).catch(() => { throw new Error('password sbagliata'); }), iv = rnd(12);
+  K.beta = { iv: b64(iv), priv: b64(await S.encrypt({ name: 'AES-GCM', iv }, await S.importKey('raw', B, 'AES-GCM', false, ['encrypt']), p8)) };
+  fs.writeFileSync(f, JSON.stringify(K) + '\n'); console.log('chiave.json: ora aprono anche le password personali');
+}
 module.exports = { pagina };
-if (require.main === module) (async () => { const c = process.argv[2]; if (c === 'demo') demo(); else if (c === 'test') await test(); else if (c === 'chiave') { await chiave(); await test(true); } else { console.log('uso: node tools/gioco.js demo | test | chiave'); process.exit(1); } })().catch(e => { console.error('ERRORE:', e.message); process.exit(1); });
+if (require.main === module) (async () => { const c = process.argv[2]; if (c === 'demo') demo(); else if (c === 'test') await test(); else if (c === 'chiave') { await chiave(); await test(true); console.log('ATTENZIONE: le password dei beta tester non aprono più finché non si rifà `beta`'); } else if (c === 'beta') await beta(); else { console.log('uso: node tools/gioco.js demo | test | chiave | beta'); process.exit(1); } })().catch(e => { console.error('ERRORE:', e.message); process.exit(1); });

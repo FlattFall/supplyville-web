@@ -195,13 +195,21 @@ async function sendMail(data) {   // dà errore se il messaggio non è partito
 // ---------- Beta tester (richiesta dell'utente, 01/01/2027): il modulo si apre appena si entra nella pagina ----------
 // Una volta sola per browser: 'supplyville.beta' = 'no' (chiuso) | 'si' (inviato). Si riapre dal fondo pagina o con …/#beta (link per i social).
 // Nella pagina di prova (ADDR vuoto) si apre sempre. Chi arriva con un link a un punto preciso (…/#contacto) non lo vede: cercava quello.
-// Arriva nella stessa posta dei contatti, con [Beta tester] nell'oggetto: i 250 messaggi al mese di Web3Forms sono in tutto.
+// Ogni iscrizione è una riga della tabella Google "Supplyville – Beta tester" dell'account del gioco (programma: tools/beta-tester.gs). Se la tabella non
+// risponde arriva per email come i contatti, con [Beta tester] nell'oggetto (lì contano i 250 messaggi al mese di Web3Forms) e va aggiunta a mano.
+const BETA_URL = '';   // indirizzo dell'App web; lo stesso è in test/index.html
 {
   Object.assign(ES, { 'bt.dp': 'Gracias, {n}. Te escribiremos a {m} cuando haya algo que probar.', 'bt.e.name': 'Escribe tu nombre.', 'bt.e.email': 'Revisa tu correo: falta algo.', 'bt.e.plays': 'Elige dónde juegas.', 'bt.e.ok': 'Marca la casilla para que podamos escribirte.', 'bt.err': 'No se ha enviado: el servicio no responde. Mándalo desde tu correo, ya está todo preparado.' });
   const $ = id => document.getElementById(id), T = k => TEXT[CUR_LANG][k], KEY = 'supplyville.beta', HASH = '#beta';
   const win = $('beta-win'), form = $('bt-form'), done = $('bt-done'), st = $('bt-st'), send = $('bt-send'), alt = $('bt-alt'), F = form.elements;
   const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, set = v => { try { localStorage.setItem(KEY, v); } catch (e) { /* si aprirà anche la prossima volta */ } };
   let busy = false;
+  async function toSheet(d) {   // true = scritto nella tabella. Testo semplice: con application/json il browser chiederebbe prima un permesso che Google non dà
+    if (!BETA_URL) return false;
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), WAIT);
+    try { const r = await fetch(BETA_URL, { method: 'POST', body: JSON.stringify(d), credentials: 'omit', signal: ac.signal }); return (await r.json()).ok === true; }
+    catch (e) { return false; } finally { clearTimeout(t); }
+  }
   const say = (k, bad) => { st.textContent = k ? T(k) : ''; st.className = 'ct-st' + (bad ? ' bad' : ''); };
   function open() {
     if (win.open || !win.showModal) return;
@@ -229,7 +237,7 @@ async function sendMail(data) {   // dà errore se il messaggio non è partito
     busy = true; send.disabled = true; alt.hidden = true; say('ct.sending');
     const subject = 'Supplyville - [Beta tester] ' + name + ' · ' + plays;
     try {
-      if (!F._honey.value) await sendMail({ subject, name, email, juega_en: plays, idioma: CUR_LANG, message: 'Quiere ser beta tester. Juega en: ' + plays + '. Ha aceptado que le escribamos sobre la beta y dice que tiene 14 años o más.' });
+      if (!F._honey.value && !await toSheet({ a: 'iscrivi', name, email, plays, lang: CUR_LANG, ok: true })) await sendMail({ subject, name, email, juega_en: plays, idioma: CUR_LANG, message: 'Quiere ser beta tester. Juega en: ' + plays + '. Ha aceptado que le escribamos sobre la beta y dice que tiene 14 años o más.' });
       set('si'); $('bt-dp').textContent = T('bt.dp').replace('{n}', () => name).replace('{m}', () => email);
       form.reset(); say(''); form.hidden = true; done.hidden = false; win.scrollTop = 0; $('bt-dh').focus({ preventScroll: true });
     } catch (x) {
