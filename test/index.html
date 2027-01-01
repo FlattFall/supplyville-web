@@ -23,7 +23,7 @@ h1{margin:0 0 6px;font-size:22px;line-height:1.25;color:#111}p{margin:0 0 16px}
 label{display:block;margin:0 0 6px;text-align:left;font-weight:800;font-size:15px}
 input{width:100%;height:52px;padding:0 14px;border:3px solid #111;border-radius:8px;background:#fff;color:#111;font:700 20px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
 #lf.b{text-align:center}button,#lf.b{display:block;width:100%;min-height:54px;margin:14px 0 0;padding:12px;border:3px solid #111;border-radius:8px;box-shadow:4px 4px 0 #111;background:#ffd23f;color:#111;font:900 18px/1.3 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
-button:disabled{opacity:.6}
+button:disabled{opacity:.6}button.no{background:#fff;font-weight:700}
 #st{min-height:26px;margin:14px 0 0;font-weight:700}#st.bad{color:#b3261e}#st.ok{color:#1b7a3a}
 .demo{display:table;margin:12px auto 0;color:#1a4fb8;font-size:15px;font-weight:500;text-align:center;text-decoration:underline;cursor:pointer}
 :focus-visible{outline:3px solid #2d7ff9;outline-offset:2px}
@@ -41,6 +41,7 @@ button:disabled{opacity:.6}
 <button id="go">Entra</button>
 </form>
 <button id="play" type="button" hidden>▶ Gioca</button>
+<div id="q" hidden><button id="qs" type="button"></button><button id="qn" type="button" class="no"></button></div>
 <p id="st" role="status" aria-live="polite"></p>
 <label class="demo" id="lf" tabindex="0" hidden>Porta le partite da un file<input id="file" type="file" accept=".json,application/json" multiple hidden></label>
 <a class="demo" id="skip" href="/test/" hidden>Entra senza portare partite</a>
@@ -53,13 +54,15 @@ button:disabled{opacity:.6}
   var KEY = 'supplyville.test', SAVES = 'citybuilder.saves.v1', $ = function (i) { return document.getElementById(i); }, S = window.crypto && crypto.subtle;
   // il link vecchio, da cui arrivano le partite salvate (pulsante "Porta le partite nel link nuovo", tools/trasloco.js di city-builder)
   // password personali dei beta tester (beta-xxxx-xxxx-xxxx): le controlla la tabella Google (tools/beta-tester.gs), che dà la chiave solo a chi non è bloccato.
-  // Su questo dispositivo resta 'beta:<password>:<chiave>'; a ogni ingresso si ricontrolla, e se Google non risponde si entra lo stesso
+  // Su questo dispositivo resta 'beta:<password>:<chiave>:<s|n>' (s = possiamo salvare come gioca, partite.js); a ogni ingresso si ricontrolla, e se Google non risponde si entra lo stesso
   var BETA_URL = 'https://script.google.com/macros/s/AKfycbxYnMYzwSLGSOCV3Bl8lI2oV2ViZHUPo0-V1sLO2oNvtgMmiHoaLAoSeGemWHh2XlNA/exec';
   var TX = {
-    it: { h: 'Versione di prova', p: 'Serve la password. Si scrive una volta sola: poi questo dispositivo se la ricorda.', go: 'Entra', play: '▶ Gioca', demo: 'Non hai la password? Prova la demo', load: 'Carico il gioco…', check: 'Controllo…', bad: 'Password sbagliata. Controlla e riprova.', off: 'Questa password non funziona più. Se pensi che sia un errore, rispondi all\'email con cui l\'hai ricevuta.', net: 'Non riesco a scaricare il gioco. Controlla la connessione e riprova.', err: 'Qualcosa non va: ricarica la pagina.', old: 'Questo browser è troppo vecchio: aggiornalo e riprova.' },
-    es: { h: 'Versión de prueba', p: 'Hace falta la contraseña. Se escribe una sola vez: este dispositivo la recuerda.', go: 'Entrar', play: '▶ Jugar', demo: '¿No tienes contraseña? Prueba la demo', load: 'Cargando el juego…', check: 'Comprobando…', bad: 'Contraseña incorrecta. Revísala e inténtalo de nuevo.', off: 'Esta contraseña ya no funciona. Si crees que es un error, responde al correo con el que la recibiste.', net: 'No se puede descargar el juego. Revisa la conexión e inténtalo de nuevo.', err: 'Algo no va bien: recarga la página.', old: 'Este navegador es demasiado antiguo: actualízalo e inténtalo de nuevo.' },
-    en: { h: 'Test version', p: 'You need the password. You type it only once: this device remembers it.', go: 'Enter', play: '▶ Play', demo: 'No password? Try the demo', load: 'Loading the game…', check: 'Checking…', bad: 'Wrong password. Check it and try again.', off: 'This password no longer works. If you think this is a mistake, reply to the email you got it in.', net: 'The game cannot be downloaded. Check your connection and try again.', err: 'Something went wrong: reload the page.', old: 'This browser is too old: update it and try again.' }
+    it: { h: 'Versione di prova', p: 'Serve la password. Si scrive una volta sola: poi questo dispositivo se la ricorda.', go: 'Entra', play: '▶ Gioca', demo: 'Non hai la password? Prova la demo', load: 'Carico il gioco…', check: 'Controllo…', bad: 'Password sbagliata. Controlla e riprova.', off: 'Questa password non funziona più. Se pensi che sia un errore, rispondi all\'email con cui l\'hai ricevuta.', net: 'Non riesco a scaricare il gioco. Controlla la connessione e riprova.', err: 'Qualcosa non va: ricarica la pagina.', qh: 'Ci aiuti a migliorare il gioco?', qp: 'Mentre giochi salviamo come costruisci la tua città: edifici, soldi, durata delle partite, dispositivo, errori e una copia della città. La vediamo solo noi.', qs: 'Va bene, gioca', qn: 'No, grazie', old: 'Questo browser è troppo vecchio: aggiornalo e riprova.' },
+    es: { h: 'Versión de prueba', p: 'Hace falta la contraseña. Se escribe una sola vez: este dispositivo la recuerda.', go: 'Entrar', play: '▶ Jugar', demo: '¿No tienes contraseña? Prueba la demo', load: 'Cargando el juego…', check: 'Comprobando…', bad: 'Contraseña incorrecta. Revísala e inténtalo de nuevo.', off: 'Esta contraseña ya no funciona. Si crees que es un error, responde al correo con el que la recibiste.', net: 'No se puede descargar el juego. Revisa la conexión e inténtalo de nuevo.', err: 'Algo no va bien: recarga la página.', qh: '¿Nos ayudas a mejorar el juego?', qp: 'Mientras juegas guardamos cómo construyes tu ciudad: edificios, dinero, duración de las partidas, dispositivo, errores y una copia de la ciudad. Solo la vemos nosotros.', qs: 'Vale, a jugar', qn: 'No, gracias', old: 'Este navegador es demasiado antiguo: actualízalo e inténtalo de nuevo.' },
+    en: { h: 'Test version', p: 'You need the password. You type it only once: this device remembers it.', go: 'Enter', play: '▶ Play', demo: 'No password? Try the demo', load: 'Loading the game…', check: 'Checking…', bad: 'Wrong password. Check it and try again.', off: 'This password no longer works. If you think this is a mistake, reply to the email you got it in.', net: 'The game cannot be downloaded. Check your connection and try again.', err: 'Something went wrong: reload the page.', qh: 'Will you help us improve the game?', qp: 'While you play we save how you build your city: buildings, money, how long you play, your device, errors and a copy of the city. Only we can see it.', qs: 'Sure, let\'s play', qn: 'No, thanks', old: 'This browser is too old: update it and try again.' }
   };
+  // ?citta=<id>#v=<codice>: la città di un beta tester (pulsante della pagina "Come giocano", il codice ce l'ha solo la tabella)
+  var ci = /[?&]citta=([a-z0-9]+)/.exec(location.search), cv = /^#v=([\w-]+)$/.exec(location.hash), VEDI = ci && cv ? { url: BETA_URL, id: ci[1], k: cv[1] } : null;
   var OLD = location.hostname === 'localhost' ? 'http://localhost:8766' : 'https://flattfall.github.io', porta = /[?&]porta=1/.test(location.search);
   var un = function (t) { return Uint8Array.from(atob(t), function (c) { return c.charCodeAt(0); }); }, b64 = function (b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b))); };
   var say = function (t, c) { $('st').textContent = t; $('st').className = c || ''; };
@@ -81,35 +84,48 @@ button:disabled{opacity:.6}
     return new Uint8Array(await S.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: un(k.salt), iterations: k.iter }, base, 256));
   }
   var norma = function (p) { return p.toLowerCase().replace(/[^a-z0-9]/g, ''); }, personale = function (p) { return /^beta[a-z0-9]{12}$/.test(norma(p)); };
-  async function daServer(p, ms) {   // → chiave; errore 'password' = sbagliata o bloccata, 'rete' = non si sa
+  async function daServer(p, ms) {   // → { k: chiave, d: 'Sì' | 'No' | '' = non ha ancora risposto }; errore 'password' = sbagliata o bloccata, 'rete' = non si sa
     var ac = new AbortController(), x = setTimeout(function () { ac.abort(); }, ms), r;
     try { r = await (await fetch(BETA_URL, { method: 'POST', body: JSON.stringify({ a: 'entra', p: norma(p) }), credentials: 'omit', signal: ac.signal })).json(); } catch (e) { throw new Error('rete'); } finally { clearTimeout(x); }
-    if (r.ok && r.k) return r.k;
+    if (r.ok && r.k) return r;
     throw new Error(r.errore === 'password' ? 'password' : 'rete');
   }
-  async function apri(raw, beta) {
+  // la prima volta, se non l'ha già detto nel formulario: possiamo salvare come giochi? (partite.js)
+  function chiedi(r, p) {
+    if (r.d || VEDI) return Promise.resolve(r.d);
+    return new Promise(function (ok) {
+      $('h').textContent = t('qh'); $('p').textContent = t('qp'); $('p').hidden = false; $('f').hidden = $('play').hidden = $('demo').hidden = true; say(''); $('qs').textContent = t('qs'); $('qn').textContent = t('qn'); $('q').hidden = false; $('qs').focus();
+      var f = function (v) { return function () { $('q').hidden = $('p').hidden = true; say(t('load')); fetch(BETA_URL, { method: 'POST', body: JSON.stringify({ a: 'dati', p: norma(p), v: v }), credentials: 'omit', keepalive: true }).catch(function () {}); ok(v); }; };
+      $('qs').onclick = f('Sì'); $('qn').onclick = f('No');
+    });
+  }
+  async function apri(raw, beta, dati) {
     var k = await chiave(), w = await S.importKey('raw', raw, 'AES-GCM', false, ['decrypt']), b = beta ? k.beta || {} : k, p8;
     try { p8 = await S.decrypt({ name: 'AES-GCM', iv: un(b.iv) }, w, un(b.priv)); } catch (e) { throw new Error('password'); }
-    set(KEY, beta ? 'beta:' + norma(beta) + ':' + b64(raw) : b64(raw)); say(t('load'));
+    set(KEY, beta ? 'beta:' + norma(beta) + ':' + b64(raw) + (dati ? ':' + (dati === 'Sì' ? 's' : 'n') : '') : b64(raw)); say(t('load'));
     var priv = await S.importKey('pkcs8', p8, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']), g = await json('/test/gioco.json');
     var ck = await S.importKey('raw', await S.decrypt({ name: 'RSA-OAEP' }, priv, un(g.k)), 'AES-GCM', false, ['decrypt']);
     var r = await fetch(bin(g)); if (!r.ok) throw new Error('rete');
     var gz = await S.decrypt({ name: 'AES-GCM', iv: un(g.iv) }, ck, await r.arrayBuffer());
     var html = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-    if (location.search) history.replaceState(null, '', '/test/');
+    if (location.search || location.hash) history.replaceState(null, '', '/test/');
+    if (VEDI || (beta && dati === 'Sì')) {   // come giocano i beta tester, o la città di uno di loro aperta dalla pagina "Come giocano"
+      if (VEDI) window.SV_VEDI = VEDI; else window.SV_BETA = { url: BETA_URL, p: norma(beta) };
+      var fine = html.lastIndexOf('</body>'); if (fine > 0) html = html.slice(0, fine) + '<script src="/test/partite.js?v=' + Math.floor(Date.now() / 6e5) + '"><\/script>' + html.slice(fine);
+    }
     document.open(); document.write(html); document.close();
   }
   function modulo() { $('f').hidden = false; $('play').hidden = true; }
   function errore(e) {
     if (e.message === 'password') { var gia = get(KEY); set(KEY, null); modulo(); say(t(gia ? 'off' : 'bad'), 'bad'); $('pw').select(); }
     else { if (get(KEY)) $('play').hidden = false; else modulo(); say(t(e.message === 'rete' || e instanceof TypeError ? 'net' : 'err'), 'bad'); }
-    $('go').disabled = $('play').disabled = false;
+    $('go').disabled = $('play').disabled = false; $('q').hidden = true;
   }
   function entra() {
-    var r = get(KEY), b = /^beta:(\w+):(.+)$/.exec(r); $('play').disabled = true; $('h').textContent = 'Supplyville'; say(t('load'));
+    var r = get(KEY), b = /^beta:(\w+):([^:]+)(?::(\w))?$/.exec(r); $('play').disabled = true; $('h').textContent = 'Supplyville'; say(t('load'));
     if (!b) return apri(un(r)).catch(errore);
     json('/test/gioco.json').then(function (g) { return fetch(bin(g)); }).catch(function () {});   // intanto si scarica
-    daServer(b[1], 6000).catch(function (e) { if (e.message === 'password') throw e; return b[2]; }).then(function (k) { return apri(un(k), b[1]); }).catch(errore);
+    daServer(b[1], 6000).catch(function (e) { if (e.message === 'password') throw e; return { k: b[2], d: b[3] === 's' ? 'Sì' : 'No' }; }).then(function (r) { return chiedi(r, b[1]).then(function (d) { return apri(un(r.k), b[1], d); }); }).catch(errore);
   }
 
   // ---------- partite salvate che arrivano dal link vecchio ----------
@@ -160,7 +176,7 @@ button:disabled{opacity:.6}
   $('f').addEventListener('submit', function (e) {
     e.preventDefault(); if (!$('pw').value.trim()) { $('pw').focus(); return; }
     var p = $('pw').value; $('go').disabled = true; say(t('check'));
-    (BETA_URL && personale(p) ? daServer(p, 15000).then(function (k) { return apri(un(k), p); }) : daPassword(p).then(function (r) { return apri(r); })).catch(errore);
+    (BETA_URL && personale(p) ? daServer(p, 15000).then(function (r) { return chiedi(r, p).then(function (d) { return apri(un(r.k), p, d); }); }) : daPassword(p).then(function (r) { return apri(r); })).catch(errore);
   });
   $('play').addEventListener('click', entra);
   if (!S || !window.DecompressionStream || !window.TextEncoder) { $('p').hidden = true; say(t('old'), 'bad'); }

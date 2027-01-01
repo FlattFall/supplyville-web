@@ -31,7 +31,7 @@ jobs:
       - name: Mai il gioco completo in chiaro sul sito
         run: |
           grep -q 'SUPPLY_DEMO = true' jugar/index.html
-          test "$(ls test | sort | tr '\n' ' ')" = "chiave.json gioco.bin gioco.json index.html manifest.json "
+          test "$(ls test | sort | tr '\n' ' ')" = "chiave.json gioco.bin gioco.json index.html manifest.json partite.js "
       - name: Prepara i file del sito
         run: mkdir site && cp -r index.html site.css site.js transport.json steps.json chains.json catalogo.json img fonts jugar test prueba privacidad it en robots.txt sitemap.xml CNAME .nojekyll site/
       - uses: actions/configure-pages@v5

@@ -36,7 +36,7 @@ const TEXT = {
     'ct.send': 'Invia messaggio', 'ct.sending': 'Invio in corso…', 'ct.ok': 'Messaggio inviato. Grazie di averci scritto!', 'ct.err': 'Non è partito: il servizio non risponde. Mandacelo dalla tua posta, il messaggio è già pronto.', 'ct.alt': '✉ Apri la mia posta', 'ct.need': 'Scrivi prima il messaggio.', 'ct.bad': 'Controlla la tua email: manca qualcosa.',
     'ct.priv': 'Titolare: {o}. Usiamo i tuoi dati solo per leggere il tuo messaggio e risponderti; ci arriva tramite {s}. Informazioni e diritti:', 'priv.link': 'Privacy e cookie', 'ck.more': 'Più informazioni',
     'bt.h': 'Vuoi diventare beta tester?', 'bt.p': 'Prova le novità di Supplyville prima di tutti e dicci cosa ne pensi.', 'bt.name': 'Nome', 'bt.mail': 'Email', 'bt.dev': 'Dove giochi?', 'bt.phone': 'Telefono', 'bt.pc': 'PC', 'bt.both': 'Tutti e due',
-    'bt.ok': 'Ho almeno 14 anni e accetto che Supplyville mi scriva per la beta.', 'bt.send': 'Voglio fare il beta tester', 'bt.no': 'Non adesso', 'bt.close': 'Chiudi', 'bt.foot': 'Diventa beta tester',
+    'bt.ok': 'Ho almeno 14 anni e accetto che Supplyville mi scriva per la beta e salvi come gioco.', 'bt.send': 'Voglio fare il beta tester', 'bt.no': 'Non adesso', 'bt.close': 'Chiudi', 'bt.foot': 'Diventa beta tester',
     'bt.dh': 'Sei nella lista!', 'bt.dp': 'Grazie, {n}. Ti scriveremo a {m} quando ci sarà qualcosa da provare.', 'bt.see': 'Guarda la pagina',
     'bt.e.name': 'Scrivi il tuo nome.', 'bt.e.email': 'Controlla la tua email: manca qualcosa.', 'bt.e.plays': 'Scegli dove giochi.', 'bt.e.ok': 'Spunta la casella, così possiamo scriverti.', 'bt.err': 'Non è partito: il servizio non risponde. Mandacelo dalla tua posta, è già tutto pronto.',
     'foot.rights': 'Tutti i diritti riservati.',
@@ -73,7 +73,7 @@ const TEXT = {
     'ct.send': 'Send message', 'ct.sending': 'Sending…', 'ct.ok': 'Message sent. Thanks for writing!', 'ct.err': 'It did not go through: the service is not responding. Send it from your own email, the message is ready.', 'ct.alt': '✉ Open my email', 'ct.need': 'Write your message first.', 'ct.bad': 'Check your email: something is missing.',
     'ct.priv': 'Controller: {o}. We only use your data to read your message and reply; it reaches us through {s}. Details and your rights:', 'priv.link': 'Privacy and cookies', 'ck.more': 'More information',
     'bt.h': 'Want to be a beta tester?', 'bt.p': 'Try what\'s new in Supplyville before anyone else and tell us what you think.', 'bt.name': 'Name', 'bt.mail': 'Email', 'bt.dev': 'Where do you play?', 'bt.phone': 'Phone', 'bt.pc': 'PC', 'bt.both': 'Both',
-    'bt.ok': 'I\'m 14 or older and Supplyville can email me about the beta.', 'bt.send': 'I want to be a beta tester', 'bt.no': 'Not now', 'bt.close': 'Close', 'bt.foot': 'Become a beta tester',
+    'bt.ok': 'I\'m 14 or older. Supplyville can email me about the beta and save how I play.', 'bt.send': 'I want to be a beta tester', 'bt.no': 'Not now', 'bt.close': 'Close', 'bt.foot': 'Become a beta tester',
     'bt.dh': 'You are on the list!', 'bt.dp': 'Thanks, {n}. We will write to {m} when there is something to try.', 'bt.see': 'See the page',
     'bt.e.name': 'Write your name.', 'bt.e.email': 'Check your email: something is missing.', 'bt.e.plays': 'Choose where you play.', 'bt.e.ok': 'Tick the box so we can write to you.', 'bt.err': 'It was not sent: the service is not responding. Send it from your own email, it is all ready.',
     'foot.rights': 'All rights reserved.',
@@ -237,7 +237,7 @@ const BETA_URL = 'https://script.google.com/macros/s/AKfycbxYnMYzwSLGSOCV3Bl8lI2
     busy = true; send.disabled = true; alt.hidden = true; say('ct.sending');
     const subject = 'Supplyville - [Beta tester] ' + name + ' · ' + plays;
     try {
-      if (!F._honey.value && !await toSheet({ a: 'iscrivi', name, email, plays, lang: CUR_LANG, ok: true })) await sendMail({ subject, name, email, juega_en: plays, idioma: CUR_LANG, message: 'Quiere ser beta tester. Juega en: ' + plays + '. Ha aceptado que le escribamos sobre la beta y dice que tiene 14 años o más.' });
+      if (!F._honey.value && !await toSheet({ a: 'iscrivi', name, email, plays, lang: CUR_LANG, ok: true, dati: true })) await sendMail({ subject, name, email, juega_en: plays, idioma: CUR_LANG, message: 'Quiere ser beta tester. Juega en: ' + plays + '. Ha aceptado que le escribamos sobre la beta y guardemos cómo juega, y dice que tiene 14 años o más.' });
       set('si'); $('bt-dp').textContent = T('bt.dp').replace('{n}', () => name).replace('{m}', () => email);
       form.reset(); say(''); form.hidden = true; done.hidden = false; win.scrollTop = 0; $('bt-dh').focus({ preventScroll: true });
     } catch (x) {
